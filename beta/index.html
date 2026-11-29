@@ -2411,6 +2411,9 @@ button:disabled,button.dim,.nav button:disabled,.nav button.dim{opacity:.55}
 .lprac{display:inline-block;margin-left:12px;font-size:.55em;color:#C00000;border:1.5px solid #C00000;padding:1px 6px;vertical-align:middle}
 .appshare{display:flex;gap:12px;align-items:center;margin-top:4px}.appqr{flex:none;width:120px;height:120px;background:#fff;padding:4px;border-radius:6px}.appqr svg{width:100%;height:100%;display:block}
 .appsb{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}.appsb button{min-height:40px}.appurl{font-size:12px;word-break:break-all;margin:4px 0 0}
+/* 11/29 連結開的網頁：提醒主畫面 App 要另外貼碼 */
+.hero .liclink{position:relative;z-index:1;margin:10px 0 0;padding:12px;border-radius:12px;background:var(--card,#fff);color:var(--ink);border:2px solid var(--ink);text-align:left;font-size:14px;line-height:1.5}
+.hero .liclink p{margin:6px 0;max-width:none;font-size:14px}.hero .liclink .row{display:flex;gap:8px}.hero .liclink .row button{flex:1;min-height:44px}
 </style>
 
 <div class="statusband" aria-hidden="true"></div>
@@ -2761,6 +2764,7 @@ function setCourtRefs(c,key,label,names){
 /* 11/29 名冊是空的隊伍：比完自動把背號加進資料夾名冊（ct.auto 記下來，之後的新號碼也加）。原本有的不動、不刪；沒姓名的補上這場填的姓名 */
 
 /* 11/29 試用授權碼（實驗）。總開關、停用名單在 Firebase /lic/cfg（作者簽章），碼和快取另外存在 KEY+'-lic'，不動比賽資料 */
+var licLink=null;
 var LIC_PUB={"kty":"EC","crv":"P-256","x":"HUuQlxPdwa7uSMreOcJX32XLKOfRohLH5bAqh5_2zXA","y":"l6GVFaPxbeMF6KS4YWX6EbUZcjeI1zSI1Yc7MXwsDn8"},LKEY=KEY+'-lic',licInfo=null,licBusy=false;
 var lic=(function(){try{return JSON.parse(localStorage.getItem(LKEY))||{}}catch(e){return {}}})();
 function licSave(){try{localStorage.setItem(LKEY,JSON.stringify(lic))}catch(e){}}
@@ -2776,9 +2780,13 @@ function licNow(){var n=Date.now();if(n>(lic.seen||0)+60000){lic.seen=n;licSave(
 function licEnd(e){return e?Date.parse(e+'T23:59:59+08:00'):Infinity}
 function licDate(e){var p=String(e||'').split('-');return p.length===3?Number(p[0])+'/'+Number(p[1])+'/'+Number(p[2]):'不限期'}
 function licOn(){return !!(lic.cfg&&lic.cfg.on)}
+/* 回報用的裝置標籤：只有種類和版本，不含姓名、比賽內容 */
+function licTag(){var u=navigator.userAgent||'',os=/iPhone|iPod/.test(u)?'iPhone':/iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/Android/.test(u)?(/Mobile/.test(u)?'Android 手機':'Android 平板'):'電腦';
+  var br=/\bLine\//i.test(u)?'LINE':/FBAN|FBAV/.test(u)?'Facebook':/EdgA?\/|EdgiOS/.test(u)?'Edge':/CriOS|Chrome\//.test(u)?'Chrome':/Safari\//.test(u)?'Safari':'瀏覽器';
+  return [os,br,isStandalone()?'主畫面 App':'網頁',/beta/.test(KEY)?'測試版':/-v1$/.test(KEY)?'正式版':'其他版'].join('・')}
 function licStatus(){if(!licInfo)return {ok:false,why:lic.code?'這組碼不正確':''};
-  var rev=lic.cfg&&(lic.cfg.rev||[]).indexOf(licInfo.i)>=0,exp=licNow()>licEnd(licInfo.e);
-  return {ok:!rev&&!exp,why:rev?'已停用':exp?'已過期':'',n:licInfo.n,e:licInfo.e}}
+  var rev=lic.cfg&&(lic.cfg.rev||[]).indexOf(licInfo.i)>=0,exp=licNow()>licEnd(licInfo.e),dv=!rev&&lic.cfg&&lic.dev&&(lic.cfg.dv||[]).indexOf(licInfo.i+'/'+lic.dev)>=0;
+  return {ok:!rev&&!exp&&!dv,why:rev?'已停用':dv?'這台已停用':exp?'已過期':'',n:licInfo.n,e:licInfo.e}}
 /* 要不要擋：總開關開著、這場還沒開始第 1 局、不是範例練習、不是接手的、還沒選過（正式或練習）、手上沒有有效的碼 */
 function licNeed(m,s){if(!licOn()||!m||m.lic)return false;s=s||reduce(m.events);if(s.info.sample||s.sets[1].started)return false;
   if(share&&share.take&&share.mid===m.id)return false;return !licStatus().ok}
@@ -2789,20 +2797,21 @@ function licApply(code,p){lic.code=String(code).replace(/\s+/g,'');licInfo=p;lic
 function licSync(){if(typeof fetch!=='function'||navigator.onLine===false)return;var db0=licDB();
   fetch(db0+'/lic/cfg.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(c){if(!c||!c.d||!c.s)return null;return licCheck(c.d,c.s)}).then(function(o){
     if(!o||typeof o.at!=='number')return;if(lic.cfg&&(lic.cfg.at||0)>o.at)return;
-    var was=JSON.stringify(lic.cfg||null);lic.cfg={on:!!o.on,rev:Array.isArray(o.rev)?o.rev.filter(function(x){return typeof x==='string'}):[],at:o.at};licSave();
+    var was=JSON.stringify(lic.cfg||null);lic.cfg={on:!!o.on,rev:Array.isArray(o.rev)?o.rev.filter(function(x){return typeof x==='string'}):[],dv:Array.isArray(o.dv)?o.dv.filter(function(x){return typeof x==='string'}):[],at:o.at};licSave();
     if(was!==JSON.stringify(lic.cfg)&&view==='home'&&!ui.about)render()}).catch(function(){});
   if(!licInfo)return;
   if(!/^[a-z0-9]{12}$/.test(lic.dev||'')){lic.dev='';for(var i=0;i<12;i++)lic.dev+='abcdefghijkmnpqrstuvwxyz23456789'[Math.floor(Math.random()*32)];licSave()}
-  fetch(db0+'/lic/u/'+licInfo.i+'/'+lic.dev+'.json',{method:'PUT',body:JSON.stringify({'.sv':'timestamp'})}).then(function(r){return r.ok?r.json():null}).then(function(t){
+  fetch(db0+'/lic/u/'+licInfo.i+'/'+lic.dev+'.json',{method:'PUT',body:JSON.stringify({t:{'.sv':'timestamp'},k:licTag()})}).then(function(r){return r.ok?r.json():null}).then(function(o){var t=o&&typeof o==='object'?o.t:o;
     if(typeof t!=='number')return;if((lic.seen||0)>t+864e5)lic.seen=t;else lic.seen=Math.max(lic.seen||0,t);licSave()}).catch(function(){})}
 function licInit(){
   var q=null;try{q=new URLSearchParams(location.search).get('lic')}catch(e){}
   if(q){try{var u=new URL(location.href);u.searchParams.delete('lic');u.searchParams.delete('openExternalBrowser');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash)}catch(e){}
-    licVerify(q).then(function(p){if(p){licApply(q,p);homeNote={t:'已輸入授權碼：'+p.n+'，可以用到 '+licDate(p.e),until:Date.now()+6000}}else homeNote={t:'連結裡的授權碼不正確，請跟發碼的人再拿一次',until:Date.now()+6000};render()})}
-  if(lic.code)licVerify(lic.code).then(function(p){licInfo=p;if(p)licSync();if(view==='home')render()});
+    licVerify(q).then(function(p){if(p){licApply(q,p);if(!isStandalone())licLink=q;else homeNote={t:'已輸入授權碼：'+p.n+'，可以用到 '+licDate(p.e),until:Date.now()+6000}}else homeNote={t:'連結裡的授權碼不正確，請跟發碼的人再拿一次',until:Date.now()+6000};render()})}
+  if(lic.code){var lc0=lic.code;licVerify(lc0).then(function(p){if(lic.code!==lc0)return;licInfo=p;if(p)licSync();if(view==='home')render()})}
   licSync();window.addEventListener('online',licSync);
 }
 function licHomeHtml(){var st=licStatus();
+  if(licLink&&licInfo)return '<div class="liclink" role="status"><b>這個網頁已輸入授權碼：'+esc(licInfo.n)+'</b><p>平常用<b>主畫面的 App</b> 的，App 和這個網頁是分開的：按下面複製碼，再打開 App 的「關於 → 授權碼」貼上。</p><div class="row"><button class="primary" data-act="liccopy">複製授權碼</button><button data-act="liclinkok">知道了</button></div><p id="liccmsg" class="muted" role="status"></p></div>';
   if(licInfo)return '<button class="lichome'+(st.ok?'':' bad')+'" data-act="about">授權：'+esc(licInfo.n)+'・'+(st.ok?(licInfo.e?'可以用到 '+licDate(licInfo.e):'不限期'):st.why)+'</button>';
   return licOn()?'<button class="lichome" data-act="about">正式記錄需要授權碼</button>':''}
 function licAboutHtml(){var st=licStatus();
@@ -2985,7 +2994,7 @@ resetUi();
 /* 比賽進行中重新開啟時直接回到比賽，其他情況回主畫面 */
 (function(){var m=current();if(!m)return;var s=safeReduce(m);if(!s){db.currentId=null;return}if(s.sets[1].started&&!matchOver(s)){view='setup';ui.page=firstPage(s)}})();
 /* 個人偏好：外觀、是否隱藏安裝提示，不屬於比賽資料 */
-var BUILD='測試版 2026.11.29.10';
+var BUILD='測試版 2026.11.29.11';
 var PREF='volleyball-prefs',prefs={};
 try{prefs=JSON.parse(localStorage.getItem(PREF))||{}}catch(e){}
 function diagText(){
@@ -5148,7 +5157,7 @@ function aboutHtml(){
     '<dt>使用授權</dt><dd>本系統免費提供非商業用途使用。散布或修改時，須保留原作者標示及本授權條款（PolyForm Noncommercial 1.0.0）。</dd>'+
     '<dt>使用範圍</dt><dd>本系統為個人開發的輔助工具，目前只在作者同意的賽事試用，不能取代大會規定的正式記錄；正式紀錄以大會規定為準。</dd>'+
     '<dt>注意事項</dt><dd>比賽資料僅儲存於本裝置，請於賽後自行備份。</dd>'+
-    (intro?'':'<dt>授權碼</dt><dd>'+licAboutHtml()+'</dd><dt>使用回報</dt><dd>輸入授權碼後，有網路時會回報「這台裝置使用中」（隨機編號和日期），不含比賽內容和姓名。</dd><dt>分享這個程式</dt><dd>'+appShareHtml()+'</dd>')+
+    (intro?'':'<dt>授權碼</dt><dd>'+licAboutHtml()+'</dd><dt>使用回報</dt><dd>輸入授權碼後，有網路時會回報「這台裝置使用中」：隨機編號、裝置種類（例如 iPhone・Safari・主畫面 App）、正式版或測試版和時間，不含比賽內容和姓名。</dd><dt>分享這個程式</dt><dd>'+appShareHtml()+'</dd>')+
     (intro?'':'<dt>版本</dt><dd>'+esc(BUILD)+'</dd><dt>授權全文與原始碼</dt><dd><a href="'+REPO_URL+'" target="_blank" rel="noopener">GitHub：KenChen0728/volleyball-scoresheet</a></dd><dt>問題回報</dt><dd>有問題請截圖傳給 Ken Chen。</dd>')+
     '</dl><button class="primary" data-act="aboutclose">'+(intro?'開始使用':'關閉')+'</button></div>';
 }
@@ -7370,6 +7379,10 @@ app.addEventListener('click',function(e){
       if(!lsv.trim()){if(lsm)lsm.textContent='請先貼上授權碼';return}
       if(lsm)lsm.textContent='檢查中…';licVerify(lsv).then(function(p){if(!p){if(lsm)lsm.textContent='這組碼不正確，請確認有沒有貼完整';return}licApply(lsv,p);render();var m2=document.getElementById('licmsg'),st=licStatus();if(m2)m2.textContent=st.ok?'已輸入授權碼：'+p.n:'這組碼'+st.why+'，請跟發碼的人拿新的'});
       return;
+    case 'liccopy': var lcm=document.getElementById('liccmsg');
+      try{navigator.clipboard.writeText(lic.code).then(function(){if(lcm)lcm.textContent='已複製。打開主畫面的 App →「關於」→ 授權碼，貼上按確定'},function(){if(lcm)lcm.textContent='不能自動複製，請回 LINE 長按那串碼複製'})}catch(e){if(lcm)lcm.textContent='不能自動複製，請回 LINE 長按那串碼複製'}
+      return;
+    case 'liclinkok': licLink=null; break;
     case 'appshare': var asm=document.getElementById('appmsg');
       if(navigator.share){navigator.share({title:document.title,text:'排球電子記錄表（用 Safari 或 Chrome 開）',url:appShareUrl()}).catch(function(){})}
       else{try{navigator.clipboard.writeText(appShareUrl()).then(function(){if(asm)asm.textContent='這台不能直接分享，網址已複製，貼到 LINE 就好'},function(){if(asm)asm.textContent='請長按下面的網址複製'})}catch(e){if(asm)asm.textContent='請長按下面的網址複製'}}

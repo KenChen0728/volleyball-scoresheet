@@ -30,6 +30,8 @@ label{display:block;font-weight:700;margin:10px 0 4px}
 .out{background:var(--bg);border-radius:10px;padding:10px;margin-top:10px;font-size:13px;white-space:pre-wrap;word-break:break-all}
 table{width:100%;border-collapse:collapse;font-size:14px}th,td{border-bottom:1px solid var(--line);padding:8px 4px;text-align:left;vertical-align:middle}
 td button{min-height:36px;padding:0 10px;font-size:14px;white-space:nowrap;display:block;width:100%;margin:2px 0}th{white-space:nowrap}td:last-child{width:84px}
+.dvbtn{min-height:34px!important;padding:0 8px!important;width:auto!important;display:inline-block!important;margin:0 0 2px!important}
+.dvrow td{background:var(--bg);padding:8px}.dv{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed var(--line)}.dv:last-of-type{border-bottom:0}.dv button{width:auto!important;flex:none}.dv.off b{opacity:.55}
 .tag{font-size:12px;padding:1px 6px;border-radius:99px;border:1px solid currentColor}
 #msg{position:sticky;bottom:10px;margin:0 12px}#msg:not(:empty){background:#1C2430;color:#fff;border-radius:10px;padding:10px 14px}
 </style></head><body>
@@ -49,7 +51,7 @@ var DB=window.__VB_LICDB||'https://volleyball-scoresheet-71eb3-default-rtdb.asia
 var APP={prod:'https://kenchen0728.github.io/volleyball-scoresheet/',beta:'https://kenchen0728.github.io/volleyball-scoresheet/beta/'};
 var SK='vb-lic-issuer';
 var st=(function(){try{return JSON.parse(localStorage.getItem(SK))||{}}catch(e){return {}}})();st.issued=st.issued||[];
-var cfg=null,cfgErr='',use={},priv=null,last=null;
+var cfg=null,cfgErr='',use={},priv=null,last=null,openDev={};
 function save(){localStorage.setItem(SK,JSON.stringify(st))}
 function $(id){return document.getElementById(id)}
 function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
@@ -67,8 +69,14 @@ function when(t){if(!t)return '—';var d=new Date(t);return (d.getMonth()+1)+'/
 function rid(n){var a='abcdefghijkmnpqrstuvwxyz23456789',s='',r=crypto.getRandomValues(new Uint8Array(n));for(var i=0;i<n;i++)s+=a[r[i]%32];return s}
 
 function readCfg(){return fetch(DB+'/lic/cfg.json',{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error(r.status===401||r.status===403?'Firebase 規則還沒貼（讀不到 /lic）':'讀取失敗 '+r.status);return r.json()}).then(function(c){
-  if(!c){cfg={on:false,rev:[],at:0};cfgErr='';return}return verify(c.d,c.s).then(function(o){if(o){cfg={on:!!o.on,rev:o.rev||[],at:o.at||0};cfgErr=''}else{cfg=cfg||{on:false,rev:[],at:0};cfgErr='雲端的設定簽章不對（可能被別人改過）。重新按一次開關或停用就會蓋回來。'}})}).catch(function(e){cfgErr=e.message||'沒有網路';cfg=cfg||null})}
-function writeCfg(next){next.at=Date.now();return sign(next).then(function(x){return fetch(DB+'/lic/cfg.json',{method:'PUT',body:JSON.stringify({d:x.d,s:x.s,t:{'.sv':'timestamp'}})})}).then(function(r){if(!r.ok)throw new Error(r.status===401||r.status===403?'寫不進去：Firebase 規則還沒貼':'寫入失敗 '+r.status);cfg=next;cfgErr=''})}
+  if(!c){cfg={on:false,rev:[],rx:{},dv:[],at:0};cfgErr='';return}return verify(c.d,c.s).then(function(o){if(o){cfg={on:!!o.on,rev:o.rev||[],rx:o.rx||{},dv:o.dv||[],at:o.at||0};cfgErr=''}else{cfg=cfg||{on:false,rev:[],rx:{},dv:[],at:0};cfgErr='雲端的設定簽章不對（可能被別人改過）。重新按一次開關或停用就會蓋回來。'}})}).catch(function(e){cfgErr=e.message||'沒有網路';cfg=cfg||null})}
+/* 停用名單：刪掉的碼留編號（App 才會當作無效），有到期日的過了就清掉；單台停用 dv='碼/裝置'，碼刪掉或過期就清掉 */
+function tidy(next){var t=today(),ex={};st.issued.forEach(function(x){if(x.e)ex[x.i]=x.e});Object.keys(next.rx||{}).forEach(function(k){ex[k]=next.rx[k]});
+  var dead=function(id){return ex[id]&&ex[id]<t};
+  next.rev=(next.rev||[]).filter(function(id){return !dead(id)});var rx={};next.rev.forEach(function(id){if(ex[id])rx[id]=ex[id]});next.rx=rx;
+  next.dv=(next.dv||[]).filter(function(x){var id=x.split('/')[0];return !dead(id)&&next.rev.indexOf(id)<0});return next}
+function writeCfg(next){next=tidy(next);next.at=Date.now();return sign(next).then(function(x){return fetch(DB+'/lic/cfg.json',{method:'PUT',body:JSON.stringify({d:x.d,s:x.s,t:{'.sv':'timestamp'}})})}).then(function(r){if(!r.ok)throw new Error(r.status===401||r.status===403?'寫不進去：Firebase 規則還沒貼':'寫入失敗 '+r.status);cfg=next;cfgErr=''})}
+function cfgNow(){return {on:!!(cfg&&cfg.on),rev:((cfg&&cfg.rev)||[]).slice(),rx:Object.assign({},(cfg&&cfg.rx)||{}),dv:((cfg&&cfg.dv)||[]).slice()}}
 function readUse(){return fetch(DB+'/lic/u.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(u){use=u||{}}).catch(function(){})}
 
 function keyHtml(){
@@ -93,15 +101,21 @@ function genHtml(){
     '<label>給哪一版用</label><div class="seg"><label><input type="radio" name="gv" value="beta" checked> 測試版</label><label><input type="radio" name="gv" value="prod"> 正式版</label></div>'+
     '<div class="row"><button class="primary" data-a="gen">產生</button></div>'+out;
 }
-function lineText(x){return '排球電子記錄表 授權碼\n名稱：'+x.n+'\n可以用到：'+dstr(x.e)+'\n\n① 點連結（自動填好）：\n'+x.link+'\n\n② 已經把 App 加到主畫面的，請打開 App →「關於」→ 授權碼，貼上：\n'+x.code}
+function lineText(x){return '排球電子記錄表 授權碼\n名稱：'+x.n+'\n可以用到：'+dstr(x.e)+'\n\n① 打開 App →「關於」→ 授權碼，貼上這串（長按複製）：\n'+x.code+'\n\n② 還沒把 App 加到主畫面的，也可以直接點這個連結（自動填好）：\n'+x.link}
+function devs(id){var u=use[id]||{},dv=(cfg&&cfg.dv)||[];return Object.keys(u).map(function(k){var v=u[k],o=v&&typeof v==='object'?v:{t:v};return {d:k,t:o.t||0,k:o.k||'',off:dv.indexOf(id+'/'+k)>=0}}).sort(function(a,b){return b.t-a.t})}
 function listHtml(){
   if(!st.issued.length)return '<h2>已發出的碼</h2><p class="muted">還沒有。</p>';
   var rev=(cfg&&cfg.rev)||[];
   return '<h2>已發出的碼</h2><table><thead><tr><th>名稱</th><th>到期</th><th>裝置</th><th></th></tr></thead><tbody>'+st.issued.slice().reverse().map(function(x){
-    var u=use[x.i]||{},ks=Object.keys(u),lt=ks.reduce(function(a,k){return Math.max(a,u[k]||0)},0),off=rev.indexOf(x.i)>=0,exp=x.e&&Date.now()>Date.parse(x.e+'T23:59:59+08:00');
-    return '<tr><td>'+esc(x.n)+(off?' <span class="tag bad">停用</span>':exp?' <span class="tag muted">過期</span>':'')+'<br><span class="muted">'+(x.v==='prod'?'正式版':'測試版')+'・'+when(x.at)+' 發</span></td><td>'+dstr(x.e)+'</td><td>'+ks.length+' 台'+(lt?'<br><span class="muted">最後 '+when(lt)+'</span>':'')+'</td><td>'+
-      '<button data-a="'+(off?'on':'off')+'" data-i="'+x.i+'"'+(cfg?'':' disabled')+'>'+(off?'恢復':'停用')+'</button><button data-a="again" data-i="'+x.i+'">再看碼</button></td></tr>'}).join('')+'</tbody></table>'+
-    '<p class="muted">裝置數要那台連上網才算得到；清掉瀏覽器資料的同一台會算成新的一台。停用要等對方連上網才生效。</p><div class="row"><button data-a="refresh">重新整理</button></div>';
+    var ds=devs(x.i),lt=ds.length?ds[0].t:0,off=rev.indexOf(x.i)>=0,exp=x.e&&x.e<today(),op=!!openDev[x.i];
+    var row='<tr><td>'+esc(x.n)+(off?' <span class="tag bad">停用</span>':exp?' <span class="tag muted">過期</span>':'')+'<br><span class="muted">'+(x.v==='prod'?'正式版':'測試版')+'・'+when(x.at)+' 發</span></td><td>'+dstr(x.e)+'</td><td>'+
+      (ds.length?'<button class="dvbtn" data-a="devs" data-i="'+x.i+'" aria-expanded="'+op+'">'+ds.length+' 台 '+(op?'▾':'›')+'</button><span class="muted">最後 '+when(lt)+'</span>':'<span class="muted">0 台</span>')+'</td><td>'+
+      '<button data-a="again" data-i="'+x.i+'">再看碼</button><button class="danger" data-a="del" data-i="'+x.i+'"'+(cfg?'':' disabled')+'>刪除</button></td></tr>';
+    if(op)row+='<tr class="dvrow"><td colspan="4">'+ds.map(function(d){return '<div class="dv'+(d.off?' off':'')+'"><div><b>'+esc(d.k||'（舊版回報，沒有裝置種類）')+'</b><br><span class="muted">最後使用 '+when(d.t)+'・編號 '+d.d.slice(0,4)+'…</span></div>'+
+      (d.off?'<span class="tag bad">已停用</span>':'<button class="danger" data-a="dvoff" data-i="'+x.i+'" data-d="'+d.d+'"'+(cfg?'':' disabled')+'>停用這台</button>')+'</div>'}).join('')+
+      '<p class="muted">停用這台要等那台連上網才生效；對方清掉瀏覽器資料會變成新的一台，真的要擋人就刪除整組碼。</p></td></tr>';
+    return row}).join('')+'</tbody></table>'+
+    '<p class="muted">裝置數要那台連上網才算得到；同一支手機的網頁、主畫面 App、正式版、測試版各算一台。刪除要等對方連上網才生效。</p><div class="row"><button data-a="refresh">重新整理</button></div>';
 }
 function draw(){
   $('keysec').innerHTML=keyHtml();
@@ -123,7 +137,15 @@ document.addEventListener('click',function(e){var b=e.target.closest('[data-a]')
   if(a==='keyout'){if(!confirm('確定要從這台移除鑰匙？沒有備份的話就不能再發碼、改開關。'))return;delete st.key;save();priv=null;draw();return}
   if(a==='backup'){var blob=new Blob([JSON.stringify({what:'排球電子記錄表授權鑰匙（不要給別人）',key:st.key,issued:st.issued},null,1)],{type:'application/json'});var u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download='授權鑰匙備份-'+today()+'.json';document.body.appendChild(l);l.click();l.remove();st.bk=Date.now();save();draw();return}
   if(a==='sw'){var on=!(cfg&&cfg.on);if(on&&!confirm('打開後，用新版的裝置連上網就會知道，正式記錄要有授權碼。確定打開？'))return;
-    b.disabled=true;writeCfg({on:on,rev:(cfg&&cfg.rev)||[]}).then(function(){msg(on?'已打開：正式記錄需要授權碼':'已關掉：不用碼')},function(er){msg(er.message)}).then(refresh);return}
+    b.disabled=true;var nz=cfgNow();nz.on=on;writeCfg(nz).then(function(){msg(on?'已打開：正式記錄需要授權碼':'已關掉：不用碼')},function(er){msg(er.message)}).then(refresh);return}
+  if(a==='devs'){var di=b.getAttribute('data-i');openDev[di]=!openDev[di];draw();return}
+  if(a==='del'){var id0=b.getAttribute('data-i'),it0=st.issued.filter(function(x){return x.i===id0})[0];if(!it0)return;
+    if(!confirm('刪除「'+it0.n+'」這組碼？\n對方連上網後就不能再開始正式記錄；要再給他用就發一組新的。'))return;
+    var nx=cfgNow();if(nx.rev.indexOf(id0)<0)nx.rev.push(id0);if(it0.e)nx.rx[id0]=it0.e;b.disabled=true;
+    writeCfg(nx).then(function(){st.issued=st.issued.filter(function(x){return x.i!==id0});if(last&&last.i===id0)last=null;delete openDev[id0];save();msg('已刪除，記得重新下載備份檔')},function(er){msg(er.message)}).then(refresh);return}
+  if(a==='dvoff'){var id1=b.getAttribute('data-i'),d1=b.getAttribute('data-d');if(!confirm('停用這台裝置？那台連上網後就不能再開始正式記錄。'))return;
+    var ny=cfgNow();if(ny.dv.indexOf(id1+'/'+d1)<0)ny.dv.push(id1+'/'+d1);b.disabled=true;
+    writeCfg(ny).then(function(){msg('這台已停用')},function(er){msg(er.message)}).then(refresh);return}
   if(a==='off'||a==='on'){var id=b.getAttribute('data-i'),rv=((cfg&&cfg.rev)||[]).filter(function(x){return x!==id});if(a==='off'){if(!confirm('停用這組碼？對方連上網後就不能再開始正式記錄。'))return;rv.push(id)}
     b.disabled=true;writeCfg({on:!!(cfg&&cfg.on),rev:rv}).then(function(){msg(a==='off'?'已停用':'已恢復')},function(er){msg(er.message)}).then(refresh);return}
   if(a==='gen'){var n=$('gn').value.trim(),x=$('gx').checked,e2=x?'':$('ge').value,v=document.querySelector('input[name=gv]:checked').value;

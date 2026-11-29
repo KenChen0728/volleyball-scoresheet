@@ -83,7 +83,16 @@
         "$id": {
           "$dev": {
             ".write": "$id.matches(/^[a-z0-9]{8}$/) && $dev.matches(/^[a-z0-9]{12}$/) && newData.exists()",
-            ".validate": "newData.isNumber() && newData.val() <= now"
+            ".validate": "newData.isNumber() ? newData.val() <= now : newData.hasChildren(['t'])",
+            "t": {
+              ".validate": "newData.isNumber() && newData.val() <= now"
+            },
+            "k": {
+              ".validate": "newData.isString() && newData.val().length <= 60"
+            },
+            "$other": {
+              ".validate": false
+            }
           }
         }
       }

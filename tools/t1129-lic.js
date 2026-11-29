@@ -33,7 +33,8 @@ ok('生碼頁：開關預設關',/關/.test(await g.locator('#swsec b').innerTex
 await g.click('[data-a=sw]');await W(g,600);ok('生碼頁：打開開關',/開/.test(await g.locator('#swsec b').innerText())&&!!fake.lic.cfg);
 await g.fill('#gn','範例盃');await g.fill('#ge',day(7));await g.click('[data-a=gen]');await W(g,500);
 const line=await g.locator('#lineText').innerText();const code=(line.match(/VB1\.[\w.-]+/)||[''])[0];const link=(line.match(/https:\S+lic=\S+/)||[''])[0];
-ok('生碼頁：產生碼和連結',code.length>100&&/beta\/\?lic=/.test(link),line.slice(0,120));await g.screenshot({path:`/tmp/w/lic-gen1-${dark}.png`,fullPage:true});
+ok('生碼頁：產生碼和連結',code.length>100&&/beta\/\?lic=/.test(link),line.slice(0,120));
+ok('LINE 訊息先寫貼碼、連結第二',line.indexOf('「關於」')>0&&line.indexOf('「關於」')<line.indexOf('https://'),line);await g.screenshot({path:`/tmp/w/lic-gen1-${dark}.png`,fullPage:true});
 // ---- App
 const p=await ctx.newPage();p.on('pageerror',e=>errs.push('app:'+e.message));
 const open=async id=>{await p.evaluate(([K,id])=>{const d=JSON.parse(localStorage.getItem(K));d.currentId=id;localStorage.setItem(K,JSON.stringify(d));sessionStorage.setItem(K+'-tab',id);Storage.prototype.setItem=function(){}},[K,id]);await p.reload();await W(p,900);
@@ -57,6 +58,7 @@ ok('貼上有換行的碼也可以 → 開始確認',await p.locator('[data-act=
 S=await store();let m1=S.d.matches.find(m=>m.id==='licm1');ok('正式：m.lic 有碼編號和名稱',m1.lic&&m1.lic.n==='範例盃'&&/^[a-z0-9]{8}$/.test(m1.lic.i),m1.lic);
 ok('授權另外存（KEY-lic）',S.l.code&&S.l.code.startsWith('VB1.')&&!JSON.stringify(S.d).includes('VB1.'));
 await W(p,300);const uid=m1.lic.i;ok('有網路：回報裝置使用',fake.lic.u&&fake.lic.u[uid]&&Object.keys(fake.lic.u[uid]).length===1,fake.lic.u);
+const dv1=fake.lic.u[uid]&&Object.values(fake.lic.u[uid])[0];ok('回報有裝置標籤、伺服器時間',dv1&&typeof dv1.t==='number'&&/^電腦・Chrome・網頁・測試版$/.test(dv1.k),dv1);
 await p.click('[data-act=cs-no]').catch(()=>{});
 // 3 有碼：直接開始確認
 await open('licm2');await p.click('[data-act=start]');await W(p,400);ok('有效碼：不跳授權碼，直接開始確認',await p.locator('[data-act=cs-yes]').count()>0&&!(await p.locator('#lic-in').count()));
@@ -73,12 +75,16 @@ await p.locator('.sheet.about').evaluate(e=>e.scrollTop=e.scrollHeight*0.35);awa
 await p.click('.sheet.about [data-act=aboutclose]');await W(p,200);
 // 4 停用
 await g.bringToFront();await g.click('[data-a=refresh]');await W(g,500);ok('生碼頁：看到 1 台',/1 台/.test(await g.locator('#listsec').innerText()));
-await g.click('[data-a=off]');await W(g,600);ok('生碼頁：停用',/停用/.test(await g.locator('#listsec td').first().innerText()));await g.screenshot({path:`/tmp/w/lic-gen2-${dark}.png`,fullPage:true});
-await p.bringToFront();await open('licm3');await p.click('[data-act=start]');await W(p,400);ok('停用後：跳授權碼、寫已停用',/已停用/.test(await p.locator('.sheet').innerText().catch(()=>'')));await p.click('.sheet [data-act=close]');await W(p,200);
+await g.click('[data-a=devs]');await W(g,300);ok('生碼頁：裝置明細有標籤',/電腦・Chrome・網頁・測試版/.test(await g.locator('.dvrow').innerText()));
+await g.click('[data-a=dvoff]');await W(g,600);ok('生碼頁：停用這台',/已停用/.test(await g.locator('.dvrow').innerText().catch(()=>'')),await g.locator('#listsec').innerText());await g.screenshot({path:`/tmp/w/lic-gen2-${dark}.png`,fullPage:true});
+await p.bringToFront();await open('licm3');await p.click('[data-act=start]');await W(p,400);ok('停用這台後：寫這台已停用',/這台已停用/.test(await p.locator('.sheet').innerText().catch(()=>'')));await p.click('.sheet [data-act=close]');await W(p,200);
+await g.bringToFront();await g.click('[data-a=del]');await W(g,600);ok('生碼頁：刪除後清單消失',!/範例盃/.test(await g.locator('#listsec').innerText()));
+const tid=await g.evaluate(()=>{st.issued.push({i:'old00001',n:'x',e:'2020-01-01'});const r=tidy({rev:['old00001','keep0001'],rx:{},dv:['old00001/aaaaaaaaaaaa','keep0001/bbbbbbbbbbbb','live0001/cccccccccccc']});st.issued.pop();return r});
+ok('停用名單：過期的自動清掉、刪掉的碼不留單台停用',JSON.stringify(tid.rev)==='["keep0001"]'&&JSON.stringify(tid.dv)==='["live0001/cccccccccccc"]',tid);
+await p.bringToFront();await open('licm3');await p.click('[data-act=start]');await W(p,400);ok('刪除後：跳授權碼、寫已停用',/（範例盃）已停用/.test(await p.locator('.sheet').innerText().catch(()=>'')));await p.click('.sheet [data-act=close]');await W(p,200);
 // 5 被亂改的設定不採用
 fake.lic.cfg={d:'eyJvbiI6ZmFsc2V9',s:'AAAA',t:Date.now()+1};await p.reload();await W(p,900);S=await store();ok('雲端設定簽章不對：不採用',S.l.cfg.on===true&&S.l.cfg.rev.length===1);
 // 6 過期碼、調回日期
-await g.bringToFront();await g.click('[data-a=on]');await W(g,500);
 const exp=await signCode({i:'expd0001',n:'過期盃',e:day(-1)});await p.bringToFront();
 await p.evaluate(([LK,c])=>{const l=JSON.parse(localStorage.getItem(LK));l.code=c;localStorage.setItem(LK,JSON.stringify(l))},[LK,exp]);await open('licm3');await p.click('[data-act=start]');await W(p,400);
 ok('過期碼：跳授權碼、寫已過期',/已過期/.test(await p.locator('.sheet').innerText().catch(()=>'')));await p.click('.sheet [data-act=close]');
@@ -88,7 +94,9 @@ await ctx.setOffline(true);await open('licm3');await p.click('[data-act=start]')
 await ctx.setOffline(false);await p.reload();await W(p,1200);S=await store();ok('連網拿到伺服器時間：卡在未來的修正回來',S.l.seen<Date.now()+864e5,S.l.seen-Date.now());
 // 7 連結帶碼
 await home();await p.goto(APPU+'?lic='+encodeURIComponent(code)+'&openExternalBrowser=1');await W(p,1200);S=await store();
-ok('連結帶碼：存起來、網址清掉',S.l.code===code&&!/lic=/.test(p.url()),p.url());await p.screenshot({path:`/tmp/w/lic-link-${dark}.png`});
+ok('連結帶碼：存起來、網址清掉',S.l.code===code&&!/lic=/.test(p.url()),p.url());
+ok('連結開的網頁：提醒主畫面 App 要另外貼',await p.locator('.liclink').count()===1);ok('卡片寫連結那組碼（不被舊碼蓋掉）',/範例盃/.test(await p.locator('.liclink').innerText()));await p.click('[data-act=liccopy]');await W(p,300);
+ok('複製授權碼',(await p.evaluate(()=>navigator.clipboard.readText()).catch(()=>''))===code);await p.screenshot({path:`/tmp/w/lic-link-${dark}.png`});
 // 8 關掉總開關 → 不用碼
 await g.bringToFront();await g.click('[data-a=sw]');await W(g,600);await p.bringToFront();
 await p.evaluate(LK=>{const l=JSON.parse(localStorage.getItem(LK));delete l.code;localStorage.setItem(LK,JSON.stringify(l))},LK);await open('licm3');await p.click('[data-act=start]');await W(p,400);
