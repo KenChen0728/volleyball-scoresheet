@@ -60,6 +60,33 @@
           ".validate": false
         }
       }
+    },
+    "lic": {
+      ".read": true,
+      "cfg": {
+        ".write": "newData.exists()",
+        ".validate": "newData.hasChildren(['d','s','t']) && (!data.exists() || newData.child('t').val() > data.child('t').val())",
+        "d": {
+          ".validate": "newData.isString() && newData.val().length <= 20000"
+        },
+        "s": {
+          ".validate": "newData.isString() && newData.val().length <= 200"
+        },
+        "t": {
+          ".validate": "newData.isNumber() && newData.val() <= now"
+        },
+        "$other": {
+          ".validate": false
+        }
+      },
+      "u": {
+        "$id": {
+          "$dev": {
+            ".write": "$id.matches(/^[a-z0-9]{8}$/) && $dev.matches(/^[a-z0-9]{12}$/) && newData.exists()",
+            ".validate": "newData.isNumber() && newData.val() <= now"
+          }
+        }
+      }
     }
   }
 }
