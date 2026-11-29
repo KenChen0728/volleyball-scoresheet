@@ -48,13 +48,16 @@ const store=()=>p.evaluate(([K,LK])=>({d:JSON.parse(localStorage.getItem(K)),l:J
 await p.goto(APPU);await p.evaluate(([K,f])=>{localStorage.clear();localStorage.setItem(K,JSON.stringify(f))},[K,fix]);await p.reload();await W(p,1200);
 let S=await store();ok('App：讀到總開關（簽章對）',S.l.cfg&&S.l.cfg.on===true,S.l);
 ok('主畫面寫「正式記錄需要授權碼」',/正式記錄需要授權碼/.test(await p.locator('.lichome').innerText().catch(()=>'')));await p.screenshot({path:`/tmp/w/lic-home0-${dark}.png`});
-// 1 沒碼 → 練習
-await open('licm0');ok('看到開始鈕',await p.locator('[data-act=start]').count()>0);await p.click('[data-act=start]');await W(p,400);
-ok('沒碼：跳授權碼畫面',/正式記錄需要授權碼/.test(await p.locator('.sheet').innerText().catch(()=>'')));await p.screenshot({path:`/tmp/w/lic-sheet-${dark}.png`});
-await p.click('[data-act=licprac]');await W(p,400);ok('練習 → 回到開始確認',await p.locator('[data-act=cs-yes]').count()>0);
-const ti=p.locator('#cs-time');if(await ti.count()&&!(await ti.inputValue()))await ti.fill('09:00');await p.click('[data-act=cs-yes]');await W(p,500);
-S=await store();let m0=S.d.matches.find(m=>m.id==='licm0');ok('練習：m.lic.p、已開始',m0.lic&&m0.lic.p===1&&m0.events.some(e=>e.type==='SET_STARTED'),m0.lic);
-ok('練習：標題列有「練習」',await p.locator('.bar .lpill').count()===1);await p.screenshot({path:`/tmp/w/lic-play-${dark}.png`});
+// 1 試用模式：主畫面、名單不能改、開始要碼（沒有「練習」）
+ok('試用模式主畫面：輸入授權碼、試玩範例、觀看、賽事與紀錄（唯讀）',await p.locator('.hero [data-act=licopen].herocta').count()===1&&!(await p.locator('.hero [data-act=new]').count())&&await p.locator('.hero [data-act=sample]').count()===1&&await p.locator('.hero [data-act=watchopen]').count()===1&&/只能看/.test(await p.locator('.hero [data-act=history]').innerText()));
+await p.screenshot({path:`/tmp/w/lic-trial-${dark}.png`});
+await open('licm0');ok('看到開始鈕',await p.locator('[data-act=start]').count()>0);
+await p.locator('[data-act=page][data-v=roster]').first().click();await W(p,400);
+ok('試用模式：沒開始的比賽隊名不能改、沒有載入鈕',await p.locator('#n-t1').isDisabled()&&!(await p.locator('#rld-t1 button').count()));
+await p.click('[data-act=rm]').catch(()=>{});
+await p.locator('[data-act=page][data-v=lineup]').first().click();await W(p,400);await p.click('[data-act=start]');await W(p,400);
+ok('沒碼：跳授權碼畫面，沒有「當作練習記錄」',/正式記錄需要授權碼/.test(await p.locator('.sheet').innerText().catch(()=>''))&&!(await p.locator('[data-act=licprac]').count()));await p.screenshot({path:`/tmp/w/lic-sheet-${dark}.png`});
+await p.click('.sheet [data-act=close]');await W(p,200);
 // 2 輸入碼
 await open('licm1');await p.click('[data-act=start]');await W(p,400);await p.fill('#lic-in','  '+code.slice(0,60)+'\n'+code.slice(60)+' ');await p.click('[data-act=licgo]');await W(p,800);
 ok('貼上有換行的碼也可以 → 開始確認',await p.locator('[data-act=cs-yes]').count()>0,await p.locator('#licmsg').innerText().catch(()=>''));
@@ -70,7 +73,6 @@ S=await store();ok('有效碼：開始時記下 m.lic',!!(S.d.matches.find(m=>m.
 // 主畫面、關於
 const home=async()=>{await p.evaluate(K=>{const d=JSON.parse(localStorage.getItem(K));d.currentId=null;localStorage.setItem(K,JSON.stringify(d));sessionStorage.setItem(K+'-tab','');Storage.prototype.setItem=function(){}},K);await p.reload();await W(p,900)};
 await home();ok('主畫面：授權：範例盃・可以用到',/授權：範例盃・可以用到/.test(await p.locator('.lichome').innerText()));await p.screenshot({path:`/tmp/w/lic-home1-${dark}.png`});
-ok('清單：練習那場標「練習」',/練習/.test(await p.locator('[data-id=licm0]').first().innerText()));
 await p.click('[data-act=about]');await W(p,400);const ab=await p.locator('.sheet.about').innerText();
 ok('關於：使用範圍、授權碼、使用回報、分享',/使用範圍/.test(ab)&&/範例盃/.test(ab)&&/使用回報/.test(ab)&&/分享這個程式/.test(ab)&&await p.locator('.appqr svg').count()===1,ab.slice(0,200));
 await p.click('[data-act=appcopy]');await W(p,300);const clip=await p.evaluate(()=>navigator.clipboard.readText()).catch(()=>'');ok('複製網址加 openExternalBrowser',/openExternalBrowser=1/.test(clip),clip);
@@ -85,6 +87,16 @@ await g.bringToFront();await g.click('[data-a=del]');await W(g,600);ok('生碼�
 const tid=await g.evaluate(()=>{st.issued.push({i:'old00001',n:'x',e:'2020-01-01'});const r=tidy({rev:['old00001','keep0001'],rx:{},dv:['old00001/aaaaaaaaaaaa','keep0001/bbbbbbbbbbbb','live0001/cccccccccccc']});st.issued.pop();return r});
 ok('停用名單：過期的自動清掉、刪掉的碼不留單台停用',JSON.stringify(tid.rev)==='["keep0001"]'&&JSON.stringify(tid.dv)==='["live0001/cccccccccccc"]',tid);
 await p.bringToFront();await open('licm3');await p.click('[data-act=start]');await W(p,400);ok('刪除後：跳授權碼、寫已停用',/（範例盃）已停用/.test(await p.locator('.sheet').innerText().catch(()=>'')));await p.click('.sheet [data-act=close]');await W(p,200);
+// 試用模式（碼被刪掉）：打到一半的可以繼續、賽事與紀錄唯讀、範例固定
+await open('licm2');const ev0=(await store()).d.matches.find(m=>m.id==='licm2').events.length;
+const pt=p.locator('[data-act=serve],[data-act=point]').first();if(await pt.count()){await pt.click();await W(p,300)}
+ok('試用模式：打到一半的比賽可以繼續記',(await store()).d.matches.find(m=>m.id==='licm2').events.length>ev0);
+await home();ok('碼被刪：主畫面回試用模式',await p.locator('.hero [data-act=licopen].herocta').count()===1&&/試用模式/.test(await p.locator('.lichome').innerText()));
+await p.click('.hero [data-act=history]');await W(p,500);ok('賽事與紀錄：顯示唯讀提示',await p.locator('.licro').count()===1);await p.screenshot({path:`/tmp/w/lic-hist-${dark}.png`});
+const co=p.locator('[data-act=cupopen]').first();if(await co.count()){await co.click();await W(p,500);ok('資料夾：顯示唯讀提示',await p.locator('.licro').count()===1);
+  const mo=p.locator('[data-act=cupmore]').first();if(await mo.count()){await mo.click();await W(p,300);ok('資料夾：改名、刪除被擋',/試用模式/.test(await p.locator('.toast,[role=status]').allInnerTexts().then(a=>a.join(' ')))&&!(await p.locator('[data-act=cuprename]').count()))}}
+await home();await p.click('.hero [data-act=sample]');await W(p,600);const rp=p.locator('[data-act=page][data-v=roster]');if(await rp.count()){await rp.first().click();await W(p,300)}
+ok('試玩範例比賽：隊名固定',await p.locator('#n-t1').isDisabled()&&/範例/.test(await p.locator('#n-t1').inputValue()));
 // 5 被亂改的設定不採用
 fake.lic.cfg={d:'eyJvbiI6ZmFsc2V9',s:'AAAA',t:Date.now()+1};await p.reload();await W(p,900);S=await store();ok('雲端設定簽章不對：不採用',S.l.cfg.on===true&&S.l.cfg.rev.length===1);
 // 6 過期碼、調回日期
@@ -105,6 +117,4 @@ await g.bringToFront();await tg('set');await g.click('[data-a=sw]');await W(g,60
 await p.evaluate(LK=>{const l=JSON.parse(localStorage.getItem(LK));delete l.code;localStorage.setItem(LK,JSON.stringify(l))},LK);await open('licm3');await p.click('[data-act=start]');await W(p,400);
 ok('總開關關掉：不用碼，直接開始確認',await p.locator('[data-act=cs-yes]').count()>0&&!(await p.locator('#lic-in').count()));
 const t8=p.locator('#cs-time');if(await t8.count()&&!(await t8.inputValue()))await t8.fill('09:00');await p.click('[data-act=cs-yes]');await W(p,400);S=await store();ok('總開關關：比賽不多 m.lic',!S.d.matches.find(m=>m.id==='licm3').lic);
-// 記錄表（練習）
-const pm=S.d.matches.find(m=>m.id==='licm0');
 ok('沒有畫面錯誤',errs.length===0,errs);console.log('t1129-lic',pass,'ok',fail,'fail');await b.close()})().catch(e=>console.log('ERR',e.message.slice(0,400)));
