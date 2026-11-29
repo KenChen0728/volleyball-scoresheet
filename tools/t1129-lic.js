@@ -27,7 +27,7 @@ await g.goto(GENU);await W(g,300);await g.screenshot({path:`/tmp/w/lic-gen0-${da
 ok('生碼頁：沒鑰匙只顯示匯入',await g.locator('#swsec').isHidden());
 await g.fill('#kt','{"kty":"EC","crv":"P-256","x":"AAAA","y":"BBBB","d":"CCCC"}');await g.click('[data-a=keyin]');await W(g,300);
 ok('生碼頁：別組鑰匙會被擋',/不是同一組/.test(await g.locator('#msg').innerText()));
-await g.fill('#kt',JSON.stringify({kty:'EC',crv:'P-256',x:TK.x,y:TK.y,d:TK.d}));await g.click('[data-a=keyin]');await W(g,600);
+await g.fill('#kt',JSON.stringify({what:'備份檔格式',key:{x:TK.x,y:TK.y,d:TK.d},issued:[]}));await g.click('[data-a=keyin]');await W(g,600);
 ok('生碼頁：鑰匙匯入',/已匯入/.test(await g.locator('#keysec').innerText()));
 ok('生碼頁：開關預設關',/關/.test(await g.locator('#swsec b').innerText()));
 await g.click('[data-a=sw]');await W(g,600);ok('生碼頁：打開開關',/開/.test(await g.locator('#swsec b').innerText())&&!!fake.lic.cfg);

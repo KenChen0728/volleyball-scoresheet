@@ -116,8 +116,8 @@ function copy(t,ok){(navigator.clipboard?navigator.clipboard.writeText(t):Promis
 document.addEventListener('change',function(e){if(e.target.id==='gx'){$('ge').disabled=e.target.checked}
   if(e.target.id==='kf'&&e.target.files[0]){var fr=new FileReader();fr.onload=function(){$('kt').value=fr.result};fr.readAsText(e.target.files[0])}});
 document.addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(!b)return;var a=b.getAttribute('data-a');
-  if(a==='keyin'){var k;try{k=JSON.parse($('kt').value);if(!k||!k.d||!k.x)throw 0}catch(er){msg('看不懂這個鑰匙檔');return}
-    var k2=k.key||k;st.key={x:k2.x,y:k2.y,d:k2.d};if(Array.isArray(k.issued)&&!st.issued.length)st.issued=k.issued;
+  if(a==='keyin'){var k,k2;try{k=JSON.parse($('kt').value);k2=k&&(k.key||k);if(!k2||!k2.d||!k2.x)throw 0}catch(er){msg('看不懂這個鑰匙檔');return}
+    st.key={x:k2.x,y:k2.y,d:k2.d};if(Array.isArray(k.issued)&&!st.issued.length)st.issued=k.issued;
     loadKey().then(function(){save();msg('鑰匙匯入好了');refresh()},function(er){st.key=null;msg(er.message)});return}
   if(a==='keyout'){if(!confirm('確定要從這台移除鑰匙？沒有備份的話就不能再發碼、改開關。'))return;delete st.key;save();priv=null;draw();return}
   if(a==='backup'){var blob=new Blob([JSON.stringify({what:'排球電子記錄表授權鑰匙（不要給別人）',key:st.key,issued:st.issued},null,1)],{type:'application/json'});var u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download='授權鑰匙備份-'+today()+'.json';document.body.appendChild(l);l.click();l.remove();st.bk=Date.now();save();draw();return}
