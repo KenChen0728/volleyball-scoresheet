@@ -1,7 +1,7 @@
 // 11/30 南社盃前的 App 修改：挑自由球員、備註、24 小時時間鍵、經過、載入鈕一次就好、積分表表頭、報表印備註
 // node tools/t1130-app.js（DARK=1、VW/VH 可改）；資料 /tmp/rt-note.json、/tmp/old-elapsed.json、/tmp/nanshe-note.json
 const {chromium}=require('playwright');const fs=require('fs');let pass=0,fail=0;const ok=(n,c,x)=>{c?pass++:fail++;console.log((c?'ok   ':'FAIL ')+n+(c?'':' '+JSON.stringify(x)))};
-(async()=>{const b=await chromium.launch();const U=process.argv[2]||'file:///home/claude/volleyball-scoresheet/beta/index.html',K='nanshe-scoresheet-beta';const dark=+(process.env.DARK||0),VW=+(process.env.VW||390),VH=+(process.env.VH||844),tag=dark+'-'+VW;
+(async()=>{const b=await chromium.launch();const U=process.argv[2]||'file:///home/claude/volleyball-scoresheet/beta/index.html',K=process.env.KEY||'nanshe-scoresheet-beta';const dark=+(process.env.DARK||0),VW=+(process.env.VW||390),VH=+(process.env.VH||844),tag=dark+'-'+VW;
 const c=await b.newContext({viewport:{width:VW,height:VH},colorScheme:dark?'dark':'light'});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));const W=ms=>p.waitForTimeout(ms);
 const st=()=>p.evaluate(K=>JSON.parse(localStorage.getItem(K)),K);
 const fresh=async f=>{await p.goto(U);await p.evaluate(([K,d])=>{localStorage.clear();localStorage.setItem(K,JSON.stringify(d))},[K,JSON.parse(fs.readFileSync(f))]);await p.reload();await W(900);const a=p.locator('.sheet.about [data-act=aboutclose]');if(await a.count())await a.first().click()};

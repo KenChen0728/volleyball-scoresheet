@@ -1,7 +1,7 @@
 // 11/30 南社盃：匯入檔匯得進去、隊伍名冊、賽程、女子 A 組對角同分要抽籤、抽完複賽帶隊名、從賽程開賽帶 deuce 上限
 // node tools/t1130-nanshe.js（需要 /home/claude/out/南社盃賽程.json、/tmp/nanshe-sim.json；截圖用虛構名字的 /tmp/nanshe-*-demo.json）
 const {chromium}=require('playwright');const fs=require('fs');let pass=0,fail=0;const ok=(n,c,x)=>{c?pass++:fail++;console.log((c?'ok   ':'FAIL ')+n+(c?'':' '+JSON.stringify(x)))};
-(async()=>{const b=await chromium.launch();const U=process.argv[2]||'file:///home/claude/volleyball-scoresheet/beta/index.html',K='nanshe-scoresheet-beta';const dark=+(process.env.DARK||0),tag=dark;
+(async()=>{const b=await chromium.launch();const U=process.argv[2]||'file:///home/claude/volleyball-scoresheet/beta/index.html',K=process.env.KEY||'nanshe-scoresheet-beta';const dark=+(process.env.DARK||0),tag=dark;
 const c=await b.newContext({viewport:{width:390,height:844},colorScheme:dark?'dark':'light'});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));const W=ms=>p.waitForTimeout(ms);
 const acts=()=>p.evaluate(()=>[...document.querySelectorAll('[data-act]')].map(e=>e.getAttribute('data-act')+':'+(e.innerText||'').slice(0,8).replace(/\n/g,' ')).join(' | '));
 const st=()=>p.evaluate(K=>JSON.parse(localStorage.getItem(K)),K);

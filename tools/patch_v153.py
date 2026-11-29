@@ -15,6 +15,10 @@ if 'PLAYER_NOTE_SET' in s:sys.exit('already patched')
 def one(a,b):
     global s
     assert s.count(a)==1,(s.count(a),a[:90]); s=s.replace(a,b)
+def anchor(*cs): # 11/30 正式版可能不含授權碼（v150～v152）：沒有授權碼的錨點就用下一個
+    for c in cs:
+        if s.count(c)==1:return c
+    raise AssertionError(('找不到錨點',cs))
 
 # ---------- 7 備註 ----------
 one("      case 'PLAYER_NAME_SET': t.players.forEach(function(p){if(p.no===d.no)p.name=d.name}); break;",
@@ -106,15 +110,17 @@ function timeFieldHtml(i,lk){var hm=String(i.time||''),pm=earlyPm(hm);
   return '<label for="i-time">時間<button type="button" id="i-time" class="tmbtn" data-act="itopen"'+(lk?' disabled':'')+'>'+(hm?'<b>'+esc(hm)+'</b>':'<span class="muted">點這裡打時間</span>')+'</button></label>'+
     (pm&&!lk?'<div class="wide earlyw" role="alert"><span>時間是 <b>'+esc(hm)+'</b>，是凌晨嗎？</span><button data-act="itpm">改成下午 '+pm+'</button></div>':'')}
 function infoHtml(s){""")
-one("  }else if(x.type==='lic'){",r"""  }else if(x.type==='itime'){
+A1=anchor("  }else if(x.type==='lic'){","  }else if(x.type==='imppick'){")
+one(A1,r"""  }else if(x.type==='itime'){
     var tb=x.tbuf||'',kk='';[1,2,3,4,5,6,7,8,9,0].forEach(function(n){kk+='<button data-act="itk" data-v="'+n+'"'+(scTkOk(tb,n)?'':' disabled')+'>'+n+'</button>'});
     kk+='<button class="sctkdel" data-act="itkdel" aria-label="刪除"'+(tb?'':' disabled')+'>⌫</button>';
     var pmT=x.ask?earlyPm(scTkFmt(tb)):'';
     h='<h2>比賽時間</h2><div class="sctin"><div class="sctdisp" role="status" aria-label="打的時間 '+(tb||'還沒打')+'"><b>'+scTkFmt(tb)+'</b><span class="muted">24 小時制，打四個數字：下午 4 點打 1600</span></div><div class="sctkp">'+kk+'</div>'+(x.err?'<p class="cuperr" role="alert">'+esc(x.err)+'</p>':'')+'</div>'+
       (x.ask?'<div class="warning earlyw" role="alert"><b>'+scTkFmt(tb)+' 是凌晨嗎？</b><div class="row"><button class="primary" data-act="itpm">改成下午 '+pmT+'</button><button data-act="itam">是凌晨，沒錯</button></div></div>':'')+
       '<div class="row itbtns"><button data-act="itnone">清除時間</button><button data-act="close">取消</button>'+(x.ask?'':'<button class="primary" data-act="itok">完成</button>')+'</div>';
-  }else if(x.type==='lic'){""")
-one("    case 'licgo':",r"""    case 'itopen': ui.sheet={type:'itime',tbuf:''}; break;
+"""+A1)
+A2=anchor("    case 'licgo':","    case 'ldgo':")
+one(A2,r"""    case 'itopen': ui.sheet={type:'itime',tbuf:''}; break;
     case 'itk': var xt=ui.sheet;if(xt&&xt.type==='itime'&&scTkOk(xt.tbuf||'',+b.getAttribute('data-v'))){xt.tbuf=(xt.tbuf||'')+b.getAttribute('data-v');xt.err='';xt.ask=false} break;
     case 'itkdel': var xd=ui.sheet;if(xd&&xd.type==='itime'){xd.tbuf=(xd.tbuf||'').slice(0,-1);xd.err='';xd.ask=false} break;
     case 'itok': case 'itam': var xo=ui.sheet;if(!xo||xo.type!=='itime')break;var ce=scTkCheck(xo.tbuf||'');if(ce){xo.err=ce;break}
@@ -123,7 +129,7 @@ one("    case 'licgo':",r"""    case 'itopen': ui.sheet={type:'itime',tbuf:''}; 
     case 'itpm': var xp=ui.sheet&&ui.sheet.type==='itime'?ui.sheet:null,pmv=earlyPm(xp?scTkFmt(xp.tbuf||''):s.info.time);
       if(pmv){dispatch('INFO_SET',{field:'time',value:pmv});ui.toast={t:'時間改成 '+pmv,until:Date.now()+2500}} if(xp)ui.sheet=null; break;
     case 'itnone': dispatch('INFO_SET',{field:'time',value:''}); ui.sheet=null; break;
-    case 'licgo':""")
+"""+A2)
 
 # ---------- 12 經過 ----------
 one("  var n=Math.max(0,Math.floor(((to?new Date(to):new Date())-new Date(from))/1000));\n",
