@@ -79,6 +79,19 @@
           ".validate": false
         }
       },
+      "iss": {
+        ".write": "newData.exists()",
+        ".validate": "newData.hasChildren(['c','t']) && (!data.exists() || newData.child('t').val() > data.child('t').val())",
+        "c": {
+          ".validate": "newData.isString() && newData.val().length <= 400000"
+        },
+        "t": {
+          ".validate": "newData.isNumber() && newData.val() <= now"
+        },
+        "$other": {
+          ".validate": false
+        }
+      },
       "u": {
         "$id": {
           "$dev": {
