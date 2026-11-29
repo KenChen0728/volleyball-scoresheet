@@ -29,12 +29,15 @@ await g.fill('#kt','{"kty":"EC","crv":"P-256","x":"AAAA","y":"BBBB","d":"CCCC"}'
 ok('生碼頁：別組鑰匙會被擋',/不是同一組/.test(await g.locator('#msg').innerText()));
 await g.fill('#kt',JSON.stringify({what:'備份檔格式',key:{x:TK.x,y:TK.y,d:TK.d},issued:[]}));await g.click('[data-a=keyin]');await W(g,600);
 ok('生碼頁：鑰匙匯入',/已匯入/.test(await g.locator('#keysec').innerText()));
+const tg=async t=>{await g.click(`[data-a=tab][data-t=${t}]`);await W(g,200)};
+ok('鑰匙匯入後有分頁、先到產生',await g.locator('#tabs').isVisible()&&await g.locator('#gensec').isVisible());await tg('set');
 ok('生碼頁：開關預設關',/關/.test(await g.locator('#swsec b').innerText()));
 await g.click('[data-a=sw]');await W(g,600);ok('生碼頁：打開開關',/開/.test(await g.locator('#swsec b').innerText())&&!!fake.lic.cfg);
-await g.fill('#gn','範例盃');await g.fill('#ge',day(7));await g.click('[data-a=gen]');await W(g,500);
-const line=await g.locator('#lineText').innerText();const code=(line.match(/VB1\.[\w.-]+/)||[''])[0];const link=(line.match(/https:\S+lic=\S+/)||[''])[0];
+ok('上方顯示總開關：開',/總開關：開/.test(await g.locator('#swchip').innerText()));await tg('gen');await g.fill('#gn','範例盃');await g.fill('#ge',day(7));await g.click('[data-a=gen]');await W(g,500);
+ok('產生後跳出授權碼視窗',await g.locator('#modal').isVisible());const line=await g.locator('#modal #lineText').innerText();const code=(line.match(/VB1\.[\w.-]+/)||[''])[0];const link=(line.match(/https:\S+lic=\S+/)||[''])[0];
 ok('生碼頁：產生碼和連結',code.length>100&&/beta\/\?lic=/.test(link),line.slice(0,120));
-ok('LINE 訊息先寫貼碼、連結第二',line.indexOf('「關於」')>0&&line.indexOf('「關於」')<line.indexOf('https://'),line);await g.screenshot({path:`/tmp/w/lic-gen1-${dark}.png`,fullPage:true});
+ok('LINE 訊息先寫貼碼、連結第二',line.indexOf('「關於」')>0&&line.indexOf('「關於」')<line.indexOf('https://'),line);await g.screenshot({path:`/tmp/w/lic-gen1-${dark}.png`});await g.click('[data-a=mclose]');await W(g,200);ok('關閉視窗',await g.locator('#modal').isHidden());
+await tg('list');await g.click('[data-a=again]');await W(g,200);ok('「授權碼」按鈕開視窗',await g.locator('#modal').isVisible()&&/範例盃/.test(await g.locator('#mbox').innerText()));await g.keyboard.press('Escape');await W(g,200);await g.screenshot({path:`/tmp/w/lic-gen3-${dark}.png`});
 // ---- App
 const p=await ctx.newPage();p.on('pageerror',e=>errs.push('app:'+e.message));
 const open=async id=>{await p.evaluate(([K,id])=>{const d=JSON.parse(localStorage.getItem(K));d.currentId=id;localStorage.setItem(K,JSON.stringify(d));sessionStorage.setItem(K+'-tab',id);Storage.prototype.setItem=function(){}},[K,id]);await p.reload();await W(p,900);
@@ -76,8 +79,8 @@ await p.click('.sheet.about [data-act=aboutclose]');await W(p,200);
 // 4 停用
 await g.bringToFront();await g.click('[data-a=refresh]');await W(g,500);ok('生碼頁：看到 1 台',/1 台/.test(await g.locator('#listsec').innerText()));
 await g.click('[data-a=devs]');await W(g,300);ok('生碼頁：裝置明細有標籤',/電腦・Chrome・網頁・測試版/.test(await g.locator('.dvrow').innerText()));
-await g.click('[data-a=dvoff]');await W(g,600);ok('生碼頁：停用這台',/已停用/.test(await g.locator('.dvrow').innerText().catch(()=>'')),await g.locator('#listsec').innerText());await g.screenshot({path:`/tmp/w/lic-gen2-${dark}.png`,fullPage:true});
-await p.bringToFront();await open('licm3');await p.click('[data-act=start]');await W(p,400);ok('停用這台後：寫這台已停用',/這台已停用/.test(await p.locator('.sheet').innerText().catch(()=>'')));await p.click('.sheet [data-act=close]');await W(p,200);
+await g.click('[data-a=dvoff]');await W(g,600);ok('生碼頁：刪除這台（停用＋從清單消失）',!(await g.locator('.dvrow').count())&&/0 台/.test(await g.locator('#listsec').innerText())&&fake.lic.cfg&&true,await g.locator('#listsec').innerText());await g.screenshot({path:`/tmp/w/lic-gen2-${dark}.png`,fullPage:true});
+await p.bringToFront();await open('licm3');await p.click('[data-act=start]');await W(p,400);ok('刪除這台後：App 寫這台已停用',/這台已停用/.test(await p.locator('.sheet').innerText().catch(()=>'')));await p.click('.sheet [data-act=close]');await W(p,200);
 await g.bringToFront();await g.click('[data-a=del]');await W(g,600);ok('生碼頁：刪除後清單消失',!/範例盃/.test(await g.locator('#listsec').innerText()));
 const tid=await g.evaluate(()=>{st.issued.push({i:'old00001',n:'x',e:'2020-01-01'});const r=tidy({rev:['old00001','keep0001'],rx:{},dv:['old00001/aaaaaaaaaaaa','keep0001/bbbbbbbbbbbb','live0001/cccccccccccc']});st.issued.pop();return r});
 ok('停用名單：過期的自動清掉、刪掉的碼不留單台停用',JSON.stringify(tid.rev)==='["keep0001"]'&&JSON.stringify(tid.dv)==='["live0001/cccccccccccc"]',tid);
@@ -98,7 +101,7 @@ ok('連結帶碼：存起來、網址清掉',S.l.code===code&&!/lic=/.test(p.url
 ok('連結開的網頁：提醒主畫面 App 要另外貼',await p.locator('.liclink').count()===1);ok('卡片寫連結那組碼（不被舊碼蓋掉）',/範例盃/.test(await p.locator('.liclink').innerText()));await p.click('[data-act=liccopy]');await W(p,300);
 ok('複製授權碼',(await p.evaluate(()=>navigator.clipboard.readText()).catch(()=>''))===code);await p.screenshot({path:`/tmp/w/lic-link-${dark}.png`});
 // 8 關掉總開關 → 不用碼
-await g.bringToFront();await g.click('[data-a=sw]');await W(g,600);await p.bringToFront();
+await g.bringToFront();await tg('set');await g.click('[data-a=sw]');await W(g,600);await p.bringToFront();
 await p.evaluate(LK=>{const l=JSON.parse(localStorage.getItem(LK));delete l.code;localStorage.setItem(LK,JSON.stringify(l))},LK);await open('licm3');await p.click('[data-act=start]');await W(p,400);
 ok('總開關關掉：不用碼，直接開始確認',await p.locator('[data-act=cs-yes]').count()>0&&!(await p.locator('#lic-in').count()));
 const t8=p.locator('#cs-time');if(await t8.count()&&!(await t8.inputValue()))await t8.fill('09:00');await p.click('[data-act=cs-yes]');await W(p,400);S=await store();ok('總開關關：比賽不多 m.lic',!S.d.matches.find(m=>m.id==='licm3').lic);

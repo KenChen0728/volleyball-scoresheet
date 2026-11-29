@@ -33,15 +33,26 @@ td button{min-height:36px;padding:0 10px;font-size:14px;white-space:nowrap;displ
 .dvbtn{min-height:34px!important;padding:0 8px!important;width:auto!important;display:inline-block!important;margin:0 0 2px!important}
 .dvrow td{background:var(--bg);padding:8px}.dv{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed var(--line)}.dv:last-of-type{border-bottom:0}.dv button{width:auto!important;flex:none}.dv.off b{opacity:.55}
 .tag{font-size:12px;padding:1px 6px;border-radius:99px;border:1px solid currentColor}
-#msg{position:sticky;bottom:10px;margin:0 12px}#msg:not(:empty){background:#1C2430;color:#fff;border-radius:10px;padding:10px 14px}
+.tabs{position:sticky;top:0;z-index:5;display:flex;gap:4px;background:var(--bg);padding:8px 12px 0;max-width:560px;margin:0 auto;border-bottom:1.5px solid var(--line)}
+.tabs button{flex:1;min-height:44px;border:0;border-radius:10px 10px 0 0;background:transparent;font-size:15px;color:var(--muted)}
+.tabs button[aria-selected=true]{background:var(--card);color:var(--ink);box-shadow:inset 0 -3px 0 var(--accent)}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#swchip{flex:none;font-size:13px;font-weight:700;padding:4px 10px;border-radius:99px;border:1px solid rgba(255,255,255,.5)}#swchip.on{background:#F2C14E;color:#1a1a1a;border-color:#F2C14E}
+.modal{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
+.modal[hidden]{display:none}.mbox{background:var(--card);width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:16px 16px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+@media (min-width:700px){.modal{align-items:center}.mbox{border-radius:16px}}
+.mbox h2{margin:0 0 4px}.mbox .row button{flex:1}
+#msg{z-index:30;position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 10px);margin:0 auto;max-width:536px}#msg:not(:empty){background:#1C2430;color:#fff;border-radius:10px;padding:10px 14px}
 </style></head><body>
-<header><h1>授權碼產生頁</h1><p>排球電子記錄表・作者自用</p></header>
+<header><div><h1>授權碼產生頁</h1><p>排球電子記錄表・作者自用</p></div><span id="swchip" hidden></span></header>
+<nav id="tabs" class="tabs" role="tablist" hidden><button role="tab" data-a="tab" data-t="list">已發出的碼</button><button role="tab" data-a="tab" data-t="gen">產生授權碼</button><button role="tab" data-a="tab" data-t="set">設定</button></nav>
 <main>
-<section id="keysec"></section>
-<section id="swsec" hidden></section>
-<section id="gensec" hidden></section>
 <section id="listsec" hidden></section>
+<section id="gensec" hidden></section>
+<section id="swsec" hidden></section>
+<section id="keysec"></section>
 </main>
+<div id="modal" class="modal" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mtitle" id="mbox"></div></div>
 <p id="msg" role="status"></p>
 <script>
 /* 11/29 作者自用的授權碼產生頁：私人鑰匙只存在這台（localStorage），App 只放公開鑰匙。
@@ -94,38 +105,48 @@ function swHtml(){
     (cfgErr?'<p class="bad">'+esc(cfgErr)+'</p>':'')+'<p class="muted">裝置連上網才會知道開關變了；一直沒連網的會照它上次知道的。'+(cfg&&cfg.at?'上次改：'+when(cfg.at):'')+'</p>';
 }
 function genHtml(){
-  var out='';
-  if(last){out='<div class="out" id="lineText">'+esc(lineText(last))+'</div><div class="row"><button class="primary" data-a="copyline">複製 LINE 訊息</button>'+(navigator.share?'<button data-a="shareline">分享…</button>':'')+'<button data-a="copycode">只複製碼</button></div>'}
   return '<h2>產生授權碼</h2><label for="gn">名稱（盃賽或人名）</label><input id="gn" type="text" maxlength="30" placeholder="例如：範例盃、王小明">'+
     '<label for="ge">到期日（當天 23:59 前可以開始正式記錄）</label><input id="ge" type="date" value="'+today(7)+'"><label class="chk"><input id="gx" type="checkbox"> 不限期</label>'+
     '<label>給哪一版用</label><div class="seg"><label><input type="radio" name="gv" value="beta" checked> 測試版</label><label><input type="radio" name="gv" value="prod"> 正式版</label></div>'+
-    '<div class="row"><button class="primary" data-a="gen">產生</button></div>'+out;
+    '<div class="row"><button class="primary" data-a="gen">產生</button></div><p class="muted">產生後會跳出授權碼視窗；之後在「已發出的碼」按「授權碼」也看得到。</p>';
 }
 function lineText(x){return '排球電子記錄表 授權碼\n名稱：'+x.n+'\n可以用到：'+dstr(x.e)+'\n\n① 打開 App →「關於」→ 授權碼，貼上這串（長按複製）：\n'+x.code+'\n\n② 還沒把 App 加到主畫面的，也可以直接點這個連結（自動填好）：\n'+x.link}
-function devs(id){var u=use[id]||{},dv=(cfg&&cfg.dv)||[];return Object.keys(u).map(function(k){var v=u[k],o=v&&typeof v==='object'?v:{t:v};return {d:k,t:o.t||0,k:o.k||'',off:dv.indexOf(id+'/'+k)>=0}}).sort(function(a,b){return b.t-a.t})}
+function devs(id){var u=use[id]||{},dv=(cfg&&cfg.dv)||[],hid=st.hid||{};return Object.keys(u).filter(function(k){return !hid[id+'/'+k]}).map(function(k){var v=u[k],o=v&&typeof v==='object'?v:{t:v};return {d:k,t:o.t||0,k:o.k||'',off:dv.indexOf(id+'/'+k)>=0}}).sort(function(a,b){return b.t-a.t})}
 function listHtml(){
-  if(!st.issued.length)return '<h2>已發出的碼</h2><p class="muted">還沒有。</p>';
+  if(!st.issued.length)return '<h2>已發出的碼</h2><p class="muted">還沒有。到「產生授權碼」發一組。</p>';
   var rev=(cfg&&cfg.rev)||[];
   return '<h2>已發出的碼</h2><table><thead><tr><th>名稱</th><th>到期</th><th>裝置</th><th></th></tr></thead><tbody>'+st.issued.slice().reverse().map(function(x){
     var ds=devs(x.i),lt=ds.length?ds[0].t:0,off=rev.indexOf(x.i)>=0,exp=x.e&&x.e<today(),op=!!openDev[x.i];
     var row='<tr><td>'+esc(x.n)+(off?' <span class="tag bad">停用</span>':exp?' <span class="tag muted">過期</span>':'')+'<br><span class="muted">'+(x.v==='prod'?'正式版':'測試版')+'・'+when(x.at)+' 發</span></td><td>'+dstr(x.e)+'</td><td>'+
-      (ds.length?'<button class="dvbtn" data-a="devs" data-i="'+x.i+'" aria-expanded="'+op+'">'+ds.length+' 台 '+(op?'▾':'›')+'</button><span class="muted">最後 '+when(lt)+'</span>':'<span class="muted">0 台</span>')+'</td><td>'+
-      '<button data-a="again" data-i="'+x.i+'">再看碼</button><button class="danger" data-a="del" data-i="'+x.i+'"'+(cfg?'':' disabled')+'>刪除</button></td></tr>';
-    if(op)row+='<tr class="dvrow"><td colspan="4">'+ds.map(function(d){return '<div class="dv'+(d.off?' off':'')+'"><div><b>'+esc(d.k||'（舊版回報，沒有裝置種類）')+'</b><br><span class="muted">最後使用 '+when(d.t)+'・編號 '+d.d.slice(0,4)+'…</span></div>'+
-      (d.off?'<span class="tag bad">已停用</span>':'<button class="danger" data-a="dvoff" data-i="'+x.i+'" data-d="'+d.d+'"'+(cfg?'':' disabled')+'>停用這台</button>')+'</div>'}).join('')+
-      '<p class="muted">停用這台要等那台連上網才生效；對方清掉瀏覽器資料會變成新的一台，真的要擋人就刪除整組碼。</p></td></tr>';
+      (ds.length?'<button class="dvbtn" data-a="devs" data-i="'+x.i+'" aria-expanded="'+op+'">'+ds.length+' 台 '+(op?'▾':'›')+'</button><br><span class="muted">最後 '+when(lt)+'</span>':'<span class="muted">0 台</span>')+'</td><td>'+
+      '<button data-a="again" data-i="'+x.i+'">授權碼</button><button class="danger" data-a="del" data-i="'+x.i+'"'+(cfg?'':' disabled')+'>刪除</button></td></tr>';
+    if(op&&ds.length)row+='<tr class="dvrow"><td colspan="4">'+ds.map(function(d){return '<div class="dv'+(d.off?' off':'')+'"><div><b>'+esc(d.k||'（舊版回報，沒有裝置種類）')+'</b><br><span class="muted">最後使用 '+when(d.t)+'・編號 '+d.d.slice(0,4)+'…</span></div>'+
+      '<button class="danger" data-a="dvoff" data-i="'+x.i+'" data-d="'+d.d+'"'+(cfg||d.off?'':' disabled')+'>刪除這台</button></div>'}).join('')+
+      '<p class="muted">刪除這台＝那台不能再開始正式記錄（要等它連上網才生效），也從清單拿掉。對方清掉瀏覽器資料會變成新的一台，真的要擋人就刪除整組碼。</p></td></tr>';
     return row}).join('')+'</tbody></table>'+
     '<p class="muted">裝置數要那台連上網才算得到；同一支手機的網頁、主畫面 App、正式版、測試版各算一台。刪除要等對方連上網才生效。</p><div class="row"><button data-a="refresh">重新整理</button></div>';
 }
+var tab=null;
 function draw(){
   $('keysec').innerHTML=keyHtml();
-  ['swsec','gensec','listsec'].forEach(function(id){$(id).hidden=!priv});
-  if(!priv)return;
+  $('tabs').hidden=!priv;$('swchip').hidden=!priv||!cfg;
+  if(!priv){['swsec','gensec','listsec'].forEach(function(id){$(id).hidden=true});$('keysec').hidden=false;return}
+  if(!tab)tab=st.issued.length?'list':'gen';
+  $('swchip').textContent='總開關：'+(cfg&&cfg.on?'開':'關');$('swchip').className=cfg&&cfg.on?'on':'';
+  [].forEach.call(document.querySelectorAll('.tabs button'),function(t){t.setAttribute('aria-selected',String(t.getAttribute('data-t')===tab))});
+  $('listsec').hidden=tab!=='list';$('gensec').hidden=tab!=='gen';$('swsec').hidden=tab!=='set';$('keysec').hidden=tab!=='set';
   $('swsec').innerHTML=swHtml();
   var keepN=$('gn')?$('gn').value:'',keepE=$('ge')?$('ge').value:'',keepX=$('gx')?$('gx').checked:false,keepV=document.querySelector('input[name=gv]:checked');keepV=keepV?keepV.value:'beta';
   $('gensec').innerHTML=genHtml();if(keepN)$('gn').value=keepN;if(keepE)$('ge').value=keepE;$('gx').checked=keepX;$('ge').disabled=keepX;var r=document.querySelector('input[name=gv][value='+keepV+']');if(r)r.checked=true;
   $('listsec').innerHTML=listHtml();
 }
+/* 授權碼視窗：產生後、按「授權碼」都開這個 */
+function showCode(x){last=x;$('mbox').innerHTML='<h2 id="mtitle">'+esc(x.n)+'</h2><p class="muted">'+(x.v==='prod'?'正式版':'測試版')+'・可以用到 '+dstr(x.e)+'</p><div class="out" id="lineText">'+esc(lineText(x))+'</div>'+
+  '<div class="row"><button class="primary" data-a="copyline">複製 LINE 訊息</button>'+(navigator.share?'<button data-a="shareline">分享…</button>':'')+'</div><div class="row"><button data-a="copycode">只複製碼</button><button data-a="mclose">關閉</button></div>';
+  $('modal').hidden=false;var c=$('mbox').querySelector('[data-a=copyline]');if(c)c.focus()}
+function closeModal(){$('modal').hidden=true;last=null}
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('modal').hidden)closeModal()});
+$('modal').addEventListener('click',function(e){if(e.target===$('modal'))closeModal()});
 function refresh(){return Promise.all([readCfg(),readUse()]).then(draw)}
 function copy(t,ok){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){msg(ok)},function(){msg('不能自動複製，請長按文字自己複製')})}
 document.addEventListener('change',function(e){if(e.target.id==='gx'){$('ge').disabled=e.target.checked}
@@ -133,27 +154,31 @@ document.addEventListener('change',function(e){if(e.target.id==='gx'){$('ge').di
 document.addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(!b)return;var a=b.getAttribute('data-a');
   if(a==='keyin'){var k,k2;try{k=JSON.parse($('kt').value);k2=k&&(k.key||k);if(!k2||!k2.d||!k2.x)throw 0}catch(er){msg('看不懂這個鑰匙檔');return}
     st.key={x:k2.x,y:k2.y,d:k2.d};if(Array.isArray(k.issued)&&!st.issued.length)st.issued=k.issued;
-    loadKey().then(function(){save();msg('鑰匙匯入好了');refresh()},function(er){st.key=null;msg(er.message)});return}
+    loadKey().then(function(){save();tab=null;msg('鑰匙匯入好了');refresh()},function(er){st.key=null;msg(er.message)});return}
   if(a==='keyout'){if(!confirm('確定要從這台移除鑰匙？沒有備份的話就不能再發碼、改開關。'))return;delete st.key;save();priv=null;draw();return}
   if(a==='backup'){var blob=new Blob([JSON.stringify({what:'排球電子記錄表授權鑰匙（不要給別人）',key:st.key,issued:st.issued},null,1)],{type:'application/json'});var u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download='授權鑰匙備份-'+today()+'.json';document.body.appendChild(l);l.click();l.remove();st.bk=Date.now();save();draw();return}
   if(a==='sw'){var on=!(cfg&&cfg.on);if(on&&!confirm('打開後，用新版的裝置連上網就會知道，正式記錄要有授權碼。確定打開？'))return;
     b.disabled=true;var nz=cfgNow();nz.on=on;writeCfg(nz).then(function(){msg(on?'已打開：正式記錄需要授權碼':'已關掉：不用碼')},function(er){msg(er.message)}).then(refresh);return}
+  if(a==='tab'){tab=b.getAttribute('data-t');draw();window.scrollTo(0,0);return}
+  if(a==='mclose'){closeModal();return}
   if(a==='devs'){var di=b.getAttribute('data-i');openDev[di]=!openDev[di];draw();return}
   if(a==='del'){var id0=b.getAttribute('data-i'),it0=st.issued.filter(function(x){return x.i===id0})[0];if(!it0)return;
     if(!confirm('刪除「'+it0.n+'」這組碼？\n對方連上網後就不能再開始正式記錄；要再給他用就發一組新的。'))return;
     var nx=cfgNow();if(nx.rev.indexOf(id0)<0)nx.rev.push(id0);if(it0.e)nx.rx[id0]=it0.e;b.disabled=true;
-    writeCfg(nx).then(function(){st.issued=st.issued.filter(function(x){return x.i!==id0});if(last&&last.i===id0)last=null;delete openDev[id0];save();msg('已刪除，記得重新下載備份檔')},function(er){msg(er.message)}).then(refresh);return}
-  if(a==='dvoff'){var id1=b.getAttribute('data-i'),d1=b.getAttribute('data-d');if(!confirm('停用這台裝置？那台連上網後就不能再開始正式記錄。'))return;
-    var ny=cfgNow();if(ny.dv.indexOf(id1+'/'+d1)<0)ny.dv.push(id1+'/'+d1);b.disabled=true;
-    writeCfg(ny).then(function(){msg('這台已停用')},function(er){msg(er.message)}).then(refresh);return}
+    writeCfg(nx).then(function(){st.issued=st.issued.filter(function(x){return x.i!==id0});if(last&&last.i===id0)closeModal();delete openDev[id0];save();msg('已刪除，記得重新下載備份檔')},function(er){msg(er.message)}).then(refresh);return}
+  if(a==='dvoff'){var id1=b.getAttribute('data-i'),d1=b.getAttribute('data-d'),key=id1+'/'+d1;if(!confirm('刪除這台裝置？那台連上網後就不能再開始正式記錄，也會從清單拿掉。'))return;
+    var hide=function(){st.hid=st.hid||{};st.hid[key]=1;save();msg('這台已刪除')};
+    if(cfg&&(cfg.dv||[]).indexOf(key)>=0){hide();draw();return}
+    var ny=cfgNow();ny.dv.push(key);b.disabled=true;
+    writeCfg(ny).then(hide,function(er){msg(er.message)}).then(refresh);return}
   if(a==='off'||a==='on'){var id=b.getAttribute('data-i'),rv=((cfg&&cfg.rev)||[]).filter(function(x){return x!==id});if(a==='off'){if(!confirm('停用這組碼？對方連上網後就不能再開始正式記錄。'))return;rv.push(id)}
     b.disabled=true;writeCfg({on:!!(cfg&&cfg.on),rev:rv}).then(function(){msg(a==='off'?'已停用':'已恢復')},function(er){msg(er.message)}).then(refresh);return}
   if(a==='gen'){var n=$('gn').value.trim(),x=$('gx').checked,e2=x?'':$('ge').value,v=document.querySelector('input[name=gv]:checked').value;
     if(!n){msg('請填名稱');$('gn').focus();return}if(!x&&!/^\d{4}-\d\d-\d\d$/.test(e2)){msg('請選到期日，或勾「不限期」');return}
     if(e2&&e2<today()){msg('到期日已經過了');return}
     var p={i:rid(8),n:n,e:e2};sign(p).then(function(sx){var code='VB1.'+sx.d+'.'+sx.s,link=APP[v]+'?lic='+encodeURIComponent(code)+'&openExternalBrowser=1';
-      last={i:p.i,n:n,e:e2,v:v,code:code,link:link,at:Date.now()};st.issued.push(last);save();draw();msg('產生好了，記得備份');$('lineText').scrollIntoView({block:'center'})});return}
-  if(a==='again'){var it=st.issued.filter(function(x){return x.i===b.getAttribute('data-i')})[0];if(it){last=it;draw();$('lineText').scrollIntoView({block:'center'})}return}
+      var it={i:p.i,n:n,e:e2,v:v,code:code,link:link,at:Date.now()};st.issued.push(it);save();$('gn').value='';draw();showCode(it);msg('產生好了，記得到「設定」下載備份檔')});return}
+  if(a==='again'){var it=st.issued.filter(function(x){return x.i===b.getAttribute('data-i')})[0];if(it)showCode(it);return}
   if(a==='copyline'&&last){copy(lineText(last),'已複製，貼到 LINE 傳給對方');return}
   if(a==='copycode'&&last){copy(last.code,'已複製碼');return}
   if(a==='shareline'&&last){navigator.share({text:lineText(last)}).catch(function(){});return}
