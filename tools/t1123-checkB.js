@@ -23,7 +23,7 @@ const W=ms=>new Promise(r=>setTimeout(r,ms));const errs=[];
   const names=R=>R.map(r=>r[1].split(' ')[0]);
   // B3 男子組
   await p.click('[data-act=cupdiv][data-v=男子組]').catch(()=>{});await W(300);let R=await rows();
-  ok('B3 男子組 6／6 場',/打完 6／6 場/.test(await p.locator('.rkhead').innerText()),await p.locator('.rkhead').innerText());
+  ok('B3 男子組 6／6 場',/打完 6 場、還剩 0 場/.test(await p.locator('.rkhead').innerText()),await p.locator('.rkhead').innerText());
   ok('B3 名次 山貓、海豚、雪豹、飛鷹',names(R).join()==='山貓隊,海豚隊,雪豹隊,飛鷹隊',names(R));
   ok('B3 沒有 A 組｜B 組',await p.locator('.rkpools button').count()===0);await shot('B3');
   // B4 女子組
@@ -31,7 +31,7 @@ const W=ms=>new Promise(r=>setTimeout(r,ms));const errs=[];
   ok('B4 A 組｜B 組，B 有橘點',(await p.locator('.rkpools button').allInnerTexts()).map(x=>x.trim()).join()==='A 組,B 組'&&await p.locator('.rkpools button').nth(1).locator('.rkdot').count()===1);
   ok('B4 提醒一行',/照賽程分成 2 組，組名請確認/.test(await p.locator('main').innerText()));
   R=await rows();
-  ok('B4 A 組 3／4 場：黑鳶、藍鵲、白鷺、綠繡眼，不標晉級',/打完 3／4 場/.test(await p.locator('.rkhead').innerText())&&names(R).join()==='黑鳶隊,藍鵲隊,白鷺隊,綠繡眼隊'&&!R.some(r=>/晉級/.test(r[1])),R);await shot('B4-A');
+  ok('B4 A 組 3／4 場：黑鳶、藍鵲、白鷺、綠繡眼，不標晉級',/打完 3 場、還剩 1 場/.test(await p.locator('.rkhead').innerText())&&names(R).join()==='黑鳶隊,藍鵲隊,白鷺隊,綠繡眼隊'&&!R.some(r=>/晉級/.test(r[1])),R);await shot('B4-A');
   // B5 明細
   await p.locator('.rksec tbody tr').nth(1).locator('[data-act=rkdet]:visible').click();await W(300);const dt=await p.locator('.sheet').innerText();
   ok('B5 藍鵲明細',/對 黑鳶隊/.test(dt)&&/0:2/.test(dt)&&/對 綠繡眼隊/.test(dt)&&/對方棄權（每局 0:25）/.test(dt)&&/0 \+ 3 = 3/.test(dt)&&/勝 2 局 ÷ 敗 2 局 = 1\.000/.test(dt),dt);await shot('B5');
@@ -75,7 +75,7 @@ const W=ms=>new Promise(r=>setTimeout(r,ms));const errs=[];
     const rk=p.locator('[data-act=rkgo]');ok('B12 結果頁有「看積分」',await rk.count()>=1);await shot('B12');
     if(await rk.count()){await rk.first().click();await W(500);R=await rows();
       ok('B12 直接到 A 組積分表',/A 組/.test(await p.locator('.rkhead').innerText()),await p.locator('.rkhead').innerText());
-      ok('B9 A 組 4／4 場：黑鳶（晉級）、藍鵲、綠繡眼、白鷺，第 1 名下面一條線',/打完 4／4 場/.test(await p.locator('.rkhead').innerText())&&names(R).join()==='黑鳶隊,藍鵲隊,綠繡眼隊,白鷺隊'&&/晉級/.test(R[0][1])&&!/晉級/.test(R[1][1])&&await p.locator('.rksec tbody tr.rkcut').count()===1,R);await shot('B9')}}
+      ok('B9 A 組 4／4 場：黑鳶（晉級）、藍鵲、綠繡眼、白鷺，第 1 名下面一條線',/打完 4 場、還剩 0 場/.test(await p.locator('.rkhead').innerText())&&names(R).join()==='黑鳶隊,藍鵲隊,綠繡眼隊,白鷺隊'&&/晉級/.test(R[0][1])&&!/晉級/.test(R[1][1])&&await p.locator('.rksec tbody tr.rkcut').count()===1,R);await shot('B9')}}
   // B10 待定隊伍
   await p.click('[data-act=cuptab][data-v=sched]');await W(300);await p.click('[data-act=cupdiv][data-v=女子組]').catch(()=>{});await W(200);
   const rws=await p.locator('.scrow').allInnerTexts();const last3=rws.slice(-3).map(x=>x.replace(/\s+/g,' '));
