@@ -153,10 +153,10 @@ document.addEventListener('change',function(e){if(e.target.id==='gx'){$('ge').di
   if(e.target.id==='kf'&&e.target.files[0]){var fr=new FileReader();fr.onload=function(){$('kt').value=fr.result};fr.readAsText(e.target.files[0])}});
 document.addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(!b)return;var a=b.getAttribute('data-a');
   if(a==='keyin'){var k,k2;try{k=JSON.parse($('kt').value);k2=k&&(k.key||k);if(!k2||!k2.d||!k2.x)throw 0}catch(er){msg('看不懂這個鑰匙檔');return}
-    st.key={x:k2.x,y:k2.y,d:k2.d};if(Array.isArray(k.issued)&&!st.issued.length)st.issued=k.issued;
+    st.key={x:k2.x,y:k2.y,d:k2.d};if(Array.isArray(k.issued)&&!st.issued.length)st.issued=k.issued;if(k.hid&&typeof k.hid==='object')st.hid=Object.assign({},k.hid,st.hid||{});
     loadKey().then(function(){save();tab=null;msg('鑰匙匯入好了');refresh()},function(er){st.key=null;msg(er.message)});return}
   if(a==='keyout'){if(!confirm('確定要從這台移除鑰匙？沒有備份的話就不能再發碼、改開關。'))return;delete st.key;save();priv=null;draw();return}
-  if(a==='backup'){var blob=new Blob([JSON.stringify({what:'排球電子記錄表授權鑰匙（不要給別人）',key:st.key,issued:st.issued},null,1)],{type:'application/json'});var u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download='授權鑰匙備份-'+today()+'.json';document.body.appendChild(l);l.click();l.remove();st.bk=Date.now();save();draw();return}
+  if(a==='backup'){var blob=new Blob([JSON.stringify({what:'排球電子記錄表授權鑰匙（不要給別人）',key:st.key,issued:st.issued,hid:st.hid||{}},null,1)],{type:'application/json'});var u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download='授權鑰匙備份-'+today()+'.json';document.body.appendChild(l);l.click();l.remove();st.bk=Date.now();save();draw();return}
   if(a==='sw'){var on=!(cfg&&cfg.on);if(on&&!confirm('打開後，用新版的裝置連上網就會知道，正式記錄要有授權碼。確定打開？'))return;
     b.disabled=true;var nz=cfgNow();nz.on=on;writeCfg(nz).then(function(){msg(on?'已打開：正式記錄需要授權碼':'已關掉：不用碼')},function(er){msg(er.message)}).then(refresh);return}
   if(a==='tab'){tab=b.getAttribute('data-t');draw();window.scrollTo(0,0);return}
