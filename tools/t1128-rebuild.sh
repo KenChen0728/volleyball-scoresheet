@@ -17,4 +17,5 @@ python3 tools/patch_v143.py
 python3 tools/patch_v144.py
 python3 tools/patch_v145.py
 python3 tools/patch_v146.py
+python3 tools/patch_v147.py
 python3 tools/beta-from-src.py

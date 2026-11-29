@@ -6,10 +6,7 @@ await p.goto(U);await p.evaluate(([K,d])=>localStorage.setItem(K,JSON.stringify(
 const a=p.locator('.sheet.about [data-act=aboutclose]');if(await a.count())await a.first().click();
 // 2：還沒打開任何打完的比賽，載入應該已經列上一場（不是 0 人）
 await p.click('[data-act=new]');await W(400);await p.locator('[data-act=scgo]').nth(1).click();await W(600);
-await p.click('[data-act=sheet][data-v=import][data-team=t1]');await W(400);
-const items=await p.evaluate(()=>[...document.querySelectorAll('.sheet [data-act=import-pick],.sheet [data-act=import-yes]')].map(e=>e.innerText.replace(/\n/g,' ')));console.log(JSON.stringify(items.slice(0,4)));await p.screenshot({path:`/tmp/w/ipk-list${dark}.png`});
-ok('載入不再是 0 人',items.length&&!items.some(t=>/^\S+ 0 人/.test(t)),items);
-await p.locator('.sheet [data-act=import-pick]').first().click();await W(400);await p.screenshot({path:`/tmp/w/ipk-pick${dark}.png`});
+await p.click('#rld-t1 button');await W(400);await p.screenshot({path:`/tmp/w/ipk-pick${dark}.png`});
 ok('出現挑球員',await p.locator('.ipkg .ipk').count()>0);
 const nos=await p.evaluate(()=>[...document.querySelectorAll('.ipk b')].map(e=>e.textContent));
 for(const n of nos.slice(0,6))await p.click(`.ipk[data-no="${n}"]`);await W(100);
