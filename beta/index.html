@@ -3035,7 +3035,7 @@ resetUi();
 /* 比賽進行中重新開啟時直接回到比賽，其他情況回主畫面 */
 (function(){var m=current();if(!m)return;var s=safeReduce(m);if(!s){db.currentId=null;return}if(s.sets[1].started&&!matchOver(s)){view='setup';ui.page=firstPage(s)}})();
 /* 個人偏好：外觀、是否隱藏安裝提示，不屬於比賽資料 */
-var BUILD='測試版 2026.12.01.1';
+var BUILD='測試版 2026.12.01.2';
 var PREF='volleyball-prefs',prefs={};
 try{prefs=JSON.parse(localStorage.getItem(PREF))||{}}catch(e){}
 function diagText(){
@@ -5888,10 +5888,11 @@ function ctSets(s){
   return o;
 }
 function ctROC(d){var p=String(d||'').split('-');return p.length===3?[String(Number(p[0])-1911),p[1],p[2]]:['','','']}
+function ctCourt(v){v=String(v||'').trim().replace(/^第\s*/,'').replace(/\s*(場地|場)$/,'');var m=v.match(/^.*[場館]\s*([A-Za-z0-9０-９Ａ-Ｚ一二三四五六七八九十]{1,3})$/);return m?m[1]:v} // 12/1 室內場A → A
 function ctHead(s,blank){
   var I=s.info,g=CTG.head,A=sheetTeams(s,1).A,o=''; // 11/12 兩隊照賽程（隊伍一在左），A、B 照挑邊結果圈
   o+=ctFit(g.name[0],g.name[1],g.name[2],I.name,14,'start')+ctFit(g.city[0],g.city[1],g.city[2],I.city,14,'start')+ctFit(g.place[0],g.place[1],g.place[2],I.place,14,'start');
-  o+=ctFit(g.court[0],g.court[1],g.court[2],String(I.court||'').replace(/^第\s*/,'').replace(/\s*(場地|場)$/,''),14);
+  o+=ctFit(g.court[0],g.court[1],g.court[2],ctCourt(I.court),14);
   o+=ctFit(g.group[0],g.group[1],g.group[2],I.group,13)+ctFit(g.game[0],g.game[1],g.game[2],I.game,13);
   var bx=I.division==='男子組'?g.male:I.division==='女子組'?g.female:null;if(bx)o+=ctL(bx[0],bx[1],bx[2],bx[3],1.2)+ctL(bx[2],bx[1],bx[0],bx[3],1.2); // 台灣是打 X，對角連到框框的角（11/7 使用者）
   if(!blank)o+=ctT(g.ca[0],g.ca[1]+.8,A==='t1'?'A':'B',13,'middle',INK,600)+ctT(g.cb[0],g.cb[1]+.8,A==='t1'?'B':'A',13,'middle',INK,600);
