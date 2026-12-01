@@ -27,4 +27,7 @@ one("開始後在名單頁輸入背號，名冊有的姓名會自動帶出。","
 one(".bktab th,.bktab td{border:1px solid var(--line);padding:5px 8px;text-align:left}",
     ".bktab th,.bktab td{border:1px solid var(--line);padding:5px 8px;text-align:left}.bktab th{text-align:center}")
 one(".ghost-file{display:flex;",".ghost-file{cursor:pointer}.ghost-file:hover{filter:brightness(.97)} /* 12/1 電腦滑鼠移上去要變手指 */\n.ghost-file{display:flex;")
+one("return c.map(function(v,i){return v?'第 '+(i+1)+' 局搶 '+v:'第 '+(i+1)+' 局 Deuce'}).join('・');",
+    "return c.map(function(v,i){return '<span class=\"nowrap\">'+(v?'第 '+(i+1)+' 局搶 '+v:'第 '+(i+1)+' 局 Deuce')+'</span>'}).join('・'); // 12/1 平板橫放不要斷在「局搶／30」中間")
+one(".ghost-file{cursor:pointer}",".nowrap{white-space:nowrap}.ghost-file{cursor:pointer}")
 open(SRC,'w',encoding='utf8').write(s);print('v158 ok')
