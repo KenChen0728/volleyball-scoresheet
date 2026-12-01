@@ -2049,7 +2049,7 @@ span.bxc{display:flex;align-items:center;justify-content:center;border-radius:8p
 .regtip{margin:0;text-align:center;font-size:13px}
 .rgv{background:#2a2a2a}
 .rgv .whsc{display:grid;align-items:center}
-.rgv .whin{justify-self:start}
+.rgv .whin{justify-self:start;margin-inline:auto}
 .rgv .whin img{display:block;width:100%;height:auto;background:#fff}
 .rgv>.rgpbar{flex:none;padding:6px 8px;background:#141414;color:#fff}
 .rgv>.rgpbar button{background:#2a2a2a;color:#fff;border-color:#2a2a2a}
@@ -3036,7 +3036,7 @@ resetUi();
 /* 比賽進行中重新開啟時直接回到比賽，其他情況回主畫面 */
 (function(){var m=current();if(!m)return;var s=safeReduce(m);if(!s){db.currentId=null;return}if(s.sets[1].started&&!matchOver(s)){view='setup';ui.page=firstPage(s)}})();
 /* 個人偏好：外觀、是否隱藏安裝提示，不屬於比賽資料 */
-var BUILD='測試版 2026.12.01.8';
+var BUILD='測試版 2026.12.01.10';
 var PREF='volleyball-prefs',prefs={};
 try{prefs=JSON.parse(localStorage.getItem(PREF))||{}}catch(e){}
 function diagText(){
@@ -4329,7 +4329,7 @@ function draw(){
   if(view==='watch'){var wsv=wt&&wt.state==='ok'?wt.s:null;if(wsv)applyColors(wsv);var wfl=wsv?flipPrep(wsv):null;app.innerHTML=watchHtml();fitNums();flipRun(wfl);syncAwake(!!wt&&!/^(none|gone|deny|bad|offline|loadfail)$/.test(wt.state||''));return}
   if(view==='home'&&!introChecked){introChecked=true;if(prefs.introDay!==today()&&!(navigator.webdriver&&!/[?&]intro\b/.test(location.search))){prefs.introDay=today();savePrefs();ui.about='intro'}} // 每天第一次打開（停在主畫面時）跳說明頁；自動測試不跳（網址加 ?intro 才跳）
   if(view==='home'||view==='history'||view==='cup'){
-    var roll=['.home','.homebody','.page'],keep=roll.map(function(q){var e=app.querySelector(q);return e?e.scrollTop:0});
+    var roll=['.home','.homebody','.page','.sheet .pplist'],keep=roll.map(function(q){var e=app.querySelector(q);return e?e.scrollTop:0});
     app.innerHTML=(view==='home'?homeHtml():view==='cup'?cupHtml():historyHtml())+cupSheetHtml()+regFullHtml()+importPlanHtml()+(view==='history'?bkSheetHtml()+(XP_ON?ppSheetHtml():'')+selSheetHtml():'')+(view==='home'?aboutHtml()+watchAskHtml()+shareAskHtml():'')+helpHtml()+staleHtml();
     helpPlace();
     roll.forEach(function(q,i){var e=app.querySelector(q);if(e)e.scrollTop=keep[i]});
@@ -6179,10 +6179,12 @@ function regSvg(s,hint){
 function regPrevHtml(x){var ps=x.prev.pages;
   return '<button class="sheetback" data-act="scpback">‹ 返回</button><h2>預覽（'+ps.length+' 張）</h2><div class="regprev" id="regprev">'+ps.map(function(p,i){return '<button class="regimg" data-act="rgfull" data-i="'+i+'" aria-label="第 '+(i+1)+' 張登錄單，點了全螢幕看"><img src="'+p.url+'" alt="" width="'+p.w+'" height="'+p.h+'"></button>'}).join('')+'</div>'+
     regBar(x,ps.length,0,'regpn')+'<p class="muted regtip">點圖片可以放大看</p>'+'<div id="xpmsg" class="muted" role="status"></div><div class="row scpbtns"><button class="ghost" data-act="close">取消</button><button class="primary" data-act="scpsave">存成 PDF</button></div>'}
+/* 12/1 整張放得進畫面：寬度取「畫面寬」和「畫面高 × 長寬比」較小的，再乘放大倍數 */
+function rgW(z,ar){return 'min('+(z*100)+'%,calc((100dvh - 124px - var(--safe-top,0px) - env(safe-area-inset-bottom,0px)) * '+(+ar).toFixed(4)+' * '+z+'))'}
 function regBar(x,n,i,id){return n>1?'<div class="rgpbar"><button data-act="rgpg" data-d="-1" aria-label="上一張"'+(i>0?'':' disabled')+'>‹</button><span id="'+id+'" aria-live="polite">第 '+(i+1)+'／'+n+' 張</span><button data-act="rgpg" data-d="1" aria-label="下一張"'+(i<n-1?'':' disabled')+'>›</button></div>':''}
 function regFullHtml(){var x=ui.cupSheet;if(!x||!x.prev||x.full==null)return '';var ps=x.prev.pages,i=Math.max(0,Math.min(ps.length-1,x.full)),p=ps[i],z=x.fz||1;
   return '<div class="whv rgv" role="dialog" aria-label="登錄單第 '+(i+1)+' 張"><div class="whbar"><button data-act="rgz" data-v="-1" aria-label="縮小"'+(z<=1?' disabled':'')+'>－</button><span>'+Math.round(z*100)+'%</span><button data-act="rgz" data-v="1" aria-label="放大"'+(z>=4?' disabled':'')+'>＋</button><button class="whclose" data-act="wholeclose">✕ 關閉</button></div>'+
-    '<div class="whsc" data-pz="rg" data-n="'+ps.length+'"><div class="whin" style="width:'+z*100+'%"><img src="'+p.url+'" alt="第 '+(i+1)+' 張登錄單" width="'+p.w+'" height="'+p.h+'"></div></div>'+regBar(x,ps.length,i,'rgfpn')+'</div>'}
+    '<div class="whsc" data-pz="rg" data-n="'+ps.length+'" data-ar="'+(p.w/p.h).toFixed(4)+'"><div class="whin" style="width:'+rgW(z,p.w/p.h)+'"><img src="'+p.url+'" alt="第 '+(i+1)+' 張登錄單" width="'+p.w+'" height="'+p.h+'"></div></div>'+regBar(x,ps.length,i,'rgfpn')+'</div>'}
 var pz=null;
 function pzState(el){return el.getAttribute('data-pz')==='rg'?{get:function(){return (ui.cupSheet&&ui.cupSheet.fz)||1},set:function(z){if(ui.cupSheet)ui.cupSheet.fz=z}}:{get:function(){return ui.wz||1},set:function(z){ui.wz=z}}}
 function pzLabel(el,z){var v=el.closest('.whv');if(!v)return;var sp=v.querySelector('.whbar span'),bs=v.querySelectorAll('.whbar [data-v]');if(sp)sp.textContent=Math.round(z*100)+'%';if(bs.length===2){bs[0].disabled=z<=1;bs[1].disabled=z>=4}}
@@ -6191,7 +6193,7 @@ document.addEventListener('touchstart',function(e){var el=e.target.closest&&e.ta
     pz={el:el,st:st,d0:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)||1,z0:st.get(),fx:(el.scrollLeft+cx)/el.scrollWidth,fy:(el.scrollTop+cy)/el.scrollHeight,cx:cx,cy:cy,z:st.get()}}
   else if(e.touches.length===1&&el.getAttribute('data-pz')==='rg')pz={el:el,swipe:true,x0:e.touches[0].clientX,y0:e.touches[0].clientY}},{passive:true});
 document.addEventListener('touchmove',function(e){if(!pz||pz.swipe||e.touches.length!==2)return;var a=e.touches[0],b=e.touches[1],d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);
-  var z=Math.max(1,Math.min(4,pz.z0*d/pz.d0)),inn=pz.el.firstElementChild;if(!inn)return;e.preventDefault();pz.z=z;inn.style.width=z*100+'%';
+  var z=Math.max(1,Math.min(4,pz.z0*d/pz.d0)),inn=pz.el.firstElementChild;if(!inn)return;e.preventDefault();pz.z=z;var ar=pz.el.getAttribute('data-ar');inn.style.width=ar?rgW(z,ar):z*100+'%';
   pz.el.scrollLeft=pz.fx*pz.el.scrollWidth-pz.cx;pz.el.scrollTop=pz.fy*pz.el.scrollHeight-pz.cy;pzLabel(pz.el,z)},{passive:false});
 document.addEventListener('touchend',function(e){if(!pz)return;var p=pz;
   if(p.swipe){pz=null;var t=e.changedTouches[0],dx=t.clientX-p.x0,dy=t.clientY-p.y0;if((ui.cupSheet&&ui.cupSheet.fz||1)<=1&&Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5){var bb=document.querySelector('.rgv [data-act=rgpg][data-d="'+(dx<0?1:-1)+'"]');if(bb&&!bb.disabled)bb.click()}return}

@@ -30,4 +30,5 @@ python3 tools/patch_v156.py
 python3 tools/patch_v157.py
 python3 tools/patch_v158.py
 python3 tools/patch_v159.py
+python3 tools/patch_v160.py
 python3 tools/beta-from-src.py
