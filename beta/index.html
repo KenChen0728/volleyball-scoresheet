@@ -2393,7 +2393,7 @@ button:disabled,button.dim,.nav button:disabled,.nav button.dim{opacity:.55}
 .ipk.add{border-style:dashed}
 .ipkadd{margin:10px 0}.ipkadd label{display:block;font-size:14px;margin-bottom:4px}.ipkadd .row{display:flex;gap:8px}.ipkadd input{flex:1;min-width:0;font-size:20px}
 .bktab{margin:8px 0}.bktab p{margin:0 0 4px}.bktab small{font-size:12px;color:var(--muted)}
-.bktab table{width:100%;border-collapse:collapse;font-size:15px}.bktab th,.bktab td{border:1px solid var(--line);padding:5px 8px;text-align:left}
+.bktab table{width:100%;border-collapse:collapse;font-size:15px}.bktab th,.bktab td{border:1px solid var(--line);padding:5px 8px;text-align:left}.bktab th{text-align:center}
 .bktab th:first-child,.bktab td:first-child{width:4.5em;text-align:center;font-family:var(--num)}
 .bktab tbody{display:table-row-group}
 /* 11/29 名單頁上方載入鈕 */
@@ -2433,7 +2433,7 @@ button:disabled,button.dim,.nav button:disabled,.nav button.dim{opacity:.55}
 .earlyw{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 10px;border:2px solid #B3261E;border-radius:10px;background:var(--card)}
 .earlyw button{width:auto;min-height:40px}
 .itbtns{display:flex;gap:8px}.itbtns button{flex:1}
-.sccapr{display:flex;align-items:center;gap:8px}.sccapr>span{flex:none;font-size:14px}.sccap{flex:1}
+.sccapr{display:flex;align-items:center;gap:8px}.sccapn{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.sccapn label{display:flex;flex-direction:column;gap:2px;font-size:13px}.sccapn input{text-align:center;font-family:var(--num);font-size:18px}.sccaph{margin:2px 0 0;font-size:13px}.sccapr>span{flex:none;font-size:14px}.sccap{flex:1}
 </style>
 
 <div class="statusband" aria-hidden="true"></div>
@@ -3035,7 +3035,7 @@ resetUi();
 /* 比賽進行中重新開啟時直接回到比賽，其他情況回主畫面 */
 (function(){var m=current();if(!m)return;var s=safeReduce(m);if(!s){db.currentId=null;return}if(s.sets[1].started&&!matchOver(s)){view='setup';ui.page=firstPage(s)}})();
 /* 個人偏好：外觀、是否隱藏安裝提示，不屬於比賽資料 */
-var BUILD='測試版 2026.12.01.2';
+var BUILD='測試版 2026.12.01.3';
 var PREF='volleyball-prefs',prefs={};
 try{prefs=JSON.parse(localStorage.getItem(PREF))||{}}catch(e){}
 function diagText(){
@@ -4943,11 +4943,12 @@ function schedSec(c){
   sl.forEach(function(x){if(x.date!==dd){dd=x.date;sr+='<h3 class="scday">'+esc(schedDay(dd))+'</h3>'}sr+=schedRow(c,x,nos[x.id],x===nx)});
   return '<section><div class="shead"><h2>賽程 '+sl.length+' 場</h2><span class="scbtns">'+(XP_ON&&typeof regMake==='function'?'<button class="linkbtn" data-act="scprint">印登錄單</button>':'')+'<button class="linkbtn" data-act="scnew">新增比賽</button></span></div>'+(sr?'<div class="rlist">'+sr+'</div>':'<p class="muted">還沒有賽程。</p>')+'</section>';
 }
+function schedCapText(dc){var a=String(dc||'').split('/').slice(0,3);if(!a.some(function(v){return +v>=5}))return '';return a.map(function(v,i){return '第 '+(i+1)+' 局'+(+v>=5?v:'不限')}).join('・')}
 function schedSheetHtml(x,c,err){
   if(x.type==='scone'){var it=schedById(c,x.id);if(!it)return '';var A=schedSide(c,it,'t1'),B=schedSide(c,it,'t2');
-    return '<h2>'+esc(it.division)+'第 '+schedNos(c)[it.id]+' 場</h2><p class="muted">'+esc(schedDay(it.date))+' '+esc(it.time||'時間未定')+(it.court?'　場地：'+esc(it.court):'')+'</p>'+
+    return '<h2>'+esc(it.division)+'第 '+schedNos(c)[it.id]+' 場</h2><p class="muted">'+esc(schedDay(it.date))+' '+esc(it.time||'時間未定')+(it.court?'　場地：'+esc(it.court):'')+'</p><p class="muted">搶分上限：'+(schedCapText(it.dcap)||'無上限')+'</p>'+
       '<div class="scvs"><strong>'+schedSideHtml(A)+'</strong><b>vs</b><strong>'+schedSideHtml(B)+'</strong></div>'+
-      (A.set&&B.set?'<p class="muted">開始後在名單頁輸入背號，名冊有的姓名會自動帶出。</p>':'<p class="warning">還有隊伍待定。可以先按「修改這一場」選隊伍，或開始後在名單頁載入。</p>')+
+      (A.set&&B.set?'<p class="muted">開始後在名單頁按「載入名單」，挑這場出賽的球員。</p>':'<p class="warning">還有隊伍待定。可以先按「修改這一場」選隊伍，或開始後在名單頁載入。</p>')+
       (x.ask?'<p class="scsaved">刪除這一場賽程？</p><button class="danger" data-act="scdel2">確定刪除</button><button data-act="scdelno">不要刪除</button>': // 打錯直接在這裡刪（使用者 21:59 找不到）
       '<button class="primary" data-act="scgo" data-id="'+esc(it.id)+'"'+(x.home?' data-from="start"':'')+'>開始記錄</button><button data-act="scedit" data-id="'+esc(it.id)+'">修改這一場</button><button class="dellink" data-act="scdel">刪除這一場</button><button class="ghost" data-act="close">關閉</button>')}
   if(x.type==='scprint'){var all=liveSched(c).sort(schedSort),nos=schedNos(c),sel=x.ids||{},ns=all.filter(function(it){return sel[it.id]}).length,tot=ns+(x.blank||0);
@@ -4964,7 +4965,7 @@ function schedSheetHtml(x,c,err){
     return (x.back?'<button class="sheetback" data-act="scback">‹ 返回</button>':'')+'<h2>'+(x.id?'修改這一場':'新增比賽')+'</h2>'+(x.saved?'<p class="scsaved" role="status">'+esc(x.saved)+'</p>':'')+
       '<div class="scmeta"><div class="scf"><span>日期</span><button class="scpkbtn" id="sc-date" data-act="scdate" data-v="'+esc(f.date||'')+'" aria-expanded="'+(x.pk==='date')+'" aria-label="日期：'+esc(schedDay(f.date))+'">'+esc(f.date?schedDay(f.date):'選日期')+'</button></div><div class="scf"><span>時間</span><button class="scpkbtn" id="sc-time" data-act="sctime" data-v="'+esc(f.time||'')+'" aria-expanded="'+(x.pk==='time')+'" aria-label="時間：'+esc(f.time||'未定')+'">'+esc(f.time||'未定')+'</button></div></div>'+
       (x.pk?scPicker(x):
-      '<div class="scmeta"><label class="scf" for="sc-court"><span>場地</span><input id="sc-court" data-sc="court" type="text" maxlength="20" list="sc-courts" autocomplete="off" placeholder="例如：甲" value="'+esc(f.court||'')+'"></label><div class="seg scdivs">'+CUP_DIVS.map(function(d){return '<button data-act="scdiv" data-v="'+d+'" aria-pressed="'+(f.division===d)+'">'+d+'</button>'}).join('')+'</div></div><div class="scmeta"><div class="seg scstage" role="group" aria-label="賽別">'+STAGES.map(function(q){return '<button data-act="scstage" data-v="'+q+'" aria-pressed="'+((f.stage||'預賽')===q)+'">'+q+'</button>'}).join('')+'</div></div><div class="scmeta sccapr"><span class="muted">Deuce 上限</span><div class="seg sccap" role="group" aria-label="Deuce 上限"><button data-act="sccap" data-v="" aria-pressed="'+!f.dcap+'">無上限</button><button data-act="sccap" data-v="30/30/20" aria-pressed="'+(f.dcap==='30/30/20')+'">30・30・20</button></div></div><datalist id="sc-courts">'+cs.map(function(q){return '<option value="'+esc(q)+'">'}).join('')+'</datalist>'+
+      '<div class="scmeta"><label class="scf" for="sc-court"><span>場地</span><input id="sc-court" data-sc="court" type="text" maxlength="20" list="sc-courts" autocomplete="off" placeholder="例如：甲" value="'+esc(f.court||'')+'"></label><div class="seg scdivs">'+CUP_DIVS.map(function(d){return '<button data-act="scdiv" data-v="'+d+'" aria-pressed="'+(f.division===d)+'">'+d+'</button>'}).join('')+'</div></div><div class="scmeta"><div class="seg scstage" role="group" aria-label="賽別">'+STAGES.map(function(q){return '<button data-act="scstage" data-v="'+q+'" aria-pressed="'+((f.stage||'預賽')===q)+'">'+q+'</button>'}).join('')+'</div></div><div class="scmeta sccapr"><span class="muted">Deuce 上限</span><div class="seg sccap" role="group" aria-label="Deuce 上限"><button data-act="sccap" data-v="" aria-pressed="'+!f.dcap+'">無上限</button><button data-act="sccap" data-v="on" aria-pressed="'+!!f.dcap+'">有上限</button></div></div>'+(f.dcap?'<div class="scmeta sccapn" role="group" aria-label="每局搶分上限">'+[0,1,2].map(function(i){var v=String(f.dcap).split('/')[i]||'';return '<label for="sc-cap'+i+'"><span>第 '+(i+1)+' 局</span><input id="sc-cap'+i+'" data-cap="'+i+'" type="text" inputmode="numeric" maxlength="2" value="'+esc(v)+'" placeholder="不限"></label>'}).join('')+'</div><p class="muted sccaph">打到這個分數就結束這局（例如 29:29 時下一分得分者勝）；空著＝那局不限。</p>':'')+'<datalist id="sc-courts">'+cs.map(function(q){return '<option value="'+esc(q)+'">'}).join('')+'</datalist>'+
       (function(){function slot(k){var t=schedTeam(c,f[k]),on=tg===k,rr=f[k==='t1'?'r1':'r2'],rl=rr?schedRefLabel(c,rr):'',rid=rr&&schedRef(c,{division:f.division,r1:rr,r2:rr},'t1'),rt=rid&&schedTeam(c,rid);
         return '<button class="scslot'+(t||rl?' on':'')+(on?' cur':'')+(x.just===k?' just':'')+'" data-act="scclr" data-v="'+k+'" aria-pressed="'+on+'" aria-label="'+(k==='t1'?'左邊隊伍':'右邊隊伍')+(t?'：'+esc(t.team.name):rl?'：'+esc(rl):on?'：點下面的隊伍':'：還沒選')+'"><strong>'+(t?esc(t.team.name):rl?(rt?esc(rt.team.name)+'<small>'+esc(rl)+'</small>':'<i>'+esc(rl)+'</i>'):on?'點下面的隊伍':'選隊伍')+'</strong></button>'}
         return '<div class="scslots">'+slot('t1')+'<b>vs</b>'+slot('t2')+'</div>'})()+
@@ -5093,7 +5094,7 @@ function schedAct(act,b){
       if(!tq||+tq[1]>23||+tq[2]>59){x.tinErr=scTkCheck(tv)||'時間有誤：時 00～23、分 00～59';return true}x.f.time=scPad(+tq[1])+':'+tq[2];x.pk=null;x.tin=false;x.tbuf='';x.tinErr='';x.warn=null} return true;
     case 'sctbd': if(x)x.tbd=true; return true;
     case 'scstage': if(x&&x.f){x.f.stage=b.getAttribute('data-v');x.warn=null} return true;
-    case 'sccap': if(x&&x.f){x.f.dcap=b.getAttribute('data-v')||'';x.warn=null} return true;
+    case 'sccap': if(x&&x.f){var cv=b.getAttribute('data-v')||'';if(cv==='on')x.f.dcap=x.f.dcap||x.capPrev||'30/30/20';else{if(x.f.dcap)x.capPrev=x.f.dcap;x.f.dcap=''}x.warn=null} return true;
     case 'scref': if(x&&x.f){var rv=b.getAttribute('data-v'),f3=x.f,tk3=scTarget(x)||'t2',n3=tk3==='t1'?'1':'2',ok3=tk3==='t1'?'t2':'t1';
       if(f3['r'+n3]===rv){f3['r'+n3]='';f3['n'+n3]='';return true}
       f3[tk3]='';f3['r'+n3]=rv;f3['n'+n3]=schedRefLabel(c,rv);x.just=tk3;x.slot=f3[ok3]||f3['r'+(n3==='1'?'2':'1')]?'':ok3;x.warn=null} return true;
@@ -5116,6 +5117,8 @@ function schedAct(act,b){
   }
   return false;
 }
+app.addEventListener('input',function(e){var t=e.target,ci=t&&t.getAttribute&&t.getAttribute('data-cap'),x0=ui.cupSheet; /* 12/1 每局搶分上限 */
+  if(ci!=null&&x0&&x0.f){t.value=t.value.replace(/\D/g,'').slice(0,2);var pa=String(x0.f.dcap||'').split('/');while(pa.length<3)pa.push('');pa[+ci]=t.value;x0.f.dcap=pa.join('/');if(!x0.f.dcap.replace(/\//g,''))x0.f.dcap='//';return}});
 app.addEventListener('input',function(e){var t=e.target,k=t&&t.getAttribute&&t.getAttribute('data-sc'),x=ui.cupSheet;if(k&&x&&x.f){x.f[k]=t.value;if(k==='n1'||k==='n2')x.f['r'+k.slice(1)]=''}});
 document.addEventListener('keydown',function(e){var x=ui.cupSheet;if(!x||!x.tin||x.pk!=='time'||e.isComposing||e.metaKey||e.ctrlKey||e.altKey)return;var q=null; // 電腦：鍵盤也能打
   if(/^[0-9]$/.test(e.key))q='[data-act="sctk"][data-v="'+e.key+'"]';else if(e.key==='Backspace')q='[data-act="sctkdel"]';else if(e.key==='Enter')q='[data-act="scpkdone"]';

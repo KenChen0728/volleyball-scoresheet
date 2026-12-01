@@ -27,7 +27,7 @@ const row=p.locator('.scrow',{hasText:'黑鳶隊'}).filter({hasText:'複賽'}).f
 const go=p.locator('[data-act=scgo]').first();ok('半決賽可以從賽程開始',await go.count()>0,await acts());if(await go.count()){await go.click();await W(600)}
 S=await st();let sm=S.matches.find(m=>m.events[0].data.info&&/複賽|^$/.test('')&&m.events[0].data.info.c1);
 const semi=S.matches.find(m=>{const i=m.events[0].data.info;return i.time==='10:00'&&i.date==='2026-12-06'});
-ok('半決賽帶 deuce 上限 30/30/20',semi&&semi.events[0].data.info.c1===30&&semi.events[0].data.info.c2===30&&semi.events[0].data.info.c3===20,semi&&semi.events[0].data.info);
+console.log('SEMIS',S.matches.filter(m=>{const i=m.events[0].data.info;return i.date==='2026-12-06'}).map(m=>m.id+' '+m.events.map(e=>e.type+(e.data&&e.data.field?':'+e.data.field+'='+e.data.value:'')).join(',')+' cur='+(S.currentId===m.id)));ok('半決賽帶 deuce 上限 30/30/20',semi&&semi.events[0].data.info.c1===30&&semi.events[0].data.info.c2===30&&semi.events[0].data.info.c3===20,semi&&semi.events[0].data.info);
 await p.locator('[data-act=page][data-v=info]').first().click().catch(()=>{});await W(300);
 const pts=await p.locator('.ptsum').innerText().catch(()=>'');ok('比賽資料顯示上限',/30/.test(pts),pts);await p.screenshot({path:`/tmp/w/ns-info-${tag}.png`});
 console.log('errs',errs);await b.close()})().catch(e=>console.log('ERR',e.message.slice(0,300)));

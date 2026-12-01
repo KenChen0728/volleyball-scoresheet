@@ -7,7 +7,7 @@ cd "$(dirname "$0")/.."
 cp beta/index.html /tmp/beta-keep.html; cp beta/version.json /tmp/beta-ver-keep.json
 git checkout -q 6a26c7d -- beta/index.html
 python3 tools/src-from-beta.py >/dev/null
-for v in 134 135 136 137 138 139 140 141 142 143 144 145 146 147 148 149 153 154 155 156 157; do python3 tools/patch_v$v.py; done
+for v in 134 135 136 137 138 139 140 141 142 143 144 145 146 147 148 149 153 154 155 156 157 158; do python3 tools/patch_v$v.py; done
 cp /tmp/beta-keep.html beta/index.html; cp /tmp/beta-ver-keep.json beta/version.json; git reset -q -- beta/index.html beta/version.json
 python3 tools/build.py
 grep -c "licLocked" index.html && echo "錯：正式版不該有授權碼" && exit 1 || true
