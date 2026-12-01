@@ -285,6 +285,7 @@ button.chip.blank{cursor:pointer}
 .logbox{max-height:300px;overflow:auto;display:flex;flex-direction:column;gap:6px}
 .rotb{display:grid;grid-template-columns:1fr 1fr;gap:6px;flex:none}
 .rotb button{min-height:40px;font-size:14px;padding:0 4px}
+.ghost-file{cursor:pointer}.ghost-file:hover{filter:brightness(.97)} /* 12/1 電腦滑鼠移上去要變手指 */
 .ghost-file{display:flex;align-items:center;justify-content:center;min-height:46px;border:1px solid var(--line);border-radius:var(--r);font-weight:600;color:var(--ink);flex-direction:row}
 .ghost-file input{position:absolute;opacity:0;width:1px;height:1px}
 /* 記錄表：一律白底黑字，比照紙本 A4 橫式 */
@@ -3035,7 +3036,7 @@ resetUi();
 /* 比賽進行中重新開啟時直接回到比賽，其他情況回主畫面 */
 (function(){var m=current();if(!m)return;var s=safeReduce(m);if(!s){db.currentId=null;return}if(s.sets[1].started&&!matchOver(s)){view='setup';ui.page=firstPage(s)}})();
 /* 個人偏好：外觀、是否隱藏安裝提示，不屬於比賽資料 */
-var BUILD='測試版 2026.12.01.3';
+var BUILD='測試版 2026.12.01.4';
 var PREF='volleyball-prefs',prefs={};
 try{prefs=JSON.parse(localStorage.getItem(PREF))||{}}catch(e){}
 function diagText(){

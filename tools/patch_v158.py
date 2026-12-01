@@ -2,6 +2,7 @@
 """12/1 使用者實測後的小改（先跑 patch_v157）：
 a 賽程 Deuce 上限：「無上限｜有上限」，選有上限出現三格可以自己改（預設 30・30・20，空著＝那局不限）；存法一樣 dcap="30/30/20"
 b 賽程那一場的視窗多一行「搶分上限」；說明改成「按『載入名單』挑出賽球員」
+d 「匯入」「選 CSV 檔」這種檔案按鈕，電腦滑鼠移上去變手指
 c 資料夾名冊表格的表頭置中（使用者：表頭置中，跟比賽名單一樣）"""
 import sys
 SRC='/home/claude/nanshe/nanshe-scoresheet.html'
@@ -25,4 +26,5 @@ one("function schedSheetHtml(x,c,err){",
 one("開始後在名單頁輸入背號，名冊有的姓名會自動帶出。","開始後在名單頁按「載入名單」，挑這場出賽的球員。")
 one(".bktab th,.bktab td{border:1px solid var(--line);padding:5px 8px;text-align:left}",
     ".bktab th,.bktab td{border:1px solid var(--line);padding:5px 8px;text-align:left}.bktab th{text-align:center}")
+one(".ghost-file{display:flex;",".ghost-file{cursor:pointer}.ghost-file:hover{filter:brightness(.97)} /* 12/1 電腦滑鼠移上去要變手指 */\n.ghost-file{display:flex;")
 open(SRC,'w',encoding='utf8').write(s);print('v158 ok')
