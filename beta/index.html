@@ -3036,7 +3036,7 @@ resetUi();
 /* 比賽進行中重新開啟時直接回到比賽，其他情況回主畫面 */
 (function(){var m=current();if(!m)return;var s=safeReduce(m);if(!s){db.currentId=null;return}if(s.sets[1].started&&!matchOver(s)){view='setup';ui.page=firstPage(s)}})();
 /* 個人偏好：外觀、是否隱藏安裝提示，不屬於比賽資料 */
-var BUILD='測試版 2026.12.01.4';
+var BUILD='測試版 2026.12.01.5';
 var PREF='volleyball-prefs',prefs={};
 try{prefs=JSON.parse(localStorage.getItem(PREF))||{}}catch(e){}
 function diagText(){
@@ -4944,7 +4944,7 @@ function schedSec(c){
   sl.forEach(function(x){if(x.date!==dd){dd=x.date;sr+='<h3 class="scday">'+esc(schedDay(dd))+'</h3>'}sr+=schedRow(c,x,nos[x.id],x===nx)});
   return '<section><div class="shead"><h2>賽程 '+sl.length+' 場</h2><span class="scbtns">'+(XP_ON&&typeof regMake==='function'?'<button class="linkbtn" data-act="scprint">印登錄單</button>':'')+'<button class="linkbtn" data-act="scnew">新增比賽</button></span></div>'+(sr?'<div class="rlist">'+sr+'</div>':'<p class="muted">還沒有賽程。</p>')+'</section>';
 }
-function schedCapText(dc){var a=String(dc||'').split('/').slice(0,3);if(!a.some(function(v){return +v>=5}))return '';return a.map(function(v,i){return '第 '+(i+1)+' 局'+(+v>=5?v:'不限')}).join('・')}
+function schedCapText(dc){var a=String(dc||'').split('/').slice(0,3);if(!a.some(function(v){return +v>=5}))return '';return a.map(function(v,i){return '第 '+(i+1)+' 局'+(+v>=5?'搶 '+v:'不限')}).join('・')}
 function schedSheetHtml(x,c,err){
   if(x.type==='scone'){var it=schedById(c,x.id);if(!it)return '';var A=schedSide(c,it,'t1'),B=schedSide(c,it,'t2');
     return '<h2>'+esc(it.division)+'第 '+schedNos(c)[it.id]+' 場</h2><p class="muted">'+esc(schedDay(it.date))+' '+esc(it.time||'時間未定')+(it.court?'　場地：'+esc(it.court):'')+'</p><p class="muted">搶分上限：'+(schedCapText(it.dcap)||'無上限')+'</p>'+

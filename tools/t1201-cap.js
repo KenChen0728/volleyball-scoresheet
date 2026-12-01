@@ -7,7 +7,7 @@ const a=p.locator('.sheet.about [data-act=aboutclose]');if(await a.count())await
 await p.click('[data-act=history]');await W(300);await p.locator('[data-act=cupopen]').first().click();await W(400);
 const st=()=>p.evaluate(K=>JSON.parse(localStorage.getItem(K)),K);let S=await st();const it0=S.cups[0].sched[0];
 await p.locator(`[data-act=scopen][data-id="${it0.id}"]`).first().click().catch(()=>{});await W(300);
-let tx=await p.locator('.sheet').innerText();ok('那一場的視窗寫搶分上限',/搶分上限：第 1 局30・第 2 局30・第 3 局20/.test(tx),tx.slice(0,200));ok('說明改成載入名單',/按「載入名單」/.test(tx));
+let tx=await p.locator('.sheet').innerText();ok('那一場的視窗寫搶分上限',/搶分上限：第 1 局搶 30・第 2 局搶 30・第 3 局搶 20/.test(tx),tx.slice(0,200));ok('說明改成載入名單',/按「載入名單」/.test(tx));
 await p.locator(`.sheet [data-act=scedit]`).first().click();await W(300);
 ok('有上限：出現三格 30 30 20',await p.inputValue('#sc-cap2')==='20');await p.fill('#sc-cap2','17');await p.screenshot({path:'/tmp/w/cap-edit.png'});
 await p.locator('.sheet button.primary').first().click();await W(400);S=await st();ok('改第 3 局 17 存起來',S.cups[0].sched.find(x=>x.id===it0.id).dcap==='30/30/17',S.cups[0].sched.find(x=>x.id===it0.id).dcap);

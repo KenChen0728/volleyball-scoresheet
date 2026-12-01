@@ -22,7 +22,7 @@ one(".sccapr{display:flex;align-items:center;gap:8px}",
 one("""(it.court?'　場地：'+esc(it.court):'')+'</p>'+""",
     """(it.court?'　場地：'+esc(it.court):'')+'</p><p class="muted">搶分上限：'+(schedCapText(it.dcap)||'無上限')+'</p>'+""")
 one("function schedSheetHtml(x,c,err){",
-    "function schedCapText(dc){var a=String(dc||'').split('/').slice(0,3);if(!a.some(function(v){return +v>=5}))return '';return a.map(function(v,i){return '第 '+(i+1)+' 局'+(+v>=5?v:'不限')}).join('・')}\nfunction schedSheetHtml(x,c,err){")
+    "function schedCapText(dc){var a=String(dc||'').split('/').slice(0,3);if(!a.some(function(v){return +v>=5}))return '';return a.map(function(v,i){return '第 '+(i+1)+' 局'+(+v>=5?'搶 '+v:'不限')}).join('・')}\nfunction schedSheetHtml(x,c,err){")
 one("開始後在名單頁輸入背號，名冊有的姓名會自動帶出。","開始後在名單頁按「載入名單」，挑這場出賽的球員。")
 one(".bktab th,.bktab td{border:1px solid var(--line);padding:5px 8px;text-align:left}",
     ".bktab th,.bktab td{border:1px solid var(--line);padding:5px 8px;text-align:left}.bktab th{text-align:center}")
