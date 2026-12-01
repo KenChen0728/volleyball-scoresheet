@@ -1,0 +1,15 @@
+const {chromium}=require('playwright');const fs=require('fs');let pass=0,fail=0;const ok=(n,c,x)=>{c?pass++:fail++;console.log((c?'ok   ':'FAIL ')+n+(c?'':' '+JSON.stringify(x)))};
+(async()=>{const b=await chromium.launch();const p=await (await b.newContext({viewport:{width:390,height:844}})).newPage();const W=ms=>p.waitForTimeout(ms);const errs=[];p.on('pageerror',e=>errs.push(e.message));const K='nanshe-scoresheet-beta';
+await p.goto('file:///home/claude/volleyball-scoresheet/beta/index.html');await p.evaluate(([K,d])=>{localStorage.clear();localStorage.setItem(K,JSON.stringify(d))},[K,JSON.parse(fs.readFileSync('/tmp/nanshe-demo.json'))]);await p.reload();await W(800);
+const a=p.locator('.sheet.about [data-act=aboutclose]');if(await a.count())await a.first().click();
+await p.click('[data-act=history]');await W(400);await p.setInputFiles('#import-file','/tmp/demo-where.json');await W(600);
+const plan=await p.locator('.sheet').innerText();ok('匯入前寫地點改成',/地點改成「範例大學體育館・範例縣」/.test(plan),plan);await p.locator('.sheet [data-act=impgo]').first().click();await W(600);
+await p.locator('[data-act=cupopen]').first().click();await W(400);await p.locator('[data-act=scgo]').first().click({timeout:4000}).catch(async()=>{await p.locator('.scrow').first().click();await W(300);await p.locator('[data-act=scgo]').first().click()});await W(700);
+let S=await p.evaluate(K=>JSON.parse(localStorage.getItem(K)),K);const m=S.matches[S.matches.length-1]||S.matches[0];const inf=m.events[0].data.info;
+ok('從賽程開始：地點、承辦城市帶好',inf.place==='範例大學體育館'&&inf.city==='範例縣',inf);
+await p.locator('[data-act=page][data-v=info]').first().click();await W(300);await p.screenshot({path:'/tmp/w/where-info.png'});
+await p.goto('file:///home/claude/volleyball-scoresheet/beta/index.html');await W(700);await p.click('[data-act=history]');await W(300);await p.locator('[data-act=cupopen]').first().click();await W(400);
+await p.locator('[data-act=cupmore]').first().click();await W(300);await p.click('[data-act=cuprename]');await W(300);
+ok('改名視窗看得到地點',await p.inputValue('#cup-place')==='範例大學體育館');await p.screenshot({path:'/tmp/w/where-edit.png'});
+await p.fill('#cup-city','另一縣');await p.click('[data-act=cupnamesave]');await W(300);S=await p.evaluate(K=>JSON.parse(localStorage.getItem(K)),K);ok('改承辦城市存起來',S.cups[0].where.city==='另一縣'&&S.cups[0].name==='範例盃',S.cups[0].where);
+ok('沒有畫面錯誤',!errs.length,errs);console.log(pass,'ok',fail,'fail');await b.close()})().catch(e=>console.log('ERR',e.message.slice(0,300)));

@@ -3035,7 +3035,7 @@ resetUi();
 /* 比賽進行中重新開啟時直接回到比賽，其他情況回主畫面 */
 (function(){var m=current();if(!m)return;var s=safeReduce(m);if(!s){db.currentId=null;return}if(s.sets[1].started&&!matchOver(s)){view='setup';ui.page=firstPage(s)}})();
 /* 個人偏好：外觀、是否隱藏安裝提示，不屬於比賽資料 */
-var BUILD='測試版 2026.11.30.1';
+var BUILD='測試版 2026.12.01.1';
 var PREF='volleyball-prefs',prefs={};
 try{prefs=JSON.parse(localStorage.getItem(PREF))||{}}catch(e){}
 function diagText(){
@@ -4688,7 +4688,7 @@ function planCups(list){
     var al=cupAlias(c);if(al){out.alias[al.from]=al.c.id;c=al.c}
     var teams=c.teams.filter(validCupTeam).map(function(x){if(x.team)x.team.staff=x.team.staff||emptyTeam().staff;return x}),refs=(Array.isArray(c.refs)?c.refs:[]).filter(validRef);
     var h=db.cups.filter(function(q){return q.id===c.id})[0];
-    var p={merged:!!al,id:c.id,name:c.name,at:c.at||0,createdAt:c.createdAt||'',isNew:!h,teams:teams,refs:refs,addT:0,updT:0,delT:0,addR:{},delR:{},ren:false};
+    var p={where:c.where&&typeof c.where==='object'?c.where:null,whereNew:false,merged:!!al,id:c.id,name:c.name,at:c.at||0,createdAt:c.createdAt||'',isNew:!h,teams:teams,refs:refs,addT:0,updT:0,delT:0,addR:{},delR:{},ren:false};
     p.rank=c.rank&&typeof c.rank==='object'&&!Array.isArray(c.rank)?c.rank:null;p.rankNew=!!(p.rank&&(!h||!h.rank||(p.rank.at||0)>(h.rank.at||0)));
     p.sched=(Array.isArray(c.sched)?c.sched:[]).filter(validSched);p.addS=0;p.updS=0;p.delS=0;
     function bump(o,r){var lb=r.label||courtLabel(r.court);o[lb]=(o[lb]||0)+1}
@@ -4707,6 +4707,7 @@ function planCups(list){
       if((x.at||0)<=(y.at||0))return;
       if(x.del&&!y.del)p.delS++;else if(!x.del&&y.del)p.addS++;else if(!x.del&&JSON.stringify(x)!==JSON.stringify(y))p.updS++});
     p.ren=(c.at||0)>(h.at||0)&&c.name!==h.name;
+    p.where=c.where&&typeof c.where==='object'?c.where:null;p.whereNew=!!(p.where&&(p.where.at||0)>cupWhere(h).at&&JSON.stringify(cupWhere({where:p.where}))!==JSON.stringify(cupWhere(h)));
     out.push(p);
   });
   return out;
@@ -4715,23 +4716,24 @@ function applyCups(plans){
   var n=0;
   plans.forEach(function(p){
     var h=db.cups.filter(function(q){return q.id===p.id})[0];n++;
-    if(!h){var nc={id:p.id,name:p.name,createdAt:p.createdAt,at:p.at,teams:p.teams,refs:p.refs,sched:p.sched};if(p.rank)nc.rank=p.rank;db.cups.push(nc);return}
+    if(!h){var nc={id:p.id,name:p.name,createdAt:p.createdAt,at:p.at,teams:p.teams,refs:p.refs,sched:p.sched};if(p.rank)nc.rank=p.rank;if(p.where)nc.where=p.where;db.cups.push(nc);return}
     if(p.rankNew)h.rank=p.rank;
     p.teams.forEach(function(x){var i=-1;h.teams.forEach(function(q,j){if(q.id===x.id)i=j});if(i<0)h.teams.push(x);else if((x.at||0)>(h.teams[i].at||0))h.teams[i]=x});
     var hr=cupRefs(h);
     p.refs.forEach(function(r){var i=-1;hr.forEach(function(q,j){if(q.court===r.court&&q.name===r.name)i=j});if(i<0)hr.push(r);else if((r.at||0)>(hr[i].at||0))hr[i]=r});
     var hsd=cupSched(h);(p.sched||[]).forEach(function(x){var i=-1;hsd.forEach(function(q,j){if(q.id===x.id)i=j});if(i<0)hsd.push(x);else if((x.at||0)>(hsd[i].at||0))hsd[i]=x});
     if(p.ren){h.name=p.name;h.at=p.at}
+    if(p.whereNew)h.where=p.where;
   });
   return n;
 }
-function cupChanged(c){return c.merged||c.isNew||c.ren||c.rankNew||c.addT||c.updT||c.delT||c.addS||c.updS||c.delS||Object.keys(c.addR).length||Object.keys(c.delR).length}
+function cupChanged(c){return c.merged||c.isNew||c.ren||c.whereNew||c.rankNew||c.addT||c.updT||c.delT||c.addS||c.updS||c.delS||Object.keys(c.addR).length||Object.keys(c.delR).length}
 function importPlanHtml(){
   var p=ui.importPlan;if(!p)return '';
   var li=[],cups=p.cups.filter(cupChanged);
   if(p.add.length||p.newer.length)li.push('比賽：'+[p.add.length?'新增 '+p.add.length+' 場':'',p.newer.length?'更新 '+p.newer.length+' 場':''].filter(Boolean).join('、'));
   cups.forEach(function(c){var a=[];
-    if(c.isNew)a.push('新的資料夾');if(c.merged)a.push('併入這台同名的資料夾');if(c.ren)a.push('改名為「'+c.name+'」');
+    if(c.isNew)a.push('新的資料夾');if(c.merged)a.push('併入這台同名的資料夾');if(c.ren)a.push('改名為「'+c.name+'」');if(c.whereNew)a.push('地點改成「'+[c.where.place,c.where.city].filter(Boolean).join('・')+'」');
     if(c.addT)a.push('新增 '+c.addT+' 隊');if(c.addS)a.push('賽程新增 '+c.addS+' 場');if(c.updS)a.push('賽程更新 '+c.updS+' 場');if(c.delS)a.push('賽程刪除 '+c.delS+' 場');if(c.updT)a.push('更新 '+c.updT+' 隊名單');if(c.rankNew&&!c.isNew)a.push('積分的分組、名次規則');if(c.delT)a.push('刪除 '+c.delT+' 隊');
     Object.keys(c.addR).forEach(function(k){a.push(k+'新增 '+c.addR[k]+' 位裁判')});Object.keys(c.delR).forEach(function(k){a.push(k+'刪除 '+c.delR[k]+' 位裁判')});
     li.push('「'+c.name+'」資料夾：'+a.join('、'))});
@@ -4974,6 +4976,8 @@ function schedSheetHtml(x,c,err){
   return '';
 }
 /* 照賽程開始：資料、場次先填好，兩隊帶入名冊（出賽名單空著），直接到名單頁 */
+/* 12/1 資料夾的地點、承辦城市 */
+function cupWhere(c){var w=c&&c.where;return w&&typeof w==='object'?{place:String(w.place||'').slice(0,60),city:String(w.city||'').slice(0,30),at:w.at||0}:{place:'',city:'',at:0}}
 function schedStart(c,it,fromCup){
   var ex=schedMatch(it);if(ex){db.currentId=ex.id;save();resetUi();ui.page=firstPage(reduce(ex.events));ui.from=fromCup?'cup':null;view='setup';return}
   ['t1','t2'].forEach(function(k){if(!it[k]){var rid=schedRef(c,it,k);if(rid){it[k]=rid;it.at=Date.now()}}}); // 待定的名次、勝隊已經確定：開始時寫進賽程
@@ -4982,6 +4986,7 @@ function schedStart(c,it,fromCup){
   String(it.dcap||'').split('/').forEach(function(v,i){var n=Number(v);if(i<3&&n>=5&&n<=99)inf['c'+(i+1)]=n}); // 11/30 賽程帶 deuce 上限
   var prev=db.matches.filter(function(q){return q.cup===c.id}).map(function(q){return safeReduce(q)}).filter(Boolean)[0];
   if(prev)['place','city'].forEach(function(f){if(prev.info[f])inf[f]=prev.info[f]});
+  var cw=cupWhere(c);if(cw.place)inf.place=cw.place;if(cw.city)inf.city=cw.city;
   var g=A&&groupName(A.group)||B&&groupName(B.group)||'';if(g)inf.group=g;else if(prev&&prev.info.division===it.division&&prev.info.group)inf.group=prev.info.group;
   var cm=createMatch(inf);cm.cup=c.id;db.currentId=cm.id;it.mid=cm.id;it.at=Date.now();
   [A,B].forEach(function(x,i){if(x)dispatch('TEAM_IMPORTED',{team:i?'t2':'t1',snapshot:bookSnap(x.team),fromName:x.team.name},cm)});
@@ -5160,7 +5165,7 @@ function cupSaveName(c,sel){var ps=cupSaveParts(c),on=ps.filter(function(p){retu
 function cupSheetHtml(){
   var x=ui.cupSheet;if(!x)return '';
   var c=theCup(),h='',err=x.err?'<p class="cuperr" role="alert">'+esc(x.err)+'</p>':'';
-  if(x.type==='name')h='<h2>'+(x.edit?'資料夾改名':'新增賽事資料夾')+'</h2><label for="cup-name">賽事名稱<input id="cup-name" type="text" maxlength="40" value="'+esc(x.edit&&c?c.name:'')+'" placeholder="例如：校際盃"></label>'+err+'<button class="primary" data-act="cupnamesave">儲存</button><button class="ghost" data-act="close">取消</button>';
+  if(x.type==='name')h='<h2>'+(x.edit?'資料夾名稱和地點':'新增賽事資料夾')+'</h2><label for="cup-name">賽事名稱<input id="cup-name" type="text" maxlength="40" value="'+esc(x.edit&&c?c.name:'')+'" placeholder="例如：校際盃"></label>'+(function(){var w=cupWhere(x.edit?c:null);return '<label for="cup-place">地點（選填）<input id="cup-place" type="text" maxlength="60" value="'+esc(w.place)+'" placeholder="例如：○○大學體育館"></label><label for="cup-city">承辦城市（選填）<input id="cup-city" type="text" maxlength="30" value="'+esc(w.city)+'" placeholder="例如：○○縣"></label><p class="muted">填了以後，從賽程開始的比賽會自動帶入。</p>'})()+err+'<button class="primary" data-act="cupnamesave">儲存</button><button class="ghost" data-act="close">取消</button>';
   else if(x.type==='team')h='<h2>'+(x.id?'修改隊伍名單':'加入隊伍名單（'+esc(cupView.div)+'）')+'</h2><label for="ct-name">隊名<input id="ct-name" type="text" maxlength="30" value="'+esc(x.name||'')+'"></label><div class="ctdiv"><span>男女組</span><div class="seg">'+CUP_DIVS.map(function(d){return '<button data-act="ctdiv" data-v="'+d+'" aria-pressed="'+((x.div||CUP_DIVS[0])===d)+'">'+d+'</button>'}).join('')+'</div></div><label for="ct-group">組別<input id="ct-group" type="text" maxlength="12" list="grp-list" autocomplete="off" placeholder="例如：國中甲組（可以不填）" value="'+esc(x.group||'')+'"></label>'+groupDatalist()+bookTableHtml(x.id)+'<label for="ct-text">'+(x.id?'修改名單':'名單')+'<textarea id="ct-text" class="cupta" rows="9" placeholder="1 王小明\n7 陳大文\n林小華\n教練 王教練">'+esc(x.text||'')+'</textarea></label><p class="muted">一行一位，例如「7 陳大文」；沒有背號就只打姓名。可以整段貼上。</p>'+err+'<div class="row"><label class="ghost-file">選 CSV 檔<input id="cup-file" type="file" accept=".csv,.txt,text/csv,text/plain"></label><button data-act="cuptpl">下載範本</button></div><button class="primary" data-act="cupteamsave">儲存</button>'+(x.id?(x.ask?'<button class="danger" data-act="cupteamdel2">確定刪除這一隊</button>':'<button class="dellink" data-act="cupteamdel">刪除這一隊</button>'):'')+'<button class="ghost" data-act="close">取消</button>';
   else if(x.type==='new'){var ts=c.teams.filter(function(t){return t.division===cupView.div&&(!cupView.grp||normGroup(t.group)===cupView.grp)});h='<h2>開新比賽（'+esc((cupView.grp?cupView.grp+' ':'')+cupView.div)+'）</h2><p class="muted">'+(ts.length?'點兩隊，名單會自動帶入。也可以不選，之後再填。':'這一組還沒有隊伍，可以先開賽再填名單。')+'</p>'+ts.map(function(t){var i=x.pick.indexOf(t.id);return '<button class="imp" data-act="cuppick" data-id="'+esc(t.id)+'" aria-pressed="'+(i>=0)+'"><span>'+esc(t.team.name)+'</span><small>'+(i>=0?(i?'第二隊':'第一隊'):t.team.players.length+' 人')+'</small></button>'}).join('')+'<button class="primary" data-act="cupstart">開始</button><button class="ghost" data-act="close">取消</button>'}
   else if(x.type==='add'){var fr=db.matches.map(function(m){return {m:m,s:safeReduce(m)}}).filter(function(q){return q.s&&!q.m.cup&&!q.s.info.sample});fr.sort(function(a,b){return (b.s.info.name===c.name)-(a.s.info.name===c.name)});h='<h2>把舊比賽加進來</h2>'+(fr.length?fr.map(function(q){var T=matchTitle(q.s);return '<button class="imp" data-act="cupaddm" data-id="'+esc(q.m.id)+'"><span>'+esc(T[0])+' VS '+esc(T[1])+'</span><small>'+esc((q.s.info.date||'').slice(5))+' '+esc(q.s.info.division||'')+'</small></button>'}).join(''):'<p class="muted">沒有其他比賽可以加入。</p>')+'<button class="ghost" data-act="close">完成</button>'}
@@ -5177,7 +5182,7 @@ function cupSheetHtml(){
     h='<h2>存成檔案</h2><p class="muted">對方匯入後會合併到同名的資料夾。</p><div class="rlist">'+ps.map(function(p){var on=!!x.sel[p[0]];
       return '<button class="hrow bkone" data-act="cupsvtog" data-v="'+p[0]+'" aria-pressed="'+on+'"'+(p[3]?'':' disabled')+'><span class="bkbox" aria-hidden="true"></span><span class="bktx"><strong>'+p[1]+'</strong><span class="muted">'+(p[3]?p[4]:'尚未建立')+'</span></span></button>'}).join('')+'</div>'+
       (n?'<p class="muted cupsvname">檔名：'+esc(cupSaveName(c,x.sel))+'</p>':'')+'<div id="savemsg" class="muted" role="status"></div><div class="row scpbtns"><button class="ghost" data-act="close">取消</button><button class="primary" data-act="cupsvgo"'+(n?'':' disabled')+'>存成檔案</button></div>'}
-  else if(x.type==='more')h='<h2>「'+esc(c.name)+'」資料夾</h2><button data-act="cupadd">把舊比賽加進來</button><button data-act="cuprename">改名</button><button class="dellink" data-act="cupdel">刪除資料夾</button><button class="ghost" data-act="close">關閉</button>';
+  else if(x.type==='more')h='<h2>「'+esc(c.name)+'」資料夾</h2><button data-act="cupadd">把舊比賽加進來</button><button data-act="cuprename">改名、地點</button><button class="dellink" data-act="cupdel">刪除資料夾</button><button class="ghost" data-act="close">關閉</button>';
   else if(x.type==='del')h='<h2>刪除「'+esc(c.name)+'」？</h2><p class="muted">隊伍名單會刪除。比賽紀錄不會刪除，還在「賽事與紀錄」裡。</p><button class="danger" data-act="cupdel2">確定刪除</button><button class="ghost" data-act="close">取消</button>';
   return '<div class="scrim" data-act="close"></div><div class="sheet'+(x.type==='scedit'?' scsheet'+(x.pk||x.warn?' scpkon':''):x.type==='scprint'?' scprt':'')+'" role="dialog" aria-modal="true">'+h+'</div>';
 }
@@ -7244,8 +7249,9 @@ app.addEventListener('click',function(e){
     case 'cupnamesave':
       var cnm=document.getElementById('cup-name').value.trim();
       if(!cnm){ui.cupSheet.err='請填資料夾名稱';break}
-      if(ui.cupSheet.edit){theCup().name=cnm;theCup().at=Date.now()}
-      else{var nc={id:uid(),name:cnm,createdAt:new Date().toISOString(),teams:[]};db.cups.unshift(nc);cupView={id:nc.id,div:CUP_DIVS[0],grp:''};view='cup'}
+      var cpl=(document.getElementById('cup-place')||{value:''}).value.trim().slice(0,60),cct=(document.getElementById('cup-city')||{value:''}).value.trim().slice(0,30);
+      if(ui.cupSheet.edit){var tc=theCup();if(tc.name!==cnm){tc.name=cnm;tc.at=Date.now()}var ow=cupWhere(tc);if(ow.place!==cpl||ow.city!==cct)tc.where={place:cpl,city:cct,at:Date.now()}}
+      else{var nc={id:uid(),name:cnm,createdAt:new Date().toISOString(),teams:[]};if(cpl||cct)nc.where={place:cpl,city:cct,at:Date.now()};db.cups.unshift(nc);cupView={id:nc.id,div:CUP_DIVS[0],grp:''};view='cup'}
       ui.cupSheet=null; save(); break;
     case 'cupopen': cupView={id:b.getAttribute('data-id'),div:CUP_DIVS[0],grp:'',from:b.getAttribute('data-from')||''};if(cupView.from==='home')cupView.tab=b.getAttribute('data-tab')||'sched'; ui.cupSheet=null; ui.delMatch=null; view='cup'; break;
     case 'cupback': noteLeave(m);
