@@ -155,6 +155,7 @@ git push
 
 每次改版前各留一個分支，新的在上面：
 
+- `backup/before-1207`：12/7 南社盃回饋（總計等比賽結束、複賽載入名單、第一球改先發球、觀看端標舉球員、隊長格不畫圈）之前，也就是正式版 2026.12.01.9、測試版 2026.12.01.10。退回：`git checkout backup/before-1207 -- index.html sw.js version.json beta` 再 commit
 - `backup/before-icon-1114`：11/14 正式版換新圖示（記錄紙・淺底，`icons/icon2-*.png`，產生方式 `node tools/icons1114.js --final`）之前，也就是 1114-2009。舊圖示 `icons/icon-*.png` 留著沒刪
 - `backup/before-v96-1114`：11/14 按鈕健檢上線之前，也就是 1113-2320
 - `backup/before-v95-1113`：11/13 日期欄圖示修正上線之前，也就是 1113-2259
