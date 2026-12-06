@@ -534,7 +534,9 @@ button.chip.blank{cursor:pointer}
 .teampick button{min-height:50px;font-weight:800;font-size:16px;border:3px solid var(--line);padding:0 6px}
 .teampick .t1{background:var(--t1-j);color:var(--t1-jt)}
 .teampick .t2{background:var(--t2-j);color:var(--t2-jt)}
-.teampick.picked button{opacity:.4}
+.cf small .csno{font-size:1.35em;font-family:var(--num)}
+.teampick.picked button{opacity:1;filter:saturate(.2)} /* 12/7 不要淡到看不清楚 */
+.teampick.picked button[aria-pressed="true"]{filter:none}
 .teampick.picked button[aria-pressed="true"]{opacity:1;border-color:var(--ink);box-shadow:0 0 0 2px var(--bg) inset}
 .bartime{flex:none;display:flex;gap:9px;font-size:11px;line-height:1.2;color:var(--muted);white-space:nowrap;text-align:right}
 .bartime b{color:var(--ink);font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
@@ -3042,7 +3044,7 @@ resetUi();
 /* 比賽進行中重新開啟時直接回到比賽，其他情況回主畫面 */
 (function(){var m=current();if(!m)return;var s=safeReduce(m);if(!s){db.currentId=null;return}if(s.sets[1].started&&!matchOver(s)){view='setup';ui.page=firstPage(s)}})();
 /* 個人偏好：外觀、是否隱藏安裝提示，不屬於比賽資料 */
-var BUILD='測試版 2026.12.07.1';
+var BUILD='測試版 2026.12.07.2';
 var PREF='volleyball-prefs',prefs={};
 try{prefs=JSON.parse(localStorage.getItem(PREF))||{}}catch(e){}
 function diagText(){
@@ -6622,8 +6624,8 @@ var LATE_WHY=['前場比賽延誤','賽事延誤'];
 function nowHM(){var d=new Date();return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}
 function startConfirm(s){
   var n=s.setNo,c=s.sets[n],L=c.left,R=other(L),A=s.sets[1].left;
-  function side(k){return '<div class="cf '+k+'"><span class="ltr">'+(A===k?'A':'B')+'</span><strong>'+esc(tName(s,k))+'</strong><span class="'+(c.serve===k?'side on':'side')+'" style="border:0;padding:0;background:none">'+BALL+'</span><small>'+(c.serve===k?'先發球':'&nbsp;')+'</small></div>'}
-  var time=n===1?'<label for="cs-time">記錄表上的開始時間<input id="cs-time" type="time" value="'+esc(ui.csTime||s.info.actual||nowHM())+'"></label><p class="muted">照老師或第一裁判決定的時間填。之後各局的時間照實際打了多久往後算。</p>'+(s.info.time?'<p class="subhint">比表定 '+esc(s.info.time)+' 晚開始時，記事欄寫的延誤原因</p><div class="seg" style="flex:none">'+LATE_WHY.map(function(r){return '<button data-act="cswhy" data-v="'+r+'" aria-pressed="'+((ui.csWhy||s.info.lateWhy||LATE_WHY[0])===r)+'">'+r+'</button>'}).join('')+'</div>':'')+(ui.csErr?'<p class="fielderr" role="alert">開始時間不能空白，已填入現在時間，確認後再按一次。</p>':''):'';
+  function side(k){return '<div class="cf '+k+'"><span class="ltr">'+(A===k?'A':'B')+'</span><strong>'+esc(tName(s,k))+'</strong><span class="'+(c.serve===k?'side on':'side')+'" style="border:0;padding:0;background:none">'+BALL+'</span><small>'+(c.serve===k?'先發球'+(c.lineups[k][0]!=null?' <b class="csno">'+c.lineups[k][0]+'</b> 號':''):'&nbsp;')+'</small></div>'} /* 12/7 先發球的人 */
+  var time=n===1?'<label for="cs-time">記錄表上的開始時間<input id="cs-time" type="time" value="'+esc(ui.csTime||s.info.actual||nowHM())+'"></label><p class="muted">照第一裁判決定的時間填。</p>'+(s.info.time?'<p class="subhint">晚於表定 '+esc(s.info.time)+' 的原因（寫進記事欄）</p><div class="seg" style="flex:none">'+LATE_WHY.map(function(r){return '<button data-act="cswhy" data-v="'+r+'" aria-pressed="'+((ui.csWhy||s.info.lateWhy||LATE_WHY[0])===r)+'">'+r+'</button>'}).join('')+'</div>':'')+(ui.csErr?'<p class="fielderr" role="alert">開始時間不能空白，已填入現在時間，確認後再按一次。</p>':''):'';
   return '<div class="scrim"></div><div class="sheet" role="dialog" aria-modal="true"><h2>第 '+n+' 局開始前確認</h2><div class="cfr">'+side(L)+side(R)+'</div><div class="scorer">記錄台</div>'+time+'<div class="row"><button data-act="cs-no">返回修改</button><button class="go" data-act="cs-yes">確認無誤</button></div></div>';
 }
 function noticeHtml(){
