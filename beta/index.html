@@ -1008,6 +1008,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{
 /* 手機橫放：確認鈕固定在下方，號碼區有足夠寬度 */
 @media (orientation:landscape) and (max-height:520px){
   .sheet>.row:last-child,.sheet>.primary:last-child,.sheet>.ghost:last-child,.sheet>button:last-child{position:sticky;bottom:0;z-index:3;background-color:var(--panel);box-shadow:0 -8px 8px var(--panel)}
+  .sheet>.go:last-child,.sheet>.primary:last-child{background-color:var(--accent)} /* 12/9 黏在底部的主要按鈕要保留黃底（「知道了」看不到字） */
   .sheet>.primary:last-child{background-color:var(--accent)}
   .page>.foot{position:sticky;bottom:-8px;z-index:3;background:var(--bg);padding-block:4px;margin-top:0}
   .page>.primary.full{position:sticky;bottom:-4px;z-index:3;box-shadow:0 -6px 8px var(--bg)}
@@ -1600,7 +1601,7 @@ input{background:var(--field);border-color:var(--field-edge);border-radius:var(-
 .sheet .pk3 button{border:0;background:var(--btn);color:var(--btn-ink);border-radius:var(--rb)}
 @media (orientation:landscape) and (max-height:520px){
  .sheet>.row:last-child{background-color:var(--sheet);box-shadow:0 -8px 8px var(--sheet)}
- .sheet>button:last-child:not(.primary):not(.danger):not(.dellink):not(.linkbtn){background-color:var(--btn);box-shadow:0 -8px 8px var(--sheet)}
+ .sheet>button:last-child:not(.primary):not(.danger):not(.dellink):not(.linkbtn):not(.go){background-color:var(--btn);box-shadow:0 -8px 8px var(--sheet)}
 }
 .sheet>.sheetback{background:var(--btn);border:0}
 .sheet button:is([data-act=close],[data-act=penclose],[data-act=pmback]):not(.primary):not(.linkbtn):not(.go){background:var(--btn);border-color:var(--btn);color:var(--btn-ink)}
@@ -3044,7 +3045,7 @@ resetUi();
 /* 比賽進行中重新開啟時直接回到比賽，其他情況回主畫面 */
 (function(){var m=current();if(!m)return;var s=safeReduce(m);if(!s){db.currentId=null;return}if(s.sets[1].started&&!matchOver(s)){view='setup';ui.page=firstPage(s)}})();
 /* 個人偏好：外觀、是否隱藏安裝提示，不屬於比賽資料 */
-var BUILD='測試版 2026.12.09.2';
+var BUILD='測試版 2026.12.09.3';
 var PREF='volleyball-prefs',prefs={};
 try{prefs=JSON.parse(localStorage.getItem(PREF))||{}}catch(e){}
 function diagText(){
@@ -6989,7 +6990,7 @@ function sheetHtml(s,m){
     var sfl=s.log.filter(function(q){return q.set===s.setNo&&(q.kind==='S'||q.kind==='T')}),sfe=(x.ids||[]).map(function(id){return s.log.filter(function(q){return q.id===id})[0]}).filter(Boolean);
     h='<h2>修正比分</h2>';
     if(sfe.length){ // 第二步（或從替補後的提示列打開）：只顯示這一筆和比分格子
-      if(x.pick)stepBack='<button class="sheetback" data-act="scback">‹ 返回</button>';
+      if(x.pick)stepBack='<button class="sheetback" data-act="scfback">‹ 返回</button>';
       h+='<p class="subhint scwho">第 '+sfe[0].set+' 局 <span class="tpill '+sfe[0].team+'">'+esc(tName(s,sfe[0].team))+'</span> '+esc(scWhat(sfe))+'</p>'+scEditHtml(s,sfe[0]);
     }else if(x.pick)h+=sfl.length?'<p class="subhint">第 '+s.setNo+' 局的暫停和替補，點要改的那一筆</p><div class="fixlist">'+sfl.map(function(q){return '<button class="fixrow '+q.team+'" data-act="scfpick" data-v="'+esc(q.id)+'"><span>'+esc(tName(s,q.team))+'</span><b>'+esc(scWhat([q]))+'</b><em>'+q.score+'</em></button>'}).join('')+'</div>':'<p class="note">第 '+s.setNo+' 局還沒有暫停或替補，沒有可以修正的比分。</p>';
     else h+='<p class="note">找不到這筆紀錄，可能已經復原了。</p>';
@@ -7517,7 +7518,7 @@ app.addEventListener('click',function(e){
     case 'mteam': ui.sheet={type:'mteam',key:b.getAttribute('data-v')}; break;
     case 'scfix': var sfn=scNote(s); ui.sheet=sfn?{type:'scfix',ids:sfn.map(function(q){return q.id})}:null; break;
     case 'scfixpick': ui.sheet={type:'scfix',pick:true,ids:[]}; break;
-    case 'scback': ui.sheet.ids=[]; ui.sheet.scv=null; ui.sheet.scerr=null; break;
+    case 'scfback': ui.sheet.ids=[]; ui.sheet.scv=null; ui.sheet.scerr=null; break;
     case 'scfpick': ui.sheet.ids=[b.getAttribute('data-v')]; ui.sheet.scv=null; ui.sheet.scerr=null; break;
     case 'amendopen': if(matchOver(s)){ui.toast={t:'比賽已經確定結束，紀錄不能再改',until:Date.now()+2500};break} var apr=ui.sheet&&ui.sheet.type==='cellfix'?ui.sheet:null; ui.sheet={type:'amend',id:b.getAttribute('data-v')}; if(apr)ui.sheet.back=apr; break;
     case 'ppsel': ui.sheet={type:'pp',ids:{}}; if(b.getAttribute('data-v')==='cur'&&m)ui.sheet.ids[m.id]=1; break;
