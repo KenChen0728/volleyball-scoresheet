@@ -1,0 +1,31 @@
+const L=require('/tmp/w/lib.js');const fs=require('fs');
+const step=async(n,f)=>{try{await f()}catch(e){console.log('FAIL',n,e.message.split('\n')[0])}};
+const D=L.D;const full=D.matches.find(m=>m.events.filter(e=>e.type==='SET_ENDED').length===3);
+const ty=full.events.map(e=>e.type);const iE1=ty.indexOf('SET_ENDED');const iE3=ty.lastIndexOf('SET_ENDED');
+const cut=(i)=>({...JSON.parse(JSON.stringify(full)),id:'demo1',events:full.events.slice(0,i).map(e=>({...e,matchId:'demo1'}))});
+const dump=async(p,n)=>console.log(n,JSON.stringify(await p.evaluate(()=>[...document.querySelectorAll('[data-act]')].filter(e=>e.offsetWidth).map(e=>e.getAttribute('data-act')+(e.getAttribute('data-v')?'='+e.getAttribute('data-v'):'')+':'+e.innerText.replace(/\s+/g,' ').slice(0,10)))));
+(async()=>{
+let {b,p}=await L.open({data:{matches:[cut(iE1-12)],cups:D.cups,currentId:'demo1'}});
+const c=(s,i=0)=>p.locator(s).nth(i).click({timeout:4000}).then(()=>p.waitForTimeout(500)).catch(e=>{throw new Error(s+' #'+i)});const esc=()=>p.keyboard.press('Escape').then(()=>p.waitForTimeout(350));const S=n=>L.shot(p,n);
+await step('open',async()=>{const r=p.locator('.rmain');if(await r.count())await c('.rmain');await dump(p,'home/live')});
+await step('sheet',async()=>{await c('[data-act=sheetopen]');await S('p26-sheet');
+ for(const [v,n] of [['res','p27-sheet-res'],['pen','p27b-sheet-pen'],['r6','p27c-sheet-lib'],['note','p27d-sheet-note'],['ref','p27e-sheet-ref'],['fix','p28-sheet-fix']]){await c(`[data-act=rtab][data-v=${v}]`);await S(n)}
+ await c('[data-act=rtab][data-v=s1]');await c('[data-act=whole]');await S('p29-whole');await esc();
+ await c('[data-act=sheet][data-v=export]');await S('p30-export');await dump(p,'export');await esc();await c('[data-act=sheetclose]')});
+await b.close();
+({b,p}=await L.open({data:{matches:[cut(iE1)],cups:D.cups,currentId:'demo1'}}));
+await step('setend',async()=>{const r=p.locator('.rmain');if(await r.count())await c('.rmain');await S('p31-set-end');await dump(p,'setend');
+ await c('[data-act=endok]');await S('p32-set-review');await dump(p,'review')});
+await b.close();
+({b,p}=await L.open({data:{matches:[cut(full.events.length)],cups:D.cups,currentId:'demo1'}}));
+await step('matchend',async()=>{await c('[data-act=history]');await S('p33-history-sel0');await c('[data-act=open]');await S('p34-match-result');await dump(p,'result');
+ await c('[data-act=history]').catch(()=>{});});
+await b.close();
+({b,p}=await L.open());
+await step('misc',async()=>{await c('[data-act=shareopen]');await S('p35-share');await esc();await p.evaluate(()=>__T("view='home';render()"));
+ await c('[data-act=watchopen]');await S('p36-watch');await esc();await p.evaluate(()=>__T("view='home';render()"));await p.waitForTimeout(300);
+ await c('[data-act=helpopen]');await S('p37-help');await dump(p,'help');await esc();
+ await c('[data-act=settings]');await S('p38-settings');await esc();await c('[data-act=about]');await S('p39-about');await esc();
+ await c('[data-act=history]');await c('[data-act=selmode]').catch(()=>{});await dump(p,'hist')});
+await b.close();
+})();

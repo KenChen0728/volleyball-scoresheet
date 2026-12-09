@@ -1,0 +1,28 @@
+const L=require('/tmp/w/lib.js'),F=require('/tmp/w/flow.js');
+const step=async(n,f)=>{try{await f()}catch(e){console.log('FAIL',n,e.message.split('\n')[0])}};
+(async()=>{let {b,p}=await L.open();let c=(s,i=0)=>p.locator(s).nth(i).click({timeout:4000}).catch(e=>{throw new Error(s+' #'+i)}).then(()=>p.waitForTimeout(450));const esc=()=>p.keyboard.press('Escape').then(()=>p.waitForTimeout(350));
+const S=(n)=>L.shot(p,n);
+await step('home',async()=>{await S('p01-home');await L.shot(p,'p01b-home-full',true)});
+await step('hist',async()=>{await c('[data-act=history]');await S('p02-history')});
+await step('cup',async()=>{await c('[data-act=cupopen]');await S('p03-cup-sched');await c('[data-act=cuptab][data-v=rank]');await S('p04-cup-rank');await c('[data-act=rkdet]');await S('p04b-rank-detail');await esc();
+ await c('[data-act=cuptab][data-v=teams]');await S('p05-cup-teams');await c('[data-act=cupteam]',1);await S('p05b-team-book');await esc();
+ await c('[data-act=cuptab][data-v=refs]');await S('p06-cup-refs');await c('[data-act=cuptab][data-v=sched]');await c('[data-act=scopen]');await S('p07-sched-one');await esc();await c('[data-act=scnew]');await S('p08-sched-new');await esc()});
+await step('new',async()=>{await c('[data-act=history]').catch(()=>{});await p.evaluate(()=>__T("view='home';render()"));await p.waitForTimeout(300);await c('[data-act=new]');await S('p09-new-pick');await esc()});
+await step('roster',async()=>{await F(p,L,c,'roster0');await S('p10-roster-empty');await c('[data-act=ldgo]');await S('p11-roster-load');await esc();await p.evaluate(()=>__T("view='home';render()"));});
+await b.close();({b,p}=await L.open());
+await step('roster2',async()=>{await F(p,L,c,'roster');await S('p12-roster');await c('[data-act=slot]',3).catch(()=>{});await S('p12b-roster-keypad');await esc();
+ await c('[data-act=page][data-v=info]');await S('p13-info');await c('[data-act=page][data-v=refs]');await S('p14-refs');
+ await c('[data-act=page][data-v=toss]');await S('p15-toss-before');await c('[data-act=ball]');await S('p15b-toss');
+ await c('[data-act=page][data-v=lineup]');await S('p16-lineup-empty');await F.lineup(p,L,c);await S('p16b-lineup-done');
+ await c('[data-act=start]');await S('p17-start-confirm');await p.locator('.sheet [data-act=cs-yes]').click();await p.waitForTimeout(600);await S('p18-play-ready')});
+await step('rally',async()=>{await c('[data-act=serve]');await S('p19-play-live');
+ for(let i=0;i<9;i++){if(i)await c('[data-act=serve]');await c('[data-act=point]',[0,1,0,0,1,0,1,0,0][i])}
+ await S('p20-play-mid')});
+await step('to',async()=>{await c('[data-act=timeout]');await S('p21-timeout-ask');await c('.sheet [data-act=toyes]');await S('p21b-timeout-run');await esc();await p.evaluate(()=>__T("ui.tmr=null;render()")).catch(()=>{})});
+await step('sub',async()=>{await esc();await c('[data-act=subopen]');await S('p22-sub-panel');const bt=p.locator('.sheet [data-act]');await c('[data-act=pcell]',0);await S('p22b-sub-pick');console.log('sub acts',JSON.stringify(await p.evaluate(()=>[...document.querySelectorAll('[data-act]')].filter(e=>e.offsetWidth).map(e=>e.getAttribute('data-act')+':'+e.innerText.slice(0,8)).slice(-22))));await c('[data-act=subclose]').catch(()=>c('[data-act=subcancel]'))});
+await step('pen',async()=>{await c('[data-act=penopen]');await S('p23-penalty');await c('.sheet [data-team]');await S('p23b-penalty-kind');await esc();await esc()});
+await step('more',async()=>{await c('[data-act=sheet][data-v=more]');await S('p24-more');await L.shot(p,'p24b-more-full',true);await esc()});
+await step('fix',async()=>{await c('[data-act=sheet][data-v=more]');await c('.sheet [data-act=scfixpick]');await S('p25-fix-list');await c('.sheet [data-act=scfpick]');await S('p25b-fix-edit');await esc();await esc()});
+await step('sheet',async()=>{await c('[data-act=sheetopen]');await S('p26-sheet');console.log('sheet acts',JSON.stringify(await p.evaluate(()=>[...document.querySelectorAll('[data-act]')].filter(e=>e.offsetWidth).map(e=>e.getAttribute('data-act')+(e.getAttribute('data-v')?'='+e.getAttribute('data-v'):'')+':'+e.innerText.slice(0,8)).slice(0,30))))});
+await b.close();
+})();
