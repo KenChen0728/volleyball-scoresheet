@@ -45,4 +45,4 @@ node tools/compat1211/baseline.js /tmp/compat/hook.html /tmp/compat/backup.json 
 - `import-p0d.js <hook> <backup.json> <輸出>`：ChatGPT #7653267115 的 A2-5（舊的授權總開關不能蓋掉新的，含交錯）、onConn 4 秒判斷、B2-5（開始分享中途停止／新代碼／ABA／被接手／載入中停止／失敗不重試）、syncFail 重試、接手與收回不重複送，14 項。用 0b425f5 跑會有 10 項不過（證明測得到）。
 - `hooks-selftest.py <beta> <私人產物> <mkhook 副本>`：測試替身檢查器的自我測試 11 項（含偷開的各種寫法）。
 - `legacy-v2/`：舊連線測試只更新觀看畫面選擇器的版本；分類見 `integ1212/legacy-v2/README.md`。
-- `tools/check-comments` 類問題：12/12 曾因在行中間插入 `//` 註解吃掉後面的程式（A2-5）。之後一律用 `/* */` 或放在行尾，並用 diff 掃描檢查。
+- `python3 tools/check-comments.py <基底 commit>`：找出新增的行裡「//」註解後面還接著程式的地方。12/12 的 A2-5 就是在行中間插入 `//` 註解，吃掉了後面的程式；之後一律用 `/* */` 或放在行尾。
