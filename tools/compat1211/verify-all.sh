@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 12/13 固定驗證基準：一次跑完所有檢查，最後印出摘要和預期數字。
+# 12/13 固定驗證基準：一次跑完所有檢查（12/13 加局間計時），最後印出摘要和預期數字。
 # 用法（repo 根目錄）：bash tools/compat1211/verify-all.sh [輸出資料夾] [比對基底 commit]
 #   LEGACY=1 bash ... 另外跑 legacy-v2 舊連線測試（慢，約 10 分鐘）
 # 網路一律攔截，不連任何 Firebase；不需要 node_modules 以外的東西（playwright、python3）。
@@ -21,7 +21,7 @@ run(){ # 名稱 預期 指令...
   local name=$1 want=$2; shift 2
   local log="$OUT/$name.log"
   timeout 900 "$@" >"$log" 2>&1
-  local last; last=$(grep -E "^(compat1211|import-|env-check|label-shots|hooks-selftest|check-)" "$log" | tail -1)
+  local last; last=$(grep -E "^(compat1211|import-|env-check|label-shots|hooks-selftest|check-|interval-)" "$log" | tail -1)
   [ -z "$last" ] && last=$(tail -1 "$log")
   local mark=OK; echo "$last" | grep -qF "$want" || mark=DIFF
   printf '%-5s %-22s %-34s 預期：%s\n' "$mark" "$name" "$last" "$want" | tee -a "$OUT/summary.txt"
@@ -41,6 +41,7 @@ run import-p0c          "15 ok 0 fail"    node $C/import-p0c.js "$OUT/hook.html"
 run import-p0d          "14 ok 0 fail"    node $C/import-p0d.js "$OUT/hook.html" "$OUT/backup.json" "$OUT/p0d"
 run env-check           "21 ok 0 fail"    node $C/env-check.js "$OUT/hook.html" "$OUT/env" "$OUT/private-hook.html"
 run label-shots         "69 ok 0 fail"    node $C/label-shots.js "$OUT/private-hook.html" "$OUT/hook.html" "$OUT/backup.json" "$OUT/label"
+run interval-1213       "26 ok 0 fail"    node $C/interval-1213.js "$OUT/hook.html" "$OUT/backup.json" "$OUT/interval"
 
 if [ "${LEGACY:-0}" = 1 ]; then
   # 舊連線測試：用本機 http 伺服器提供測試副本；預期是 12/12 分類後的數字（兩版相同），不是「全過」

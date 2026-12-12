@@ -53,3 +53,4 @@ node tools/compat1211/baseline.js /tmp/compat/hook.html /tmp/compat/backup.json 
 - `.github/workflows/checks.yml`：GitHub 上自動跑靜態檢查（測試替身、私人產物、自我測試、行中註解、規則檔案）。只讀程式碼，不部署、不連 Firebase、不需要金鑰。
 - `risk-1213.md`：剩下的安全項目分成「擋整合／擋發布／後續」三級。
 - legacy-v2 依新版語意改寫 7 條，結果見 `integ1212/legacy-v2/README.md`。
+- `interval-1213.js <hook> <backup.json> <輸出>`：局間計時（使用者 12/13 決定）26 項。確定才起算、換一台不再跳、復原決勝分清掉、下一局與開始第 2 局不重設、時間到停住、發球後消失、決勝局不顯示、觀看端只關這台、舊資料照舊。截圖在 `integ1212/interval/`。

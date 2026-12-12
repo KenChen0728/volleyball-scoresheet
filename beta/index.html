@@ -2373,6 +2373,9 @@ span.bxc{display:flex;align-items:center;justify-content:center;border-radius:8p
 .wbrk{display:flex;flex-direction:column;align-items:center;padding:10px;border:3px solid var(--line);border-radius:12px}
 .wbrk small{font-size:22px;font-weight:800}
 .wbrk b{font-family:var(--num);font-size:clamp(72px,16vh,140px);line-height:1}
+.wbrk>div{display:flex;flex-direction:column;align-items:center}.wbrk b.brkend{font-size:clamp(32px,9vw,56px);font-family:inherit}.wbrk .wbrkx{margin-top:6px;min-height:40px}
+.wbrkbar{display:flex;align-items:center;justify-content:center;gap:10px;margin:2px 0;font-weight:700}.wbrkbar>div{display:flex;align-items:baseline;gap:6px}.wbrkbar b{font-family:var(--num);font-size:24px;color:var(--accent)}.wbrkbar b.brkend{font-family:inherit;font-size:18px}.wbrkbar .wbrkx{min-height:40px;min-width:44px;padding:0 10px}
+.breakt b.brkend{font-size:16px}
 .wnext{margin:0;font-size:20px;font-weight:700;color:var(--muted)}
 /* 記錄台：補登、換錯了 */
 .lateadd{min-height:44px;width:100%}
@@ -2606,7 +2609,9 @@ function reduce(events,stopId){
     var t=d.team?s.teams[d.team]:null,cs0=d&&d.set&&s.sets[d.set]?s.sets[d.set].score.t1+':'+s.sets[d.set].score.t2:'';
     switch(ev.type){
       case 'MATCH_CREATED': s.info=Object.assign({},d.info); break;
-      case 'INFO_SET': s.info[d.field]=d.value; break;
+      case 'INFO_SET': s.info[d.field]=d.value; /* 12/13 局間計時：本局分出勝負後第一次存結束時間（按「確定」）＝局間起算點 */
+        var okm=/^en([123])$/.exec(d.field);if(okm&&d.value&&Number(okm[1])===s.setNo&&!s.sets[s.setNo].okAt&&setWinner(s))s.sets[s.setNo].okAt=ev.at;
+        break;
       case 'TEAM_NAME_SET': t.name=d.value; break;
       case 'PLAYER_ADDED': t.players.push({no:d.no,name:''}); break;
       case 'PLAYER_NAME_SET': t.players.forEach(function(p){if(p.no===d.no)p.name=d.name}); break;
@@ -3132,7 +3137,7 @@ resetUi();
 /* 比賽進行中重新開啟時直接回到比賽，其他情況回主畫面 */
 (function(){var m=current();if(!m)return;var s=safeReduce(m);if(!s){db.currentId=null;return}if(s.sets[1].started&&!matchOver(s)){view='setup';ui.page=firstPage(s)}})();
 /* 個人偏好：外觀、是否隱藏安裝提示，不屬於比賽資料 */
-var BUILD='測試版 2026.12.12.10';
+var BUILD='測試版 2026.12.13.1';
 var PREF='volleyball-prefs',prefs={};
 try{prefs=JSON.parse(localStorage.getItem(PREF))||{}}catch(e){}
 function diagText(){
@@ -3885,9 +3890,8 @@ function watchResult(s,w,pending,L){
 function watchWait(s,L){
   var n=s.setNo,R=other(L),pv=s.sets[n-1],sw=setsWon(s);
   if(!s.sets[1].started)return '<div class="wmsg"><h2>'+esc(tName(s,L))+' VS '+esc(tName(s,R))+'</h2><p class="muted">等第 1 局開始</p><p class="muted wstip">比賽中點球場上的號碼，可以在本機標出舉球員</p></div>';
-  var dl=pv&&pv.endAt?new Date(pv.endAt).getTime()+180000:0;
   return '<div class="wwait"><div class="wwt"><span class="tpill '+L+'">'+esc(tName(s,L))+'</span><b>'+sw[L]+' : '+sw[R]+'</b><span class="tpill '+R+'">'+esc(tName(s,R))+'</span></div>'+
-    (dl?'<div class="wbrk"><small>局間休息</small><b data-cd="'+dl+'">'+cdText(dl)+'</b></div>':'')+'<p class="wnext">等第 '+n+' 局開始</p>'+wtSetRows(s,L,R)+'<p class="muted wstip">比賽中點球場上的號碼，可以在本機標出舉球員</p></div>';
+    wBrk(s,true)+'<p class="wnext">等第 '+n+' 局開始</p>'+wtSetRows(s,L,R)+'<p class="muted wstip">比賽中點球場上的號碼，可以在本機標出舉球員</p></div>';
 }
 /* 12/7 觀看端自己標舉球員：只存在本機，照比賽 id 分開，不上傳、不改記錄台 */
 var WSET_KEY=KEY+'-wset';
@@ -3919,12 +3923,12 @@ function watchBoard(s){s=wtSetters(s);
   var cnt=function(k){var ex=c.subs[k].length-c.subCount[k];return '<div class="wcnt '+k+'"><div class="wto"><small>暫停</small><b>'+c.timeouts[k].length+'</b></div><div class="wsb"><small>替補</small><b>'+c.subCount[k]+'</b></div>'+(ex?'<p>例外替補 '+ex+'</p>':'')+'</div>'};
   var wtm=wt&&wt.timer&&Date.now()<wt.timer.end?wt.timer:null;
   var tm=wtm?'<div class="tbar '+wtm.team+'"><span>'+esc(tName(s,wtm.team))+' '+esc(wtm.label||'暫停')+'</span><b data-wtm>'+wtText(wtm)+'</b></div>':'';
-  var ban=win?'<p class="wban" inert>第 '+n+' 局結束 '+c.score[L]+' : '+c.score[R]+'<small>記錄台確認中</small></p>':'';
+  var ban=win?'<p class="wban" inert>第 '+n+' 局結束 '+c.score[L]+' : '+c.score[R]+'<small>'+(c.okAt?'記錄台已確認':'記錄台確認中')+'</small></p>':'';
   var tn=function(k){return '<div class="wtn '+k+'"><span class="wab">'+(s.sets[1].left===k?'A':'B')+'</span><strong>'+esc(tName(s,k))+'</strong></div>'};
   var srvC=c.serving?'<div class="wsrvc '+c.serving+'" role="img" aria-label="'+esc(tName(s,c.serving))+' '+srv+' 號發球">'+(lf?'<i>◀</i>':'')+BALL+'<b>'+srv+'</b>'+(lf?'':'<i>▶</i>')+'</div>':'<div></div>';
   cells=cells.replace(/data-act="pcell"/g,'data-act="wpcell"'); // 12/7 球場可以點：標舉球員
   return '<div class="wview"><div class="wtop" inert>'+tn(L)+'<b class="wsets" aria-label="局數 '+sw[L]+' 比 '+sw[R]+'">'+sw[L]+' : '+sw[R]+'</b>'+tn(R)+'</div>'+
-    '<div class="wsc" inert><b class="'+L+'">'+c.score[L]+'</b>'+(VB_PRIVATE?'<div class="wsmid">'+srvC+privTag('pl-wmid')+'</div>':srvC)+'<b class="'+R+'">'+c.score[R]+'</b></div>'+ban+'<div class="wtslot" inert>'+tm+'</div>'+
+    '<div class="wsc" inert><b class="'+L+'">'+c.score[L]+'</b>'+(VB_PRIVATE?'<div class="wsmid">'+srvC+privTag('pl-wmid')+'</div>':srvC)+'<b class="'+R+'">'+c.score[R]+'</b></div>'+ban+wBrk(s,false)+'<div class="wtslot" inert>'+tm+'</div>'+
     '<div class="pcourt" role="group" aria-label="球場，記錄台在'+(r1?'上方':'下方')+'">'+cells+'</div><div class="strips" inert>'+libStrip(s,L,false,true)+libStrip(s,R,true,true)+'</div><div class="wcounts" inert>'+cnt(L)+cnt(R)+'</div></div>';
 }
 function watchHtml(){
@@ -3976,6 +3980,7 @@ function syncAct(act,b){
     case 'wstay': if(wt)wt.ask=false; return true;
     case 'wremok': if(wt)wt.remind=null; return true;
     case 'wpcell': if(wt&&wt.s){var wc=wt.s.sets[wt.s.setNo],wno=courtPlayer(wc,b.getAttribute('data-team'),Number(b.getAttribute('data-pos')));if(wno!=null)wtSetToggle(b.getAttribute('data-team'),wno)} return true; // 12/7
+    case 'wbrkx': wtBrkHide[b.getAttribute('data-v')]=1; return true; // 12/13 只關這台的局間倒數
     case 'wside': if(b.getAttribute('data-v')==='r1'&&wt)wt.remind=null; prefs.wside=b.getAttribute('data-v')==='r1'?'r1':'';savePrefs();lastRot=null; return true;
     case 'wleave2': watchLeave();ui.watchAsk={v:''}; return true;
     case 'wretry': var oc=wt?wt.code:'';watchLeave();ui.watchAsk={v:oc}; return true;
@@ -4662,21 +4667,30 @@ function barTime(s){
     var mln=[3,2,1].filter(function(n){return s.sets[n].endAt})[0],mst=s.info.actual||'',men=mln?setEndHM(s,mln):'',md=hmDiff(mst,men);if(md>720)md=null;
     return '<div class="bartime overt"><span>開始 <b>'+esc(mst||'—')+'</b></span><span>全場 <b>'+(md==null?'—':(md>=60?Math.floor(md/60)+' 小時 ':'')+(md%60)+' 分鐘')+'</b></span><span>結束 <b>'+esc(men||'—')+'</b></span></div>';
   }
-  if(!c.started){
-    if(!pv||!pv.endAt)return '';
-    var dl=new Date(pv.endAt).getTime()+180000;
-    return '<div class="bartime breakt"><span>局間休息 <b data-cd="'+dl+'">'+cdText(dl)+'</b></span></div>';
-  }
+  var bk=brkOf(s);
+  if(bk){var dl=brkDl(bk);return '<div class="bartime breakt"><span data-cd="'+dl+'">'+brkLab(dl)+'</span></div>'}
+  if(!c.started)return '';
   return '<div class="bartime"><span>開始 <b>'+esc(setStartHM(s,s.setNo)||'—')+'</b></span><span>經過 <b'+(c.firstServeAt&&!c.endAt?' data-el="'+esc(c.firstServeAt)+'"':'')+'>'+elapsed(c.firstServeAt,c.endAt)+'</b></span><span'+(c.endAt?'':' class="pend"')+'>結束 <b>'+(c.endAt?setEndHM(s,s.setNo)||'—':'—')+'</b></span></div>';
 }
 function cdText(dl){var n=Math.max(0,Math.ceil((dl-Date.now())/1000));return Math.floor(n/60)+':'+('0'+n%60).slice(-2)}
+/* 12/13 局間（使用者決定）：從「第 n 局結束」按「確定」起算 3 分鐘，顯示到下一局第一次發球；決定整場勝負的那局不算；時間到停在「局間時間到」 */
+function brkOf(s){if(matchOver(s))return null;var n=s.setNo,c=s.sets[n],w=setWinner(s);
+  if(w){if(!c.okAt||setsWon(s)[w]+1>=2)return null;return {n:n,at:c.okAt}}
+  if(n>1&&!c.firstServeAt){var pv=s.sets[n-1],b=pv.okAt||pv.endAt;if(b)return {n:n-1,at:b}}
+  return null}
+function brkDl(b){return new Date(b.at).getTime()+180000}
+function brkLab(dl){return Date.now()<dl?'<small>局間休息</small> <b>'+cdText(dl)+'</b>':'<b class="brkend">局間時間到</b>'}
+/* 觀看端（二裁）：局間倒數一直顯示到下一局第一次發球；可以只關這台（記在這台的記憶體，不寫雲端、不影響別台） */
+var wtBrkHide={};
+function wBrk(s,big){var bk=brkOf(s);if(!bk||!wt)return '';var k=wt.code+':'+bk.n+':'+bk.at;if(wtBrkHide[k])return '';var dl=brkDl(bk);
+  return '<div class="'+(big?'wbrk':'wbrkbar')+'"><div data-cd="'+dl+'">'+brkLab(dl)+'</div><button class="ghost wbrkx" data-act="wbrkx" data-v="'+esc(k)+'" aria-label="這台不顯示局間倒數">'+(big?'這台不顯示':'×')+'</button></div>'}
 function elapsed(from,to){
   if(!from)return '0:00';
   var n=Math.max(0,Math.floor(((to?new Date(to):new Date())-new Date(from))/1000));
   if(!to&&n>10800)return '—'; // 11/30 還沒結束、超過 3 小時（例如好幾天前開的局）：不顯示
   return Math.floor(n/60)+':'+('0'+n%60).slice(-2);
 }
-setInterval(function(){var ftx=document.querySelector('.ftoast');if(ftx&&!(ui.toast&&Date.now()<ui.toast.until))ftx.remove();if(ui.toast&&Date.now()>ui.toast.until){ui.toast=null;if(view==='setup'&&ui.page==='play'&&!ui.liveSheet&&!ui.pen&&!ui.sub&&!ui.sheet&&!document.querySelector('.sheet.setend'))render()}var c=document.querySelectorAll('[data-cd]');for(var j=0;j<c.length;j++)c[j].textContent=cdText(Number(c[j].getAttribute('data-cd')));var a=document.querySelectorAll('[data-el]');for(var i=0;i<a.length;i++)a[i].textContent=elapsed(a[i].getAttribute('data-el'))},1000);
+setInterval(function(){var ftx=document.querySelector('.ftoast');if(ftx&&!(ui.toast&&Date.now()<ui.toast.until))ftx.remove();if(ui.toast&&Date.now()>ui.toast.until){ui.toast=null;if(view==='setup'&&ui.page==='play'&&!ui.liveSheet&&!ui.pen&&!ui.sub&&!ui.sheet&&!document.querySelector('.sheet.setend'))render()}var c=document.querySelectorAll('[data-cd]');for(var j=0;j<c.length;j++)c[j].innerHTML=brkLab(Number(c[j].getAttribute('data-cd')));var a=document.querySelectorAll('[data-el]');for(var i=0;i<a.length;i++)a[i].textContent=elapsed(a[i].getAttribute('data-el'))},1000);
 function barHtml(s){
   var over=matchOver(s),c=s.sets[s.setNo],started=s.sets[1].started,title;
   if(over)title=tName(s,s.sets[1].left||'t1')+' VS '+tName(s,other(s.sets[1].left||'t1'));
@@ -6689,7 +6703,7 @@ function endOkSaved(){try{return sessionStorage.getItem(KEY+'-endok')||null}catc
 function seCopy(s){var v=JSON.parse(JSON.stringify(s)),c=v.sets[v.setNo];c.ended=true;c.winner=setWinner(s);if(!c.endAt)c.endAt=new Date().toISOString();return v}
 function setEndWin(s,m){
   if(ui.page!=='play'||ui.pen||matchOver(s)||!setWinner(s))return '';
-  var n=s.setNo,wp=winPointId(m,n);if(!wp||ui.endOk===wp)return '';
+  var n=s.setNo,wp=winPointId(m,n);if(!wp||ui.endOk===wp||s.sets[n].okAt)return ''; // 12/13 確定過（事件裡有）就不再跳，接手的裝置也一樣
   var v=seCopy(s),c=v.sets[n],L=c.left||sheetTeams(v,n).L,R=other(L),st=setStartHM(v,n),en=setEndHM(v,n),g=Date.now()<(ui.noEnd||0);
   var auto=v.info['en'+n]||!c.firstServeAt?'':' data-auto="'+Math.max(0,Math.round((new Date(c.lastPointAt||c.endAt)-new Date(c.firstServeAt))/60000))+'"'; // 結束時間沒改過：開始時間改了，結束時間跟著移
   var se=ui.seEdit&&ui.seEdit.wp===wp?ui.seEdit:null;if(se){st=se.st;en=se.en;if(!se.auto)auto=''} // 11/13 改了還沒按確定，重畫照用改過的
@@ -8274,7 +8288,8 @@ app.addEventListener('click',function(e){
       if(Date.now()<(ui.noEnd||0))return;
       var seA=document.getElementById('se-st'),seB=document.getElementById('se-en');
       if(seA&&seA.value&&seA.value!==setStartHM(seCopy(reduce(m.events)),n))dispatch('INFO_SET',{field:seA.getAttribute('data-field'),value:seA.value});
-      if(seB&&seB.value&&seB.value!==setEndHM(seCopy(reduce(m.events)),n))dispatch('INFO_SET',{field:seB.getAttribute('data-field'),value:seB.value});
+      /* 12/13 局間計時：按「確定」一律把結束時間存下來（就算沒改），這一刻就是局間起算點，接手、觀看端都看得到 */
+      var seV=(seB&&seB.value)||setEndHM(seCopy(reduce(m.events)),n);dispatch('INFO_SET',{field:'en'+n,value:seV});
       ui.endOk=b.getAttribute('data-v'); ui.rtab=null; try{sessionStorage.setItem(KEY+'-endok',ui.endOk)}catch(e2){} break;
     case 'endset':
       if(Date.now()<(ui.noEnd||0))return;
