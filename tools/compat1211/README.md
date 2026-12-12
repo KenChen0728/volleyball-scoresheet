@@ -64,3 +64,4 @@ node tools/compat1211/baseline.js /tmp/compat/hook.html /tmp/compat/backup.json 
   - **場地偏好**：和原本的 -hcourt 共用。
   - **其他**：查看全部賽程；存檔不明時是停止畫面；公開版維持原首頁；4 種尺寸沒有溢出。
   - 截圖在 `integ1212/home-kit/`。
+- `mg-real-1213.js`：交叉驗證 ChatGPT 管理元件（design/ui-kit-1212 70ea90b）。用正式程式的真 helper 跑 fixture，11 項：不改原資料、筆數一致、守門 false 時不能操作、3 種尺寸沒有溢出。截圖在 `integ1212/mg/`。
