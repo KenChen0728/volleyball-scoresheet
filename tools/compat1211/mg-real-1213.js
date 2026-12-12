@@ -30,6 +30,8 @@ const fix=JSON.parse(fs.readFileSync(FIX,'utf8'));let pass=0,fail=0;const ok=(n,
  }
  await p.addStyleTag({content:fs.readFileSync(KCSS,'utf8')+fs.readFileSync(MCSS,'utf8')});await p.waitForTimeout(200);
  const ov=await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
+ const sel=await p.evaluate(()=>[...document.querySelectorAll('select')].map(e=>{const r=e.getBoundingClientRect();return [Math.round(r.width),Math.round(r.height)]}));
+ ok(tag+' 篩選下拉夠寬看得到選項（寬≥100、高≥44，ChatGPT 042c12b 修正）',sel.length>=2&&sel.every(([w,h])=>w>=100&&h>=44),sel);
  ok(tag+' 管理首頁＋資料夾賽程：沒有左右溢出、無頁面錯誤',ov<=0&&errs.length===0,[ov,errs]);
  await p.screenshot({path:path.join(OUT,'mg-'+tag+'.png'),fullPage:true});await c.close()}
  console.log('mg-real',pass,'ok',fail,'fail');await b.close()})();

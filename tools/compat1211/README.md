@@ -65,3 +65,11 @@ node tools/compat1211/baseline.js /tmp/compat/hook.html /tmp/compat/backup.json 
   - **其他**：查看全部賽程；存檔不明時是停止畫面；公開版維持原首頁；4 種尺寸沒有溢出。
   - 截圖在 `integ1212/home-kit/`。
 - `mg-real-1213.js`：交叉驗證 ChatGPT 管理元件（design/ui-kit-1212 70ea90b）。用正式程式的真 helper 跑 fixture，11 項：不改原資料、筆數一致、守門 false 時不能操作、3 種尺寸沒有溢出。截圖在 `integ1212/mg/`。
+- `mg-history-1213.js <私人 hook> <公開 hook> <backup.json> <輸出>`：第二批「賽事與紀錄」新外框（ChatGPT 管理元件 72a9d7d，legacyRecords），28 項。
+  - 有 4 場未完成時，資料夾仍打得開。
+  - 原本的功能都測過：未完成清單、已完成清單、選擇頁、匯入、刪除移到最近刪除再救回、資料夾、新增資料夾、返回。
+  - 停止畫面正常出現。
+  - 元件出錯或少了插槽，會退回原頁；公開版維持原頁。
+  - 4 種尺寸都不會溢出。
+  - 截圖在 `integ1212/mg-history/`。
+- `mg-real-1213.js` 加上篩選下拉的尺寸檢查（寬 ≥100、高 ≥44）：72a9d7d 版 14/14；70ea90b 版下拉只有 14px 寬，會被這項抓到。

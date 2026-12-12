@@ -21,7 +21,7 @@ run(){ # 名稱 預期 指令...
   local name=$1 want=$2; shift 2
   local log="$OUT/$name.log"
   timeout 900 "$@" >"$log" 2>&1
-  local last; last=$(grep -E "^(compat1211|import-|env-check|label-shots|hooks-selftest|check-|interval-|home-kit-)" "$log" | tail -1)
+  local last; last=$(grep -E "^(compat1211|import-|env-check|label-shots|hooks-selftest|check-|interval-|home-kit-|mg-history-)" "$log" | tail -1)
   [ -z "$last" ] && last=$(tail -1 "$log")
   local mark=OK; echo "$last" | grep -qF "$want" || mark=DIFF
   printf '%-5s %-22s %-34s 預期：%s\n' "$mark" "$name" "$last" "$want" | tee -a "$OUT/summary.txt"
@@ -43,6 +43,7 @@ run env-check           "21 ok 0 fail"    node $C/env-check.js "$OUT/hook.html" 
 run label-shots         "69 ok 0 fail"    node $C/label-shots.js "$OUT/private-hook.html" "$OUT/hook.html" "$OUT/backup.json" "$OUT/label"
 run interval-1213       "26 ok 0 fail"    node $C/interval-1213.js "$OUT/hook.html" "$OUT/backup.json" "$OUT/interval"
 run home-kit-1213       "35 ok 0 fail"    node $C/home-kit-1213.js "$OUT/private-hook.html" "$OUT/hook.html" "$OUT/backup.json" "$OUT/homekit"
+run mg-history-1213     "28 ok 0 fail"    node $C/mg-history-1213.js "$OUT/private-hook.html" "$OUT/hook.html" "$OUT/backup.json" "$OUT/mghist"
 
 if [ "${LEGACY:-0}" = 1 ]; then
   # 舊連線測試：用本機 http 伺服器提供測試副本；預期是 12/12 分類後的數字（兩版相同），不是「全過」
