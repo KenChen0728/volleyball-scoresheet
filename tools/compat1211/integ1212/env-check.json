@@ -1,0 +1,92 @@
+[
+ {
+  "name": "prod",
+  "env": {
+   "name": "prod",
+   "ok": true,
+   "db": "https://volleyball-scoresheet-71eb3-default-rtdb.asia-southeast1.firebasedatabase.app",
+   "lic": "https://volleyball-scoresheet-71eb3-default-rtdb.asia-southeast1.firebasedatabase.app",
+   "pub": "HUuQlxPdwa7uSMreOcJX32XLKOfRohLH5bAqh5_2zXA"
+  },
+  "init": {
+   "projectId": "volleyball-scoresheet-71eb3",
+   "databaseURL": "https://volleyball-scoresheet-71eb3-default-rtdb.asia-southeast1.firebasedatabase.app"
+  },
+  "fbErr": "",
+  "hosts": [
+   "kenchen0728.github.io",
+   "volleyball-scoresheet-71eb3-default-rtdb.asia-southeast1.firebasedatabase.app",
+   "www.gstatic.com"
+  ]
+ },
+ {
+  "name": "preview",
+  "env": {
+   "name": "test",
+   "ok": true,
+   "db": "https://volleyball-scoresheet-test-default-rtdb.asia-southeast1.firebasedatabase.app",
+   "lic": "https://volleyball-scoresheet-test-default-rtdb.asia-southeast1.firebasedatabase.app",
+   "pub": "tyF0jrDgV0b-mawD44mDGpjJZJObJtgkWN82bMKyf8M"
+  },
+  "init": {
+   "projectId": "volleyball-scoresheet-test",
+   "databaseURL": "https://volleyball-scoresheet-test-default-rtdb.asia-southeast1.firebasedatabase.app"
+  },
+  "fbErr": "",
+  "hosts": [
+   "vb-preview-check.vercel.app",
+   "volleyball-scoresheet-test-default-rtdb.asia-southeast1.firebasedatabase.app",
+   "www.gstatic.com"
+  ]
+ },
+ {
+  "name": "unknown",
+  "env": {
+   "name": "",
+   "ok": false,
+   "db": "",
+   "lic": "",
+   "pub": ""
+  },
+  "init": null,
+  "fbErr": "noenv",
+  "hosts": [
+   "vb-preview-check.vercel.app"
+  ]
+ },
+ {
+  "name": "broken",
+  "env": {
+   "name": "test",
+   "ok": false,
+   "db": "",
+   "lic": "",
+   "pub": "tyF0jrDgV0b-mawD44mDGpjJZJObJtgkWN82bMKyf8M"
+  },
+  "init": null,
+  "fbErr": "noenv",
+  "hosts": [
+   "vb-preview-check.vercel.app"
+  ]
+ },
+ {
+  "name": "local",
+  "env": {
+   "name": "test",
+   "ok": true,
+   "db": "https://volleyball-scoresheet-test-default-rtdb.asia-southeast1.firebasedatabase.app",
+   "lic": "https://volleyball-scoresheet-test-default-rtdb.asia-southeast1.firebasedatabase.app",
+   "pub": "tyF0jrDgV0b-mawD44mDGpjJZJObJtgkWN82bMKyf8M"
+  },
+  "init": {
+   "projectId": "volleyball-scoresheet-test",
+   "databaseURL": "https://volleyball-scoresheet-test-default-rtdb.asia-southeast1.firebasedatabase.app"
+  },
+  "fbErr": "",
+  "hosts": [
+   "127.0.0.1:9",
+   "volleyball-scoresheet-test-default-rtdb.asia-southeast1.firebasedatabase.app",
+   "www.gstatic.com"
+  ]
+ }
+]

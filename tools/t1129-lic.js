@@ -4,8 +4,12 @@ const {chromium}=require('playwright');const fs=require('fs');const {webcrypto:C
 let pass=0,fail=0;const ok=(n,c,x)=>{c?pass++:fail++;console.log((c?'ok   ':'FAIL ')+n+(c?'':' '+JSON.stringify(x)))};
 const TK=JSON.parse(fs.readFileSync(__dirname+'/t1129-testkey.json')),TPUB=JSON.stringify({kty:'EC',crv:'P-256',x:TK.x,y:TK.y});
 const SRCD=__dirname+'/..';fs.mkdirSync('/tmp/lictest/beta',{recursive:true});fs.mkdirSync('/tmp/lictest/lic',{recursive:true});
-for(const f of ['beta/index.html','lic/index.html']){let t=fs.readFileSync(SRCD+'/'+f,'utf8');const n=(t.match(/\{"kty":"EC","crv":"P-256","x":"[\w-]+","y":"[\w-]+"\}/g)||[]).length;if(n!==1)throw new Error('公開鑰匙找不到 '+f+' '+n);
-  t=t.replace(/\{"kty":"EC","crv":"P-256","x":"[\w-]+","y":"[\w-]+"\}/,TPUB);fs.writeFileSync('/tmp/lictest/'+f,t)}
+// 12/12 起測試版依網址分正式／測試兩把公開鑰匙；file:// 用測試環境那把（第 2 把），授權資料庫用 __VB_LICDB 指到假的 Firebase
+const JWK=/\{"kty":"EC","crv":"P-256","x":"[\w-]+","y":"[\w-]+"\}/g;
+for(const f of ['beta/index.html','lic/index.html']){let t=fs.readFileSync(SRCD+'/'+f,'utf8');const n=(t.match(JWK)||[]).length,want=f==='lic/index.html'?1:2;if(n!==want)throw new Error('公開鑰匙數量不對 '+f+' '+n);
+  let k=0;t=t.replace(JWK,m=>++k===want?TPUB:m);
+  if(f==='beta/index.html')t=t.replace('<script>','<script>window.__VB_LICDB="https://volleyball-scoresheet-71eb3-default-rtdb.asia-southeast1.firebasedatabase.app";</script><script>');
+  fs.writeFileSync('/tmp/lictest/'+f,t)}
 const ROOT='file:///tmp/lictest/',APPU=ROOT+'beta/index.html',GENU=ROOT+'lic/index.html',K='nanshe-scoresheet-beta',LK=K+'-lic';
 const DBH='https://volleyball-scoresheet-71eb3-default-rtdb.asia-southeast1.firebasedatabase.app';
 const fake={lic:{}};let reqs=[];

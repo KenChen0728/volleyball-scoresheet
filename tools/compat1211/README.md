@@ -33,3 +33,4 @@ node tools/compat1211/baseline.js /tmp/compat/hook.html /tmp/compat/backup.json 
 - `import-shots.js <hook> <backup.json> <輸出>`：9 種畫面（手機直／橫含深色、小手機直／橫含深色、平板 768×1024、電腦 1366×768）各 4 張。
 - 網路一律攔截（`route(/^https?:/)`），測試不會連到任何 Firebase。
 - `firebase-test-env-plan.md`：私人預覽用的獨立測試 Firebase 專案建置方案（尚未實作）。
+- `env-check.js <hook> <輸出>`：同一份測試版放在正式網址、預覽網址、不認得的網址、設定缺欄位、本機，用假的 Firebase SDK 確認連到哪個專案（13 項）。
