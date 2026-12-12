@@ -34,3 +34,6 @@ node tools/compat1211/baseline.js /tmp/compat/hook.html /tmp/compat/backup.json 
 - 網路一律攔截（`route(/^https?:/)`），測試不會連到任何 Firebase。
 - `firebase-test-env-plan.md`：私人預覽用的獨立測試 Firebase 專案建置方案（尚未實作）。
 - `env-check.js <hook> <輸出>`：同一份測試版放在正式網址、預覽網址、不認得的網址、設定缺欄位、本機，用假的 Firebase SDK 確認連到哪個專案（13 項）。
+- `import-p0.js <hook> <backup.json> <輸出>`：ChatGPT P0-A／P0-B 反例 17 項（存檔狀態不明時全頁停止：記分、操作、存檔、雲端寫入都是 0；可下載、重新載入後解除；建立中／失敗的分享那場跳過；預覽後分享狀態變了就作廢；KEY 被刪掉不寫入）。
+- `label-shots.js <私人產物 hook> <公開版 hook> <backup.json> <輸出>`：「私人測試版」標籤 65 項（6 種尺寸×深淺色；公開版沒有標籤；比賽畫面大比分、球場、時間位置和公開版一樣；窄螢幕比賽上方不放）。
+- 私人產物：`python3 tools/build-private.py beta/index.html <輸出>`（VB_PRIVATE=true、拿掉正式設定、改標題；產物裡有正式字串就失敗）。

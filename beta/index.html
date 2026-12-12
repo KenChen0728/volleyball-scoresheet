@@ -1353,6 +1353,16 @@ button.dim{opacity:.45}
 .impx .impx-back{flex:none;min-width:44px;min-height:44px;margin:-8px 0 -8px -12px;border:0;background:none;box-shadow:none;color:var(--primary);font:inherit;font-size:28px;line-height:1;padding:0;cursor:pointer}
 .impx h4{margin:10px 0 2px;font-size:14px;color:var(--ink)}
 .impx .b8more{margin-top:6px}
+.impx .mg-notice.b8summary{background:var(--bg);color:var(--ink);border:1px solid var(--border)}
+.impx .b8book summary{cursor:pointer;color:var(--primary);min-height:32px;display:flex;align-items:center}
+.impx .b8book ul{margin:2px 0 4px;padding-left:18px}
+.private-label{display:inline-flex;align-items:center;white-space:nowrap;flex:none;font-size:11px;line-height:1.4;font-weight:650;letter-spacing:.04em;padding:3px 7px;border:1px solid #B8C8CD;border-radius:5px;background:#E3EAEB;color:#416675;vertical-align:middle;margin-left:8px;font-variant-numeric:normal}
+small .private-label{margin:0 6px 0 0;padding:1px 6px}
+.privrow{margin:2px 0 6px}.privrow .private-label{margin-left:0}
+@media (max-width:699px){.private-label.pl-bar{display:none}} /* 比賽上方窄的時候放不下（會擠掉時間和按鈕）：窄螢幕只在其他畫面顯示 */
+@media (max-width:559px){.wtbar .private-label{display:none}}
+:root[data-theme="dark"] .private-label{background:#414B50;color:#C0D9E0;border-color:#606C71}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .private-label{background:#414B50;color:#C0D9E0;border-color:#606C71}}
 .impx-body{display:block;min-height:0;overflow:auto;overscroll-behavior:contain;padding:14px 18px;flex:1}
 .impx p{margin:8px 0}
 .impx h3{margin:3px 0;font-size:16px;color:var(--ink)}
@@ -2743,6 +2753,7 @@ function reduce(events,stopId){
 function safeReduce(m){try{return reduce(m.events)}catch(e){return null}}
 function current(){return db.matches.filter(function(m){return m.id===db.currentId})[0]||null}
 function dispatch(type,data,match){
+  if(impUnsure||staleTab){render();return} // 12/12 存檔狀態不明或別的分頁改過：不新增任何紀錄，也不傳到雲端
   var m=match||current();
   if(share&&share.lost&&m&&share.mid===m.id){syncLockCheck();return}
   m.events.push({id:uid(),matchId:m.id,seq:m.events.length+1,at:new Date().toISOString(),device:DEVICE,type:type,data:data});
@@ -2852,6 +2863,9 @@ var licLink=null;
    - 私人預覽網站（VB_TEST_HOSTS）、本機、自動測試（file://）：測試專案 volleyball-scoresheet-test，授權用測試鑰匙
    - 其他網址，或設定缺欄位：不連線、不同步授權，只能離線記錄（不會退回正式專案）
    分享、觀看、接手、授權全部從這裡拿設定；資料格式（m/代碼、lic）和存檔 key 都不變 */
+var VB_PRIVATE=false; // 私人預覽的產物由 tools/build-private.py 改成 true（並拿掉正式設定）；公開版永遠是 false
+function privTag(cls){return VB_PRIVATE?'<span class="private-label'+(cls?' '+cls:'')+'">私人測試版</span>':''} // 靜態小標籤，不能按
+if(VB_PRIVATE)document.title='排球電子記錄表｜私人測試版';
 var VB_TEST_HOSTS=['volleyball-scoresheet-preview-deplo.vercel.app']; // 私人預覽網站（Vercel 正式網域，12/12 使用者確認）；每次部署的長網址不算，不會連線
 var VB_ENVS={
   prod:{cfg:{apiKey:'AIzaSyD8bEaESPE2Ecu4jpyEtGFiim5Vgl1ksf4',authDomain:'volleyball-scoresheet-71eb3.firebaseapp.com',databaseURL:'https://volleyball-scoresheet-71eb3-default-rtdb.asia-southeast1.firebasedatabase.app',projectId:'volleyball-scoresheet-71eb3',storageBucket:'volleyball-scoresheet-71eb3.firebasestorage.app',messagingSenderId:'806475506419',appId:'1:806475506419:web:fc57fabb0661a9bf4a0d86'},
@@ -2859,10 +2873,11 @@ var VB_ENVS={
   test:{cfg:{apiKey:'AIzaSyAXLShRYd_lXattyGEjC4hZaFOS4l0lcuk',authDomain:'volleyball-scoresheet-test.firebaseapp.com',databaseURL:'https://volleyball-scoresheet-test-default-rtdb.asia-southeast1.firebasedatabase.app',projectId:'volleyball-scoresheet-test',appId:'1:762910106026:web:4e4e10fe3c79caf98f8bd3'},
     pub:{"kty":"EC","crv":"P-256","x":"tyF0jrDgV0b-mawD44mDGpjJZJObJtgkWN82bMKyf8M","y":"kEllju1lMGUiFvcweprLnA13hDT6jXQzLjDTyozT1WY"}}
 };
-function vbEnvName(h){h=String(h==null?'':h).toLowerCase();if(h==='kenchen0728.github.io')return 'prod';if(h===''||h==='localhost'||h==='127.0.0.1'||VB_TEST_HOSTS.indexOf(h)>=0)return 'test';return ''}
-function vbEnvOk(e){var c=e&&e.cfg;return !!(c&&c.apiKey&&c.authDomain&&c.projectId&&c.appId&&/^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)*\.(firebasedatabase\.app|firebaseio\.com)$/.test(c.databaseURL||'')&&e.pub&&e.pub.x&&e.pub.y)}
-var VB_ENV_NAME=vbEnvName(location.hostname),VB_ENV=VB_ENV_NAME&&vbEnvOk(VB_ENVS[VB_ENV_NAME])?VB_ENVS[VB_ENV_NAME]:null;
-var LIC_PUB=VB_ENV_NAME?VB_ENVS[VB_ENV_NAME].pub:null,LKEY=KEY+'-lic',licInfo=null,licBusy=false;
+function vbEnvName(h){h=String(h==null?'':h).toLowerCase();if(h==='kenchen0728.github.io')return 'prod';if(VB_TEST_HOSTS.indexOf(h)>=0)return 'test';return ''} // 本機、file:// 不自動連雲端（自動測試用 window.__VB_ENVNAME 指定）
+function vbEnvOk(e){var c=e&&e.cfg;if(!(c&&c.apiKey&&c.projectId&&e.pub&&e.pub.x&&e.pub.y))return false;var pj=String(c.projectId);
+  return /^[a-z0-9-]+$/.test(pj)&&c.authDomain===pj+'.firebaseapp.com'&&/^1:\d+:web:[0-9a-f]+$/.test(c.appId||'')&&new RegExp('^https://'+pj+'-default-rtdb\\.[a-z0-9-]+\\.firebasedatabase\\.app$').test(c.databaseURL||'')} // 12/12 設定要是同一個專案，不一致就不連
+var VB_ENV_NAME=typeof window.__VB_ENVNAME==='string'?window.__VB_ENVNAME:vbEnvName(location.hostname),VB_ENV=VB_ENV_NAME&&vbEnvOk(VB_ENVS[VB_ENV_NAME])?VB_ENVS[VB_ENV_NAME]:null;
+var LIC_PUB=VB_ENV_NAME&&VB_ENVS[VB_ENV_NAME]?VB_ENVS[VB_ENV_NAME].pub:null,LKEY=KEY+'-lic',licInfo=null,licBusy=false;
 var lic=(function(){try{return JSON.parse(localStorage.getItem(LKEY))||{}}catch(e){return {}}})();
 function licSave(){try{localStorage.setItem(LKEY,JSON.stringify(lic))}catch(e){}}
 function licDB(){return window.__VB_LICDB||(FB_CFG&&FB_CFG.databaseURL)||''} // 沒有設定連線的網址：不讀不寫
@@ -3110,7 +3125,7 @@ resetUi();
 /* 比賽進行中重新開啟時直接回到比賽，其他情況回主畫面 */
 (function(){var m=current();if(!m)return;var s=safeReduce(m);if(!s){db.currentId=null;return}if(s.sets[1].started&&!matchOver(s)){view='setup';ui.page=firstPage(s)}})();
 /* 個人偏好：外觀、是否隱藏安裝提示，不屬於比賽資料 */
-var BUILD='測試版 2026.12.12.5';
+var BUILD='測試版 2026.12.12.6';
 var PREF='volleyball-prefs',prefs={};
 try{prefs=JSON.parse(localStorage.getItem(PREF))||{}}catch(e){}
 function diagText(){
@@ -3501,7 +3516,7 @@ function fbLoad(){
       onOffset:function(cb){return D.onValue(r('.info/serverTimeOffset'),function(sn){cb(Number(sn.val())||0)})},
       ts:function(){return D.serverTimestamp()}}});
   });
-  fbP.then(function(b){fb=b;if(b.onOffset)b.onOffset(function(o){sy.off=o});b.onConn(function(on){
+  fbP.then(function(b){['set','update','remove','onDrop','offDrop'].forEach(function(k){var f=b[k];if(typeof f==='function')b[k]=function(){if(impUnsure)return Promise.reject(new Error('unsure'));return f.apply(b,arguments)}});fb=b;if(b.onOffset)b.onOffset(function(o){sy.off=o});b.onConn(function(on){
       /* 剛連的頭一下 Firebase 會先報「沒連上」：等 4 秒還沒連上才算斷線 */
       if(!on&&sy.conn===null){setTimeout(function(){if(sy.conn===null){sy.conn=false;syncPaint()}},4000);return}
       sy.conn=on;if(on){sy.dropOn={};sy.tKey=null;sy.tBad=false;sy.sKey=null;sy.sBad=false;syncResume();wlResume()}syncPaint()});syncPaint()},
@@ -3614,7 +3629,7 @@ function syncFail(m,e){if(!share)return;
 /* 記錄台每 5 秒回報一次還在（u；計時器剩下的時間 t 一起重算），觀看端超過 15 秒沒收到就當離線 */
 setInterval(function(){if(!share||!share.made||share.lost||!fb||!sy.conn||view==='watch'||document.visibilityState==='hidden')return;
   var up=sy.tBad?{u:fb.ts(),on:true}:{t:timerJson(),u:fb.ts(),on:true};fb.update('m/'+share.code,up).catch(function(){})},5000);
-function syncKick(m){if(share){if(!fb)fbLoad();else syncPush(m)}}
+function syncKick(m){if(impUnsure)return;if(share){if(!fb)fbLoad();else syncPush(m)}}
 /* 計時器跟著比賽傳：記錄台畫面重畫後比對一次，有變（開始、提早結束、發球收掉）才寫，一次只寫 t 和 u */
 function timerJson(){var t=ui.timer;return t?JSON.stringify({k:t.team,ms:Math.max(0,Math.round(t.end-Date.now())),label:t.label||''}):''}
 function syncTimer(){
@@ -3651,7 +3666,7 @@ function syncState(){if(!share)return ['off',''];
 function shareSmall(){return share.take?'接手記錄中・代碼 '+share.code:share.lost?'其他裝置接手中・代碼 '+share.code:'分享中・代碼 '+share.code}
 function shareTitle(){var sm=shareMatch(),q=sm&&safeReduce(sm);if(!q)return '';var T=matchTitle(q),ct=courtLabel(q.info&&q.info.court);return (ct?ct+'　':'')+T[0]+' VS '+T[1]}
 function syncSheetHtml(x,inMatch){
-  var st=syncState(),h='<div class="shd"><h2>分享比賽</h2><button data-act="close">關閉</button></div>',tt=share?shareTitle():'';
+  var st=syncState(),h='<div class="shd"><h2>分享比賽</h2><button data-act="close">關閉</button></div>'+(VB_PRIVATE?'<p class="subhint">'+privTag()+' 只連測試資料庫，觀看的裝置也要用私人測試版的網址。</p>':''),tt=share?shareTitle():'';
   if(!share)return h+'<p class="subhint">本機記錄，其他裝置輸入代碼即可觀看比分、發球與站位（僅供觀看，無法修改）。</p><p class="muted">代碼每天換一次。需要網路，姓名不會上傳。</p><button class="primary" data-act="syncstart">開始分享</button>';
   if(share.take){
     if(x.stop)return '<h2>結束接手？</h2><p class="muted">本機將停止記錄，已記錄的內容皆已上傳。原記錄台尚未恢復時，觀看裝置可再次接手記錄。</p><button class="primary" data-act="takeend">結束接手</button><button class="ghost" data-act="syncstay">取消</button>';
@@ -3891,7 +3906,7 @@ function watchHtml(){
   /* 11/28 上方縮小；多一個「二裁側／一裁側」；斷線時整條紅色，遠看就知道 */
   var side=s?'<div class="seg wside" role="group" aria-label="我站的位置">'+[['r2','二裁側'],['r1','一裁側']].map(function(q){return '<button data-act="wside" data-v="'+q[0]+'" aria-pressed="'+((wtR1()?'r1':'r2')===q[0])+'">'+q[1]+'</button>'}).join('')+'</div>':'';
   var down=st[0]==='bad'&&st[1]?'<div class="wdown" role="alert"><b>已斷線</b><span>'+esc(st[1])+'</span></div>':'';
-  var head='<header class="wtbar"><button class="wleave" data-act="wleave">‹ 離開</button><span class="wcode">'+(wt&&wt.court&&s?'<b>'+esc(wt.court)+'</b><small>'+esc(wt.code)+'</small>':esc(wt?wt.code:''))+'</span>'+side+'<span class="wst '+st[0]+'" role="status">'+(st[0]==='bad'?'':esc(st[0]==='ok'?'● 同步':st[1]))+'</span></header>'+down;
+  var head='<header class="wtbar"><button class="wleave" data-act="wleave">‹ 離開</button><span class="wcode">'+(wt&&wt.court&&s?'<b>'+esc(wt.court)+'</b><small>'+esc(wt.code)+'</small>':esc(wt?wt.code:''))+privTag()+'</span>'+side+'<span class="wst '+st[0]+'" role="status">'+(st[0]==='bad'?'':esc(st[0]==='ok'?'● 同步':st[1]))+'</span></header>'+down;
   var ask=wt&&wt.ask?'<div class="scrim" data-act="wstay"></div><div class="sheet" role="dialog" aria-modal="true"><h2>離開觀看？</h2><p class="muted">回到比賽清單，隨時可以再點「觀看」。</p><button class="primary" data-act="wleave2">離開</button><button class="ghost" data-act="wstay">繼續觀看</button></div>':'';
   var wp=s&&wt.timer&&!wt.timer.label&&Date.now()<wt.timer.end&&wt.timer.end-Date.now()<=5000?'<div class="tpop wpop" role="alert"><div>'+esc(tName(s,wt.timer.team))+' 暫停剩下</div><b data-wtm>'+wtText(wt.timer)+'</b></div>':'';
   /* 記錄台離線：可以由這台接手（被接手的原本那台看自己的代碼時，按鈕是「接回來」） */
@@ -4509,6 +4524,7 @@ function saveBar(){
   return '<div class="savebar" role="alert"><span>'+(saveFull?'這台裝置的空間滿了，剛才的紀錄沒有存進去。':'這個瀏覽器目前無法存資料，關閉頁面後內容會消失。')+'請先按「立刻備份」，不要關閉頁面。</span><button data-act="rpall">立刻備份</button><span id="savemsg"></span></div>';
 }
 function staleHtml(){
+  if(impUnsure)return '<div class="stale" role="alertdialog" aria-modal="true" aria-labelledby="unsure-t"><div class="stalebox"><h2 id="unsure-t">無法確認有沒有存進去</h2><p>剛才的匯入寫入後讀不回來，這一頁已經停止記錄和連線，避免蓋掉資料。請先下載這一頁的資料留著，再重新載入，確認紀錄是否正確。</p><button data-act="unsuredl">下載這一頁的資料（匯入前）</button><button class="primary" data-act="reload">重新載入</button></div></div>';
   if(!staleTab)return '';
   return '<div class="stale" role="alertdialog" aria-modal="true"><div class="stalebox"><h2>這場比賽在別的分頁有新紀錄</h2><p>同一場比賽不能在兩個分頁一起記，這個分頁已經停用，剛才這一下沒有存進去。請重新載入，看到最新的比分後再繼續。</p><button class="primary" data-act="reload">重新載入</button></div></div>';
 }
@@ -4638,7 +4654,7 @@ function barHtml(s){
   var live=ui.page==='play'&&c.started&&!over&&!setWinner(s);
   var undo=live&&!ui.liveSheet?'<button data-act="undo"'+(lastUndoable(current())?'':' disabled')+'>↶ 復原</button>':'';
   var cen=live&&isWide();
-  return '<header class="bar">'+back+(licPrac(current())?'<i class="lpill">練習</i>':'')+(cen?'<h1 class="barmid"><b class="bsets" aria-label="'+esc(tName(s,c.left))+' 贏 '+setsWon(s)[c.left]+' 局">'+setsWon(s)[c.left]+'</b>'+esc(title)+'<small>'+target(s,s.setNo)+' 分'+(capOf(s,s.setNo)?'，搶 '+capOf(s,s.setNo):'')+'</small><b class="bsets" aria-label="'+esc(tName(s,other(c.left)))+' 贏 '+setsWon(s)[other(c.left)]+' 局">'+setsWon(s)[other(c.left)]+'</b></h1>':live?'<h1>'+esc(title)+'<small class="btgt">'+target(s,s.setNo)+' 分'+(capOf(s,s.setNo)?'，搶 '+capOf(s,s.setNo):'')+'</small></h1>':'<h1>'+esc(title)+'</h1>')+(share&&syncState()[0]==='bad'?syncTag():'')+barTime(s)+undo+'<button class="helpbtn" data-act="helpopen" aria-label="這一頁怎麼用">?</button></header>';
+  return '<header class="bar">'+back+(licPrac(current())?'<i class="lpill">練習</i>':'')+(cen?'<h1 class="barmid"><b class="bsets" aria-label="'+esc(tName(s,c.left))+' 贏 '+setsWon(s)[c.left]+' 局">'+setsWon(s)[c.left]+'</b>'+esc(title)+'<small>'+privTag('pl-bar')+target(s,s.setNo)+' 分'+(capOf(s,s.setNo)?'，搶 '+capOf(s,s.setNo):'')+'</small><b class="bsets" aria-label="'+esc(tName(s,other(c.left)))+' 贏 '+setsWon(s)[other(c.left)]+' 局">'+setsWon(s)[other(c.left)]+'</b></h1>':live?'<h1>'+esc(title)+'<small class="btgt">'+privTag('pl-bar')+target(s,s.setNo)+' 分'+(capOf(s,s.setNo)?'，搶 '+capOf(s,s.setNo):'')+'</small></h1>':'<h1>'+esc(title)+privTag('pl-bar')+'</h1>')+(share&&syncState()[0]==='bad'?syncTag():'')+barTime(s)+undo+'<button class="helpbtn" data-act="helpopen" aria-label="這一頁怎麼用">?</button></header>';
 }
 function rosterStat(s){
   var ok=['t1','t2'].every(function(k){return validate(s.teams[k]).every(function(v){return v.ok})});
@@ -4901,9 +4917,9 @@ function impGuard(){
   return '';
 }
 /* 這台正在連線傳送、已被接手，或剛開分享還沒傳出的那場 */
-function impLocked(id){if(!share)return false;if(share.mid===id&&(share.made||share.lost||share.take))return true;return !!(share.made&&!share.mid&&db.currentId===id)}
+function impLocked(id){if(!share)return false;if(share.mid===id)return true;return !share.mid&&db.currentId===id} // 12/12：建立中（made:false）、失敗還沒收掉的分享也算，保守跳過
 /* 匯入預覽依據的完整狀態：比賽、最近刪除、資料夾、連線主控。確認前再算一次，不同就整份預覽作廢 */
-function impState(){return JSON.stringify({m:db.matches,t:db.trash,c:db.cups,cur:db.currentId||null,s:share?{mid:share.mid||null,made:!!share.made,lost:!!share.lost,take:!!share.take}:null})}
+function impState(){return JSON.stringify({m:db.matches,t:db.trash,c:db.cups,cur:db.currentId||null,s:share?{code:share.code||null,mid:share.mid||null,made:!!share.made,lost:!!share.lost,take:!!share.take,err:share.err||''}:null})}
 function impCheck(p){
   var g=impGuard();if(g)return g;var now;
   try{now=localStorage.getItem(KEY)}catch(e){return '讀不到這台的存檔，這次沒有匯入。'}
@@ -4949,33 +4965,38 @@ function impBtn(act,label,cls,v,dis,escK){return '<button type="button" class="m
 function impScreen(title,body,bar,o){o=o||{};
   return '<div class="impx-scrim" aria-hidden="true"></div><div class="impx" role="dialog" aria-modal="true" aria-labelledby="impx-t" data-scr="'+esc(o.key||title)+'"><div class="impx-head">'+
     (o.back?'<button type="button" class="impx-back" data-act="'+o.back[0]+'" data-v="'+esc(o.back[1]||'')+'" aria-label="'+esc(o.back[2])+'" data-esc="1">‹</button>':'')+
-    '<h2 id="impx-t" class="impx-title" tabindex="-1">'+esc(title)+'</h2></div><div class="impx-body">'+body+'</div><div class="b8bar">'+bar+'</div></div>'}
+    '<h2 id="impx-t" class="impx-title" tabindex="-1">'+esc(title)+privTag()+'</h2></div><div class="impx-body">'+body+'</div><div class="b8bar">'+bar+'</div></div>'}
 /* 兩個方向可補的欄位、兩邊都有值但不同的欄位 */
 function impFills(it){if(it._f)return it._f;var a=[],b=[];try{a=impChanges(it.local,it.file);b=impChanges(it.file,it.local)}catch(e){}
   function m(l,k){return l.filter(function(c){return c.mode===k})}
   return it._f={phone:m(a,'fill'),file:m(b,'fill'),diff:m(a,'different')}}
 function impVal(v){return Array.isArray(v)?v.length+' 人':impBlank(v)?'空白':String(v)}
-function impList(ch,diff){if(!ch.length)return '<p class="b8muted">無</p>';return '<ul class="b8diff">'+ch.map(function(c){return '<li><strong>'+esc(c.label)+'</strong><div>'+(diff?'手機：'+esc(impVal(c.base))+'／備份：'+esc(impVal(c.other)):'空白 → '+esc(impVal(c.other)))+'</div></li>'}).join('')+'</ul>'}
-function impPrivacy(it){var a=it.localLoss?'備份檔缺少手機上的部分資料，可能是連線接手的版本。只改用備份會遺失這些資料。':'',b=it.fileLoss?'手機缺少備份檔中的部分資料。':'';return a+b+(a||b?' 可補齊姓名等資料，須確認。':'')}
+function impBook(v){if(!Array.isArray(v)||!v.length)return '';return '<details class="b8book"><summary>查看名冊</summary><ul>'+v.map(function(r){r=r||{};var no=r.no!=null?r.no:r.n,nm=r.name!=null?r.name:r.nm;return '<li>'+esc(no!=null?no+' 號':'')+' '+esc(nm||'')+'</li>'}).join('')+'</ul></details>'}
+function impList(ch,diff){if(!ch.length)return '<p class="b8muted">無</p>';return '<ul class="b8diff">'+ch.map(function(c){return '<li><strong>'+esc(c.label)+'</strong><div>'+(diff?'手機：'+esc(impVal(c.base))+'／備份：'+esc(impVal(c.other)):'空白 → '+esc(impVal(c.other)))+'</div>'+(diff&&Array.isArray(c.base)?'<div class="b8muted">手機</div>'+impBook(c.base):'')+(Array.isArray(c.other)?(diff?'<div class="b8muted">備份</div>':'')+impBook(c.other):'')+'</li>'}).join('')+'</ul>'}
+function impPrivacy(it,f){f=f||impFills(it);var a=it.localLoss?'備份檔缺少手機上的部分資料，可能是連線接手的版本。只改用備份會遺失這些資料。':'',b=it.fileLoss?'手機缺少備份檔中的部分資料。':'',n=f.phone.length+f.file.length;return a+b+(n?' 有 '+n+' 個欄位可以補齊，須確認。':(a||b?' 這些資料不能自動補齊。':''))}
 var IMP_SHOW=30;
-function impCol(p,it,side){
-  var m=side==='file'?it.file:it.local,o=side==='file'?it.local:it.file,n=it.n,s=reduce(m.events),c=s.sets[s.setNo],T=matchTitle(s),last=m.events[m.events.length-1],ob=Object.create(null);o.events.forEach(function(e){ob[e.id]=e});
-  var rest=m.events.slice(n),all=p.more[it.id+'|'+side],shown=all?rest:rest.slice(0,IMP_SHOW);
+function impColHead(it,side){
+  var m=side==='file'?it.file:it.local,s=reduce(m.events),c=s.sets[s.setNo],T=matchTitle(s),last=m.events[m.events.length-1];
+  return '<section class="b8section"><h3>'+(side==='file'?'備份檔':'手機上')+'</h3><div class="b8score">'+c.score[T[2]]+' : '+c.score[T[3]]+'</div><div class="b8muted">'+esc(T[0])+' : '+esc(T[1])+'</div><div class="b8muted">第 '+s.setNo+' 局・最後記錄 '+esc(impTime(last&&last.at))+'</div></section>';
+}
+function impColEvents(p,it,side){
+  var m=side==='file'?it.file:it.local,o=side==='file'?it.local:it.file,s=reduce(m.events),ob=Object.create(null);o.events.forEach(function(e){ob[e.id]=e});
+  var rest=m.events.slice(it.n),all=p.more[it.id+'|'+side],shown=all?rest:rest.slice(0,IMP_SHOW);
   var li=shown.map(function(e){var td=ob[e.id]&&ob[e.id].at!==e.at?' <strong class="b8muted">時間不同</strong>':'';return '<li>'+esc(impEvText(s,e,m.events))+td+'<time>'+esc(impTime(e.at))+'</time></li>'}).join('');
-  return '<section class="b8section"><h3>'+(side==='file'?'備份檔':'手機上')+'</h3><div class="b8score">'+c.score[T[2]]+' : '+c.score[T[3]]+'</div><div class="b8muted">第 '+s.setNo+' 局・最後記錄 '+esc(impTime(last&&last.at))+'</div>'+
-    '<p>'+(it.kind==='split'?rest.length+' 筆分歧後事件':'共同前段後 '+rest.length+' 筆新增紀錄')+'</p><ul class="b8diff">'+li+'</ul>'+
+  return '<section class="b8section"><h3>'+(side==='file'?'備份檔':'手機上')+'</h3><p>'+(it.kind==='split'?rest.length+' 筆分歧後事件':'共同前段後 '+rest.length+' 筆新增紀錄')+'</p><ul class="b8diff">'+li+'</ul>'+
     (rest.length>IMP_SHOW?impBtn('impmore',all?'只顯示前 '+IMP_SHOW+' 筆':'顯示其餘 '+(rest.length-IMP_SHOW)+' 筆','b8more',it.id+'|'+side):'')+'</section>';
 }
 function impViewHtml(p,it){
   var f=impFills(it),nf=f.phone.length,nb=f.file.length,nd=f.diff.length,k=it.kind,x=it.local,lowkey=k==='same'||k==='older';
   var title=lowkey?'可以補齊手機資料':k==='newer'?'備份較新，需確認資料差異':'比賽紀錄有分歧';
-  var sh=it.n?reduce(x.events.slice(0,it.n)):null,shs=sh?(function(){var T=matchTitle(sh),c=sh.sets[sh.setNo];return '第 '+sh.setNo+' 局・'+c.score[T[2]]+' : '+c.score[T[3]]})():'建立比賽前',pv=impPrivacy(it);
-  var body='<p class="b8step">整場二選一，不逐筆合併</p>'+impHead(x)+
-    '<div class="mg-notice">'+(lowkey?(k==='same'?'兩份比賽進度相同，補齊不會改變比分。':'手機比賽進度較新，保留手機的比分及事件順序。'):'前 '+it.n+' 筆相同，從 <strong>'+esc(shs)+'</strong> 之後'+(k==='newer'?'備份有新增紀錄':'不同')+'。')+'</div>'+
-    (pv?'<p class="mg-notice">'+esc(pv)+'</p>':'')+'<div class="b8cols">'+impCol(p,it,'local')+impCol(p,it,'file')+'</div>';
-  if(nf||nb||nd)body+='<section class="b8section"><h3>可補齊的資料</h3><p class="b8muted">只限同一筆紀錄的空白欄位，須另外確認。</p>'+
-    (nf?'<h4>保留手機進度，可補 '+nf+' 個欄位</h4>'+impList(f.phone):'')+(nb?'<h4>採用備份進度，可補 '+nb+' 個欄位</h4>'+impList(f.file):'')+(!nf&&!nb?'<p class="b8muted">無</p>':'')+'</section>'+
-    (nd?'<section class="b8section"><h3>兩邊都有值但不同</h3><p class="b8muted">依你選的整場版本，不自動挑選。</p>'+impList(f.diff,true)+'</section>':'');
+  var sh=it.n?reduce(x.events.slice(0,it.n)):null,shs=sh?(function(){var T=matchTitle(sh),c=sh.sets[sh.setNo];return '第 '+sh.setNo+' 局・'+c.score[T[2]]+' : '+c.score[T[3]]})():'建立比賽前',pv=impPrivacy(it,f);
+  var body='<p class="b8step">'+(lowkey?'保留比賽進度，只補齊指定空白欄位':'整場二選一，不逐筆合併')+'</p>'+impHead(x)+
+    '<div class="mg-notice b8summary">'+(lowkey?(k==='same'?'兩份比賽進度相同，補齊不會改變比分。':'手機比賽進度較新，保留手機的比分及事件順序。'):'前 '+it.n+' 筆相同，從 <strong>'+esc(shs)+'</strong> 之後'+(k==='newer'?'備份有新增紀錄':'不同')+'。')+'</div>'+
+    (pv?'<p class="mg-notice">'+esc(pv)+'</p>':'')+'<div class="b8cols">'+impColHead(it,'local')+impColHead(it,'file')+'</div>'+
+    (nd?'<section class="b8section"><h3>兩邊都有值但不同（'+nd+'）</h3><p class="b8muted">依你選的整場版本，不自動挑選。</p>'+impList(f.diff,true)+'</section>':'')+
+    (nf||nb?'<section class="b8section"><h3>可補齊的資料</h3><p class="b8muted">只限同一筆紀錄的空白欄位，須另外確認。</p>'+
+      (nf?'<h4>保留手機進度，可補 '+nf+' 個欄位</h4>'+impList(f.phone):'')+(nb?'<h4>採用備份進度，可補 '+nb+' 個欄位</h4>'+impList(f.file):'')+'</section>':'')+
+    (it.file.events.length>it.n||it.local.events.length>it.n?'<div class="b8cols">'+impColEvents(p,it,'local')+impColEvents(p,it,'file')+'</div>':'');
   var back=['impview','','返回清單'],bar,o={key:'cmp|'+it.id};
   if(lowkey){bar=impBtn('impch','保留手機上的','','keep')+impBtn('impch','補齊手機資料（進度不變）','main','fill');o.back=back}
   else if(k==='newer'&&nb){bar=impBtn('impkeepopt','保留手機上的','')+impBtn('impch','改用備份檔＋補齊姓名（建議）','main','replacefill')+impBtn('impbackopt','只改用備份檔','b8danger');o.back=back}
@@ -5016,7 +5037,7 @@ function impTrashHtml(p,t){
 }
 function impChoiceText(p,it){var c=p.choice[it.id];return (c==='fill'?'已選手機進度＋補齊':c==='replacefill'?'已選備份進度＋補齊':c==='replace'?'已選改用備份':(it.kind==='same'||it.kind==='older')?'可補齊姓名等資料':'預設保留手機')+'・查看差異'}
 function importPlanHtml(){
-  var p=ui.importPlan;if(!p)return '';
+  var p=ui.importPlan;if(!p||impUnsure)return ''; // 存檔狀態不明時由全頁停止畫面說明
   if(p.result)return impScreen(p.result.unsure?'無法確認儲存狀態':'沒有完成匯入','<div class="b8error" role="alert">'+esc(p.result.msg)+'</div>',impBtn('impcancel','關閉','main',null,false,true),{key:'result'});
   if(p.step){var sh=impStepHtml(p,p.step);if(sh)return sh}
   if(p.opt){var oi=p.ask.filter(function(q){return q.id===p.opt.id})[0];if(oi)return impOptHtml(p,oi,p.opt.side)}
@@ -5489,7 +5510,7 @@ function cupHtml0(){
   var teamSec='<section><div class="shead"><h2>隊伍 '+ts.length+' 隊</h2><button class="linkbtn" data-act="cupteam">加入隊伍名單</button></div>'+(tr?'<div class="rlist">'+tr+'</div>':'<p class="muted">還沒有隊伍。</p>')+'</section>';
   var scs=schedCourts(c),cseg=scs.length>1?'<div class="cupcourts" role="group" aria-label="場地">'+[''].concat(scs).map(function(q){return '<button data-act="cupcourtf" data-v="'+esc(q)+'" aria-pressed="'+((cupView.court||'')===q)+'">'+(q?'場地：'+esc(q):'全部')+'</button>'}).join('')+'</div>':'';
   var body=tab==='refs'?refSec:tab==='rank'?rankSecHtml(c):tab==='teams'?tseg+teamSec:cseg+schedSec(c)+(oms?'<section><h2>其他比賽</h2><p class="muted">不在賽程裡的比賽。</p><div class="rlist">'+oms+'</div></section>':'');
-  return '<header class="bar">'+(cupView.from==='home'?'<button class="barback" data-act="home">‹ 主畫面</button>':'<button class="barback" data-act="history">‹ 賽事與紀錄</button>')+'<h1>'+esc(c.name)+'</h1><button class="helpbtn" data-act="helpopen" aria-label="這一頁怎麼用">?</button></header><main class="page"><div class="narrow">'+tabbar+'<div class="cupgrp">'+body+'</div><div class="cupgrp"><div class="histtools"><button data-act="cupsave">存成檔案</button><button data-act="cupmore">更多</button></div><p class="muted">存成檔案可以傳給裁判夥伴，對方在「賽事與紀錄」按匯入。</p>'+(liveN?'<p class="warning">這個資料夾有 '+liveN+' 場比賽還在進行。要換手機記錄時，存成檔案傳過去之後，原本這台就不要再記那一場。</p>':'')+'</div></div></main>';
+  return '<header class="bar">'+(cupView.from==='home'?'<button class="barback" data-act="home">‹ 主畫面</button>':'<button class="barback" data-act="history">‹ 賽事與紀錄</button>')+'<h1>'+esc(c.name)+privTag()+'</h1><button class="helpbtn" data-act="helpopen" aria-label="這一頁怎麼用">?</button></header><main class="page"><div class="narrow">'+tabbar+'<div class="cupgrp">'+body+'</div><div class="cupgrp"><div class="histtools"><button data-act="cupsave">存成檔案</button><button data-act="cupmore">更多</button></div><p class="muted">存成檔案可以傳給裁判夥伴，對方在「賽事與紀錄」按匯入。</p>'+(liveN?'<p class="warning">這個資料夾有 '+liveN+' 場比賽還在進行。要換手機記錄時，存成檔案傳過去之後，原本這台就不要再記那一場。</p>':'')+'</div></div></main>';
 }
 /* 存成檔案可以選的內容：[代號, 名稱, 檔名用的短名, 數量文字] */
 function cupSaveParts(c){var nr=courtList(c).length,ms=db.matches.filter(function(x){return x.cup===c.id}).length;
@@ -5546,9 +5567,9 @@ function aboutHtml(){
     '<dt>著作權</dt><dd>© 2026 Ken Chen</dd>'+
     '<dt>使用授權</dt><dd>本系統免費提供非商業用途使用。散布或修改時，須保留原作者標示及本授權條款（PolyForm Noncommercial 1.0.0）。</dd>'+
     '<dt>使用範圍</dt><dd>本系統為個人開發的輔助工具，目前只在作者同意的賽事試用，不能取代大會規定的正式記錄；正式紀錄以大會規定為準。</dd>'+
-    '<dt>注意事項</dt><dd>比賽資料僅儲存於本裝置，請於賽後自行備份。</dd>'+
+    '<dt>注意事項</dt><dd>比賽資料僅儲存於本裝置，請於賽後自行備份。'+(VB_PRIVATE?'<br>僅供測試，請勿記錄正式比賽。':'')+'</dd>'+
     (intro?'':'<dt>授權碼</dt><dd>'+licAboutHtml()+'</dd><dt>使用回報</dt><dd>輸入授權碼後，有網路時會回報「這台裝置使用中」：隨機編號、裝置種類（例如 iPhone・Safari・主畫面 App）、正式版或測試版和時間，不含比賽內容和姓名。</dd><dt>分享這個程式</dt><dd>'+appShareHtml()+'</dd>')+
-    (intro?'':'<dt>版本</dt><dd>'+esc(BUILD)+'</dd><dt>授權全文與原始碼</dt><dd><a href="'+REPO_URL+'" target="_blank" rel="noopener">GitHub：KenChen0728/volleyball-scoresheet</a></dd><dt>問題回報</dt><dd>有問題請截圖傳給 Ken Chen。</dd>')+
+    (intro?'':'<dt>版本</dt><dd>'+(VB_PRIVATE?'私人測試版 · ':'')+esc(BUILD)+'</dd><dt>授權全文與原始碼</dt><dd><a href="'+REPO_URL+'" target="_blank" rel="noopener">GitHub：KenChen0728/volleyball-scoresheet</a></dd><dt>問題回報</dt><dd>有問題請截圖傳給 Ken Chen。</dd>')+
     '</dl><button class="primary" data-act="aboutclose">'+(intro?'開始使用':'關閉')+'</button></div>';
 }
 var GEAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3h-4l-.3 2.9a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.4 7.4 0 0 0 1.7 1L11 21h4l.3-2.9a7.4 7.4 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5A3.5 3.5 0 1 1 13 8.5a3.5 3.5 0 0 1 0 7z"/></svg>';
@@ -5582,7 +5603,7 @@ function homeHtml(){
   real.forEach(function(x){var t=prefs.bk&&prefs.bk[x.m.id];if(t>lastBk)lastBk=t});
   if(real.length)body+='<div class="bkrow"><span class="muted">'+(nb?'有 '+nb+' 場還沒備份，備份在「賽事與紀錄」。':'都備份過了'+(lastBk?'（上次 '+shortTime(lastBk)+'）':'')+'。')+'</span></div>';
   body+=inst+(offlineReady?'<p class="offok">已可離線使用</p>':'')+updLink()+'<div class="landshare"><button data-act="shareopen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 10.2a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6zM7.8 7.8l1.4 1.4a4 4 0 0 0 0 5.6l-1.4 1.4a6 6 0 0 1 0-8.4zm8.4 0a6 6 0 0 1 0 8.4l-1.4-1.4a4 4 0 0 0 0-5.6zM5 5l1.4 1.4a8 8 0 0 0 0 11.2L5 19A10 10 0 0 1 5 5zm14 0a10 10 0 0 1 0 14l-1.4-1.4a8 8 0 0 0 0-11.2z" fill="currentColor"/></svg>分享比賽<small>'+(share?shareSmall():'本機記錄，其他裝置輸入代碼即可觀看')+'</small></button><button data-act="watchopen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5c-5 0-9 4.6-10 7 1 2.4 5 7 10 7s9-4.6 10-7c-1-2.4-5-7-10-7zm0 11.5a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9zm0-2.3a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4z" fill="currentColor"/></svg>觀看比賽<small data-wsm>輸入代碼或掃描 QR code，觀看其他記錄台</small></button></div><div class="homefoot"><button data-act="settings">'+GEAR+'設定</button><button class="aboutbtn" data-act="about"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm1 14h-2v-6h2v6zm0-8h-2V7h2v2z" fill="currentColor"/></svg>關於這個程式</button></div><button class="verbtn" data-act="ver">版本 '+BUILD+'　© 2026 Ken Chen</button>'+(ui.diag?'<div class="diag">'+esc(diagText())+'</div>':'');
-  return '<div class="home"><section class="hero">'+BIGCOURT+'<div class="heroball">'+BALL+'</div>'+betaNoteHtml()+'<h1>排球<br>記錄表</h1><p>按發球、按得分，記錄表自動寫好。</p>'+licHomeHtml()+(licLocked()?licTrialBtns():'<button class="primary herocta'+(g.live.length?' second':'')+'" data-act="new">開始新比賽</button><div class="herobtns"><button data-act="history"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2.2h8.4A1.5 1.5 0 0 1 21 8.7v9.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z" fill="currentColor"/></svg>賽事與紀錄</button><button data-act="helpopen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm.1 14.2a1.2 1.2 0 1 1 0-2.4 1.2 1.2 0 0 1 0 2.4zm1.4-5.1c-.7.5-.9.8-.9 1.6h-2c0-1.5.5-2.2 1.6-3 .7-.5 1-.8 1-1.4 0-.6-.5-1-1.2-1-.8 0-1.3.5-1.4 1.3H8.6c.1-1.9 1.4-3.1 3.5-3.1 2 0 3.3 1.1 3.3 2.7 0 1.2-.6 1.9-1.9 2.9z" fill="currentColor"/></svg>使用教學</button><button class="herosub" data-act="shareopen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 10.2a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6zM7.8 7.8l1.4 1.4a4 4 0 0 0 0 5.6l-1.4 1.4a6 6 0 0 1 0-8.4zm8.4 0a6 6 0 0 1 0 8.4l-1.4-1.4a4 4 0 0 0 0-5.6zM5 5l1.4 1.4a8 8 0 0 0 0 11.2L5 19A10 10 0 0 1 5 5zm14 0a10 10 0 0 1 0 14l-1.4-1.4a8 8 0 0 0 0-11.2z" fill="currentColor"/></svg>分享比賽<small>'+(share?shareSmall():'本機記錄，其他裝置輸入代碼即可觀看')+'</small></button><button class="herosub" data-act="watchopen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5c-5 0-9 4.6-10 7 1 2.4 5 7 10 7s9-4.6 10-7c-1-2.4-5-7-10-7zm0 11.5a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9zm0-2.3a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4z" fill="currentColor"/></svg>觀看比賽<small data-wsm>輸入代碼或掃描 QR code，觀看其他記錄台</small></button></div>')+'</section><div class="homebody">'+body+'</div></div>';
+  return '<div class="home"><section class="hero">'+BIGCOURT+'<div class="heroball">'+BALL+'</div>'+betaNoteHtml()+'<h1>排球<br>記錄表</h1>'+(VB_PRIVATE?'<p class="privrow">'+privTag()+'</p>':'')+'<p>按發球、按得分，記錄表自動寫好。</p>'+licHomeHtml()+(licLocked()?licTrialBtns():'<button class="primary herocta'+(g.live.length?' second':'')+'" data-act="new">開始新比賽</button><div class="herobtns"><button data-act="history"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2.2h8.4A1.5 1.5 0 0 1 21 8.7v9.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z" fill="currentColor"/></svg>賽事與紀錄</button><button data-act="helpopen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm.1 14.2a1.2 1.2 0 1 1 0-2.4 1.2 1.2 0 0 1 0 2.4zm1.4-5.1c-.7.5-.9.8-.9 1.6h-2c0-1.5.5-2.2 1.6-3 .7-.5 1-.8 1-1.4 0-.6-.5-1-1.2-1-.8 0-1.3.5-1.4 1.3H8.6c.1-1.9 1.4-3.1 3.5-3.1 2 0 3.3 1.1 3.3 2.7 0 1.2-.6 1.9-1.9 2.9z" fill="currentColor"/></svg>使用教學</button><button class="herosub" data-act="shareopen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 10.2a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6zM7.8 7.8l1.4 1.4a4 4 0 0 0 0 5.6l-1.4 1.4a6 6 0 0 1 0-8.4zm8.4 0a6 6 0 0 1 0 8.4l-1.4-1.4a4 4 0 0 0 0-5.6zM5 5l1.4 1.4a8 8 0 0 0 0 11.2L5 19A10 10 0 0 1 5 5zm14 0a10 10 0 0 1 0 14l-1.4-1.4a8 8 0 0 0 0-11.2z" fill="currentColor"/></svg>分享比賽<small>'+(share?shareSmall():'本機記錄，其他裝置輸入代碼即可觀看')+'</small></button><button class="herosub" data-act="watchopen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5c-5 0-9 4.6-10 7 1 2.4 5 7 10 7s9-4.6 10-7c-1-2.4-5-7-10-7zm0 11.5a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9zm0-2.3a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4z" fill="currentColor"/></svg>觀看比賽<small data-wsm>輸入代碼或掃描 QR code，觀看其他記錄台</small></button></div>')+'</section><div class="homebody">'+body+'</div></div>';
 }
 /* 11/23 測試版和正式版一樣時，提醒改用正式版 */
 var betaNote={on:false,hide:false,asked:false};
@@ -5599,7 +5620,7 @@ function importAskHtml(){
 }
 function historyHtml(){var h=historyHtml0();if(!licLocked())return h;return h.replace('<main class="page">','<main class="page">'+licRoBar()).replace(/<button[^>]*data-act="cupcreate"[^>]*>新增資料夾<\/button>/,'')}
 function historyHtml0(){
-  var g=splitMatches(),head='<header class="bar"><button class="barback" data-act="home">‹ 主畫面</button><h1>賽事與紀錄</h1><button class="helpbtn" data-act="helpopen" aria-label="這一頁怎麼用">?</button></header>';
+  var g=splitMatches(),head='<header class="bar"><button class="barback" data-act="home">‹ 主畫面</button><h1>賽事與紀錄'+privTag()+'</h1><button class="helpbtn" data-act="helpopen" aria-label="這一頁怎麼用">?</button></header>';
   if(ui.bkSel)return head+'<main class="page"><div class="narrow">'+bkPickHtml()+'</div></main>';
   var rows=g.done.map(function(x){var c=cupOf(x.m);return historyRow(x.m,x.s,true).replace('<span class="muted">','<span class="muted"><em class="ftag'+(c?'':' none')+'">'+esc(c?c.name:'未分類')+'</em>')}).join(''),can=g.live.length+g.done.length>0;
   return head+'<main class="page"><div class="narrow">'+cupHomeHtml()+'<section><div class="shead"><h2>打完的比賽</h2>'+(can?'<button class="linkbtn" data-act="bksel">選擇</button>':'')+'</div><div id="rvmsg" class="muted" role="status">'+esc(ui.selMsg||'')+'</div>'+(rows?'<div class="rlist">'+rows+'</div>':'<p class="note">打完的比賽會放在這裡。</p>')+'</section>'+'<section><h2>備份和匯入</h2><div class="histtools"><button data-act="bksel"'+(can?'':' disabled')+'>備份</button><label class="ghost-file">匯入<input id="import-file" type="file" accept=".json,application/json,.txt,text/plain"></label></div><div id="import-msg" class="muted" role="status">'+esc(ui.importMsg||'')+'</div><p class="muted">換手機前先備份。</p></section>'+trashHtml()+'</div></main>';
@@ -7555,6 +7576,8 @@ app.addEventListener('click',function(e){
   var b=e.target.closest('[data-act]'); if(!b)return;
   var act=b.getAttribute('data-act'),k=b.getAttribute('data-team'),noAttr=b.getAttribute('data-no'),no=(noAttr===null||noAttr==='')?null:Number(noAttr);
   if(act==='reload'){location.reload();return}
+  if(act==='unsuredl'){saveFile('排球記錄表_匯入前_存檔狀態不明_'+today()+'.json',JSON.stringify({app:'volleyball-scoresheet',version:1,matches:db.matches,cups:db.cups,trash:db.trash}),'application/json');return}
+  if(impUnsure){render();return} // 12/12 存檔狀態不明：除了重新載入、下載這一頁的資料，其他都不能按（含連線）
   if(syncLocked()&&!b.closest('.sheet')){syncLockCheck();render();return} // 被接手的那一場：只有收回記錄的視窗能按
   if(syncAct(act,b)){render();return}
   if(staleTab)return;
@@ -8298,7 +8321,7 @@ document.addEventListener('pointerdown',function(){kbd=false},true);
 
 /* 別的分頁改過存檔：這個分頁正在記的比賽被動到就停用，沒被動到就把別場的新資料接過來 */
 function syncTabs(){
-  if(staleTab)return;
+  if(staleTab||impUnsure)return;
   var raw;try{raw=localStorage.getItem(KEY)}catch(e){return}
   if(raw===lastRaw)return;
   if(raw===null){lastRaw=null;return}

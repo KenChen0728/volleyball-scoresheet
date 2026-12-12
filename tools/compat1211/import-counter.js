@@ -57,14 +57,14 @@ const shot=(p,n)=>p.screenshot({path:path.join(OUT,n+'.png')});
  await p.evaluate(K=>{const g=Storage.prototype.getItem;let w=false;const s=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k===K)w=true;return s.call(this,k,v)};Storage.prototype.getItem=function(k){if(k===K&&w)return '{"matches":[]}';return g.call(this,k)}},K);
  await click(p,'[data-act=impgo]');await shot(p,'c3-unsure');
  const real3=await p.evaluate(K=>Object.getOwnPropertyDescriptor(Storage.prototype,'getItem')&&localStorage[K],K);
- ok('C3 讀回不同：顯示無法確認',(await txt(p)).includes('無法確認'),await txt(p));
+ ok('C3 讀回不同：全頁停止畫面寫「無法確認」',(await p.locator('.stale').innerText()).includes('無法確認'));
  ok('C3 停止寫入（impUnsure），存檔留著剛寫的內容、沒有被盲目改回',await T('impUnsure')&&JSON.parse(real3).matches.length===1,real3&&real3.length);
  await T("save();''");ok('C3 之後 save() 不再寫入',JSON.parse(await p.evaluate(K=>localStorage[K],K)).matches.length===1);
  ok('C3 匯入停用並說明',(await T('impGuard()')).includes('無法確認'));await c.close();
  // C4 寫入後讀取丟例外 → 無法確認
  ({c,p,T}=await open(b,{matches:[],cups:[]}));await imp(p,one(C(rich)),'c4');
  await p.evaluate(K=>{const g=Storage.prototype.getItem;let w=false;const s=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k===K)w=true;return s.call(this,k,v)};Storage.prototype.getItem=function(k){if(k===K&&w)throw new Error('read');return g.call(this,k)}},K);
- await click(p,'[data-act=impgo]');ok('C4 讀回例外：無法確認、停止寫入',(await txt(p)).includes('無法確認')&&await T('impUnsure'));await c.close();
+ await click(p,'[data-act=impgo]');ok('C4 讀回例外：無法確認、停止寫入',(await p.locator('.stale').innerText()).includes('無法確認')&&await T('impUnsure'));await c.close();
 
  // C5 預覽後別的分頁寫入 → 不寫入，別的分頁的內容留著
  ({c,p,T}=await open(b,{matches:[],cups:[]}));await imp(p,one(C(rich)),'c5');

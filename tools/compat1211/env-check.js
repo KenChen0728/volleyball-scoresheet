@@ -1,7 +1,8 @@
 // 12/12 連線環境檢查：同一份測試版放在不同網址，確認連到哪個 Firebase（全部用假的 Firebase SDK，不連任何真的伺服器）
 // 用法：node env-check.js <hook.html> <輸出資料夾>
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path');
-const [HOOK,OUT]=process.argv.slice(2);fs.mkdirSync(OUT,{recursive:true});
+// PRIV：tools/build-private.py 做出來、再加 __T 的私人產物
+const [HOOK,OUT,PRIV]=process.argv.slice(2);fs.mkdirSync(OUT,{recursive:true});
 const html=fs.readFileSync(HOOK,'utf8');
 const PROD='volleyball-scoresheet-71eb3',TEST='volleyball-scoresheet-test',PREVIEW='vb-preview-check.vercel.app';
 let pass=0,fail=0;const ok=(n,c,d)=>{c?pass++:fail++;console.log((c?'ok   ':'FAIL ')+n+(c?'':' '+String(JSON.stringify(d)).slice(0,400)))};
@@ -21,8 +22,9 @@ async function run(b,name,url,page){
   const env=await p.evaluate(()=>__T('({name:VB_ENV_NAME,ok:!!VB_ENV,db:FB_CFG&&FB_CFG.databaseURL||"",lic:licDB(),pub:LIC_PUB&&LIC_PUB.x||""})'));
   await p.evaluate(()=>__T("syncStart(null);''"));await p.waitForTimeout(800);
   const after=await p.evaluate(()=>({init:window.__initCfg||null,err:__T('fbErr')}));
+  const label=await p.evaluate(()=>!!document.querySelector('.private-label')),title=await p.title();
   const hosts=[...new Set(reqs.map(u=>{try{return new URL(u).host}catch(e){return u}}))];
-  await c.close();return {name,env,after,hosts,reqs,errs};
+  await c.close();return {name,env,after,hosts,reqs,errs,label,title};
 }
 (async()=>{const b=await chromium.launch();
  const R=[];
@@ -31,6 +33,7 @@ async function run(b,name,url,page){
  ok('正式網址：環境 prod、授權讀正式資料庫',r.env.name==='prod'&&r.env.ok&&r.env.db.includes(PROD)&&r.env.lic.includes(PROD),r.env);
  ok('正式網址：Firebase 初始化用正式設定',r.after.init&&r.after.init.projectId===PROD,r.after);
  ok('正式網址：沒有連到測試專案',!r.hosts.some(h=>h.includes(TEST)),r.hosts);
+ ok('正式網址：沒有私人測試版標籤',!r.label);
  // 2 預覽網址（已加入白名單）：只連測試專案
  const prevHtml=html.replace(/var VB_TEST_HOSTS=\[[^\]]*\];/,'var VB_TEST_HOSTS=["'+PREVIEW+'"];');
  r=await run(b,'preview','https://'+PREVIEW+'/app/',prevHtml);R.push(r);
@@ -54,7 +57,17 @@ async function run(b,name,url,page){
  ok('每次部署的長網址：不連線',r.env.name===''&&!r.after.init&&!r.reqs.some(u=>/firebasedatabase|gstatic/.test(u)),{e:r.env,q:r.reqs});
  // 5 本機 file://（自動測試）：測試環境
  r=await run(b,'local','http://127.0.0.1:9/beta/',html);R.push(r);
- ok('本機 127.0.0.1：測試環境',r.env.name==='test'&&r.env.db.includes(TEST),r.env);
+ ok('本機 127.0.0.1：不自動連雲端（測試要明確指定）',r.env.name===''&&!r.after.init&&!r.reqs.some(u=>/gstatic|firebasedatabase/.test(u)),{e:r.env,q:r.reqs});
+ ok('公開版沒有私人測試版標籤',!r.label,r.label);
+ // 6 私人產物：沒有正式設定；預覽網域連測試；就算放到正式網域也不連
+ if(PRIV){const ph=fs.readFileSync(PRIV,'utf8');
+  ok('私人產物裡沒有正式專案字串、正式鑰匙',!/71eb3|HUuQlxPdwa7uSMreOcJX32XLKOfRohLH5bAqh5_2zXA|806475506419/.test(ph));
+  r=await run(b,'private-preview','https://volleyball-scoresheet-preview-deplo.vercel.app/app/',ph);R.push(r);
+  ok('私人產物在預覽網域：連測試、0 筆正式請求、有標籤',r.env.name==='test'&&r.after.init&&r.after.init.projectId===TEST&&!r.reqs.some(u=>u.includes(PROD))&&r.label,{e:r.env,l:r.label});
+  ok('私人產物：瀏覽器標題',r.title==='排球電子記錄表｜私人測試版',r.title);
+  r=await run(b,'private-on-prod-host','https://kenchen0728.github.io/volleyball-scoresheet/beta/',ph);R.push(r);
+  ok('私人產物放到正式網域：不連線（沒有正式設定可用）',!r.env.ok&&!r.after.init&&!r.reqs.some(u=>/firebasedatabase|gstatic/.test(u))&&r.label,{e:r.env,q:r.reqs});
+ }
  ok('每個網址都沒有畫面錯誤',R.every(x=>!x.errs.length),R.map(x=>[x.name,x.errs]));
  fs.writeFileSync(path.join(OUT,'env-check.json'),JSON.stringify(R.map(x=>({name:x.name,env:x.env,init:x.after.init&&{projectId:x.after.init.projectId,databaseURL:x.after.init.databaseURL},fbErr:x.after.err,hosts:x.hosts})),null,1));
  console.log('env-check',pass,'ok',fail,'fail');await b.close();process.exitCode=fail?1:0})().catch(e=>{console.log('ERR',e.message.slice(0,400));process.exitCode=1});

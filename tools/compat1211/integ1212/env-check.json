@@ -107,6 +107,21 @@
  {
   "name": "local",
   "env": {
+   "name": "",
+   "ok": false,
+   "db": "",
+   "lic": "",
+   "pub": ""
+  },
+  "init": null,
+  "fbErr": "noenv",
+  "hosts": [
+   "127.0.0.1:9"
+  ]
+ },
+ {
+  "name": "private-preview",
+  "env": {
    "name": "test",
    "ok": true,
    "db": "https://volleyball-scoresheet-test-default-rtdb.asia-southeast1.firebasedatabase.app",
@@ -119,9 +134,24 @@
   },
   "fbErr": "",
   "hosts": [
-   "127.0.0.1:9",
+   "volleyball-scoresheet-preview-deplo.vercel.app",
    "volleyball-scoresheet-test-default-rtdb.asia-southeast1.firebasedatabase.app",
    "www.gstatic.com"
+  ]
+ },
+ {
+  "name": "private-on-prod-host",
+  "env": {
+   "name": "prod",
+   "ok": false,
+   "db": "",
+   "lic": "",
+   "pub": ""
+  },
+  "init": null,
+  "fbErr": "noenv",
+  "hosts": [
+   "kenchen0728.github.io"
   ]
  }
 ]
