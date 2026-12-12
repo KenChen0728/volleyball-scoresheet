@@ -19,11 +19,11 @@ const SNAP=`(function(){var o={};db.matches.forEach(function(m){var s=safeReduce
   o[m.id]=r});
  var c=db.cups.map(function(c){return {id:c.id,name:c.name,teams:liveTeams(c).length,sched:liveSched(c).length,linked:liveSched(c).filter(function(x){return schedMatch(x)}).length,nos:schedNos(c)}});
  return {matches:o,cups:c}})()`;
-async function page(b){const c=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:2});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+async function page(b){const c=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:2});await c.route(/^https?:\/\//,r=>r.abort());const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
   await p.goto('file://'+HOOK);await p.evaluate(()=>localStorage.clear());await p.reload();await p.waitForTimeout(900);
   const a=p.locator('.sheet.about [data-act=aboutclose]');if(await a.count())await a.first().click();await p.waitForTimeout(200);return {c,p,errs}}
 async function importFile(p,file){await p.click('[data-act=history]');await p.waitForTimeout(500);await p.setInputFiles('#import-file',file);await p.waitForTimeout(500);
-  const g=p.locator('.sheet [data-act=impgo]');if(await g.count()){await g.first().click();await p.waitForTimeout(700)}}
+  const g=p.locator('.sheet [data-act=impgo], .impx [data-act=impgo]');if(await g.count()){await g.first().click();await p.waitForTimeout(700)}}
 (async()=>{const b=await chromium.launch();
   // A：資料本來就在這台
   let {c,p,errs}=await page(b);await p.evaluate(([K,d])=>localStorage.setItem(K,JSON.stringify(d)),[K,fix]);await p.reload();await p.waitForTimeout(1200);

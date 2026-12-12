@@ -8,7 +8,7 @@ const sim=fix.matches.find(m=>m.id.startsWith('simsample'));
 const one=(m,extra)=>Object.assign({app:'volleyball-scoresheet',version:1,matches:[m],cups:[]},extra||{});
 let res=[];
 async function run(name,local,file,opts){opts=opts||{};
-  const b=await chromium.launch();const p=await (await b.newContext({viewport:{width:390,height:844}})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+  const b=await chromium.launch();const cx=await b.newContext({viewport:{width:390,height:844}});await cx.route(/^https?:\/\//,r=>r.abort());const p=await cx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
   await p.goto('file://'+HOOK);await p.evaluate(([K,d])=>{localStorage.clear();localStorage.setItem(K,JSON.stringify(d))},[K,local]);await p.reload();await p.waitForTimeout(700);
   const a=p.locator('.sheet.about [data-act=aboutclose]');if(await a.count())await a.first().click();
   const T=s=>p.evaluate(s=>__T(s),s);
@@ -18,10 +18,10 @@ async function run(name,local,file,opts){opts=opts||{};
   if(opts.quota)await p.evaluate(()=>{Storage.prototype.setItem=function(){var e=new Error('full');e.name='QuotaExceededError';throw e}});
   await p.setInputFiles('#import-file',f);await p.waitForTimeout(400);
   const plan=await T("ui.importPlan?{add:ui.importPlan.add.length,newer:ui.importPlan.newer.length,ask:ui.importPlan.ask.map(function(x){return x.kind+(x.localLoss?'+L':'')+(x.fileLoss?'+F':'')}),trash:ui.importPlan.trash.length,same:ui.importPlan.same,skip:ui.importPlan.skip.length,bad:ui.importPlan.bad}:null");
-  const sheet=(await p.locator('.sheet').first().innerText().catch(()=>'' )).replace(/\s+/g,' ').slice(0,160);
+  const sheet=(await p.locator('.impx, .sheet').first().innerText().catch(()=>'' )).replace(/\s+/g,' ').slice(0,160);
   const msg=(await p.locator('#import-msg').innerText().catch(()=>'' )).trim();
-  const g=p.locator('.sheet [data-act=impgo]').first();if(opts.before2)await T(opts.before2);if(opts.go!==false&&await g.count()){await g.click();await p.waitForTimeout(400)}
-  const after=await T(opts.after||"({n:db.matches.length,trash:db.trash.length,msg:ui.importMsg,memoryOnly:memoryOnly,saveFull:saveFull})");
+  const g=p.locator('.sheet [data-act=impgo], .impx [data-act=impgo]').first();if(opts.before2)await T(opts.before2);if(opts.go!==false&&await g.count()){await g.click();await p.waitForTimeout(400)}
+  const after=await T(opts.after||"({n:db.matches.length,trash:db.trash.length,msg:ui.importMsg||(ui.importPlan&&ui.importPlan.result)||'',memoryOnly:memoryOnly,saveFull:saveFull})");
   const page=(await p.locator('main').innerText().catch(()=>'' )).replace(/\s+/g,' ');
   const r={name,plan,sheet,msg,after,saveWarn:/存不進去|空間|沒有存|儲存/.test(page),errs};res.push(r);console.log(JSON.stringify(r));await b.close()}
 (async()=>{

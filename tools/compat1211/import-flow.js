@@ -5,15 +5,15 @@ const [HOOK,FIX,OUT]=process.argv.slice(2);fs.mkdirSync(OUT,{recursive:true});
 const fix=JSON.parse(fs.readFileSync(FIX,'utf8')),K='nanshe-scoresheet-beta';
 const sim=fix.matches.find(m=>m.id.startsWith('simsample'));
 const C=o=>JSON.parse(JSON.stringify(o));
-let pass=0,fail=0;const ok=(n,c,d)=>{c?pass++:fail++;console.log((c?'ok   ':'FAIL ')+n+(c?'':' '+JSON.stringify(d).slice(0,300)))};
-async function open(b,local,ctxOpt){const c=await b.newContext(Object.assign({viewport:{width:390,height:844},deviceScaleFactor:2,acceptDownloads:true},ctxOpt||{}));const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+let pass=0,fail=0;const ok=(n,c,d)=>{c?pass++:fail++;console.log((c?'ok   ':'FAIL ')+n+(c?'':' '+String(JSON.stringify(d)).slice(0,300)))};
+async function open(b,local,ctxOpt){const c=await b.newContext(Object.assign({viewport:{width:390,height:844},deviceScaleFactor:2,acceptDownloads:true},ctxOpt||{}));await c.route(/^https?:\/\//,r=>r.abort());const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
   await p.goto('file://'+HOOK);await p.evaluate(([K,d])=>{localStorage.clear();localStorage.setItem(K,JSON.stringify(d))},[K,local]);await p.reload();await p.waitForTimeout(700);
   const a=p.locator('.sheet.about [data-act=aboutclose]');if(await a.count())await a.first().click();
   await p.click('[data-act=history]');await p.waitForTimeout(300);return {c,p,errs,T:s=>p.evaluate(s=>__T(s),s)}}
 async function imp(p,obj,name){const f=path.join(OUT,name+'.json');fs.writeFileSync(f,JSON.stringify(obj));await p.setInputFiles('#import-file',f);await p.waitForTimeout(400)}
 const one=m=>({app:'volleyball-scoresheet',version:1,matches:[m],cups:[]});
-async function choose(p,v,shot){await p.locator('.sheet [data-act=impview]').first().click();await p.waitForTimeout(200);if(shot)await p.screenshot({path:path.join(OUT,shot+'-compare.png')});
-  await p.locator('.sheet [data-act=impch][data-v='+v+']').click();await p.waitForTimeout(200)}
+async function choose(p,v,shot){await p.locator('.impx [data-act=impview]').first().click();await p.waitForTimeout(200);if(shot)await p.screenshot({path:path.join(OUT,shot+'-compare.png')});
+  await p.locator('.impx [data-act=impch][data-v='+v+']').click();await p.waitForTimeout(200)}
 (async()=>{const b=await chromium.launch();
  // 先在頁面裡做出「完整版」和「接手版」
  let {c,p,T}=await open(b,{matches:[],cups:[]});
@@ -31,42 +31,42 @@ async function choose(p,v,shot){await p.locator('.sheet [data-act=impview]').fir
  const loc=C(sim);loc.events.push({id:'local-only',matchId:sim.id,seq:999,at:loc.events.at(-1).at,device:'scorer-table',type:'TIMEOUT',data:{set:1,team:'t2'}});
  const inc=C(sim);inc.events.push({id:'file-a',matchId:sim.id,seq:999,at:inc.events.at(-1).at,device:'other',type:'POINT',data:{set:1,team:'t1'}});
  ({c,p,T}=await open(b,{matches:[loc],cups:[]}));await imp(p,one(inc),'f1');
- ok('F1 分岔列在「要你決定」',(await p.locator('.sheet').innerText()).includes('要你決定'));
+ ok('F1 分岔列在「要你決定」',(await p.locator('.impx').innerText()).includes('需要你決定'));
  await choose(p,'replace','f1');
- ok('F1 存好之前「確定」不能按',await p.locator('.sheet [data-act=impconf]').isDisabled());
- const [dl]=await Promise.all([p.waitForEvent('download'),p.locator('.sheet [data-act=impbk]').click()]);const dp=await dl.path();const saved=JSON.parse(fs.readFileSync(dp,'utf8'));await p.waitForTimeout(200);
+ ok('F1 存好之前「確定」不能按',await p.locator('.impx [data-act=impconf]').isDisabled());
+ const [dl]=await Promise.all([p.waitForEvent('download'),p.locator('.impx [data-act=impbk]').click()]);const dp=await dl.path();const saved=JSON.parse(fs.readFileSync(dp,'utf8'));await p.waitForTimeout(200);
  ok('F1 存下來的是這台原本那場（舊版備份格式）',saved.app==='volleyball-scoresheet'&&saved.version===1&&saved.match&&saved.match.events.some(e=>e.id==='local-only'),Object.keys(saved));
  ok('F1 存下來的檔案舊版驗證會過',await T('validMatch('+JSON.stringify(saved.match)+')'));
- ok('F1 只送出、沒勾方框，還是不能按',await p.locator('.sheet [data-act=impconf]').isDisabled());
+ ok('F1 只送出、沒勾方框，還是不能按',await p.locator('.impx [data-act=impconf]').isDisabled());
  await p.screenshot({path:path.join(OUT,'f1-step.png')});
- await p.locator('.sheet input[data-act=impbkok]').click();await p.waitForTimeout(150);
- await p.locator('.sheet [data-act=impconf]').click();await p.waitForTimeout(150);
- ok('F1 回到清單，選擇變成改用備份檔',(await p.locator('.sheet').innerText()).includes('目前：改用備份檔'));
- await p.locator('.sheet [data-act=impgo]').click();await p.waitForTimeout(300);
+ await p.locator('.impx input[data-act=impbkok]').click();await p.waitForTimeout(150);
+ await p.locator('.impx [data-act=impconf]').click();await p.waitForTimeout(150);
+ ok('F1 回到清單，選擇變成改用備份檔',(await p.locator('.impx').innerText()).includes('已選改用備份'));
+ await p.locator('.impx [data-act=impgo]').click();await p.waitForTimeout(300);
  let r=await T("({ev:db.matches[0].events.map(function(e){return e.id}),msg:ui.importMsg})");
  ok('F1 匯入後換成備份檔版本',!r.ev.includes('local-only')&&r.ev.includes('file-a')&&/更新 1 場/.test(r.msg),r);await c.close();
  // F2 接手版較新但缺姓名：改用備份檔＋補齊
  ({c,p,T}=await open(b,{matches:[made.rich],cups:[]}));await imp(p,one(made.cleanPlus),'f2');
- await choose(p,'replacefill','f2');const stepTxt=await p.locator('.sheet').innerText();
+ await choose(p,'replacefill','f2');const stepTxt=await p.locator('.impx').innerText();
  ok('F2 補齊清單列出姓名、教練、裁判、記事',['王小明','林教練','李裁判','測試記事'].every(x=>stepTxt.includes(x)),stepTxt.slice(0,300));
  await p.screenshot({path:path.join(OUT,'f2-step.png')});
- await Promise.all([p.waitForEvent('download'),p.locator('.sheet [data-act=impbk]').click()]);await p.waitForTimeout(150);
- await p.locator('.sheet input[data-act=impbkok]').click();await p.locator('.sheet [data-act=impconf]').click();await p.locator('.sheet [data-act=impgo]').click();await p.waitForTimeout(300);
+ await Promise.all([p.waitForEvent('download'),p.locator('.impx [data-act=impbk]').click()]);await p.waitForTimeout(150);
+ await p.locator('.impx input[data-act=impbkok]').click();await p.locator('.impx [data-act=impconf]').click();await p.locator('.impx [data-act=impgo]').click();await p.waitForTimeout(300);
  r=await T("(function(){var m=db.matches[0];return {ids:m.events.map(function(e){return e.id}).join(','),svg:ctSvg(reduce(m.events))}})()");
  ok('F2 進度用備份（多 1 分）、順序和備份相同',r.ids===made.cleanPlus.events.map(e=>e.id).join(','));
  ok('F2 紙本和「有姓名＋多 1 分」逐字相同',strip(r.svg)===strip(made.svgRichPlus));await c.close();
  // F3 進度相同、這台少姓名：補齊這台
  ({c,p,T}=await open(b,{matches:[made.clean],cups:[]}));await imp(p,one(made.rich),'f3');
- await choose(p,'fill','f3');await Promise.all([p.waitForEvent('download'),p.locator('.sheet [data-act=impbk]').click()]);await p.waitForTimeout(150);
- await p.locator('.sheet input[data-act=impbkok]').click();await p.locator('.sheet [data-act=impconf]').click();await p.locator('.sheet [data-act=impgo]').click();await p.waitForTimeout(300);
+ await choose(p,'fill','f3');await Promise.all([p.waitForEvent('download'),p.locator('.impx [data-act=impbk]').click()]);await p.waitForTimeout(150);
+ await p.locator('.impx input[data-act=impbkok]').click();await p.locator('.impx [data-act=impconf]').click();await p.locator('.impx [data-act=impgo]').click();await p.waitForTimeout(300);
  r=await T("(function(){var m=db.matches[0];return {ids:m.events.map(function(e){return e.id+'|'+e.at}).join(','),svg:ctSvg(reduce(m.events))}})()");
  ok('F3 事件順序、時間都沒變',r.ids===made.clean.events.map(e=>e.id+'|'+e.at).join(','));
  ok('F3 紙本和完整版逐字相同',strip(r.svg)===strip(made.svgRich));await c.close();
  // F4 iPhone 分享被取消：不能換
  ({c,p,T}=await open(b,{matches:[loc],cups:[]},{userAgent:devices['iPhone 13'].userAgent}));
  await p.evaluate(()=>{navigator.canShare=()=>true;navigator.share=()=>Promise.reject(Object.assign(new Error('x'),{name:'AbortError'}))});
- await imp(p,one(inc),'f4');await choose(p,'replace');await p.locator('.sheet [data-act=impbk]').click();await p.waitForTimeout(300);
- ok('F4 取消分享：顯示沒存成功、沒有方框、不能按確定',(await p.locator('.sheet').innerText()).includes('沒有存成功')&&!(await p.locator('.sheet input[data-act=impbkok]').count())&&await p.locator('.sheet [data-act=impconf]').isDisabled());
+ await imp(p,one(inc),'f4');await choose(p,'replace');await p.locator('.impx [data-act=impbk]').click();await p.waitForTimeout(300);
+ ok('F4 取消分享：顯示未完成備份、方框不能勾、不能按確定',(await p.locator('.impx').innerText()).includes('未完成備份')&&await p.locator('.impx input[data-act=impbkok]').isDisabled()&&await p.locator('.impx [data-act=impconf]').isDisabled());
  await p.screenshot({path:path.join(OUT,'f4-cancel.png')});await c.close();
  // F5 正在連線傳送的比賽：跳過
  ({c,p,T}=await open(b,{matches:[C(sim)],cups:[]}));await T("share={code:'TEST',made:true,mid:"+JSON.stringify(sim.id)+"};''");

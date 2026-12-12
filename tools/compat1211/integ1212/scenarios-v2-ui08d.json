@@ -1,0 +1,253 @@
+[
+ {
+  "name": "1-newer",
+  "plan": {
+   "add": 0,
+   "newer": 1,
+   "ask": [],
+   "trash": 0,
+   "same": 0,
+   "skip": 0,
+   "bad": 0
+  },
+  "sheet": "備份匯入預覽 直接匯入（1） 更新 1 場比賽（備份較新） 取消 確認匯入（1 項）",
+  "msg": "",
+  "after": {
+   "n": 1,
+   "trash": 0,
+   "msg": "已匯入：更新 1 場比賽",
+   "memoryOnly": false,
+   "saveFull": false
+  },
+  "saveWarn": false,
+  "errs": []
+ },
+ {
+  "name": "2-older",
+  "plan": {
+   "add": 0,
+   "newer": 0,
+   "ask": [],
+   "trash": 0,
+   "same": 1,
+   "skip": 0,
+   "bad": 0
+  },
+  "sheet": "備份匯入預覽 這個檔案的內容，這台都已經有了。 關閉",
+  "msg": "",
+  "after": {
+   "n": 1,
+   "trash": 0,
+   "msg": "",
+   "memoryOnly": false,
+   "saveFull": false
+  },
+  "saveWarn": false,
+  "errs": []
+ },
+ {
+  "name": "3-diverge-same-len",
+  "plan": {
+   "add": 0,
+   "newer": 0,
+   "ask": [
+    "split"
+   ],
+   "trash": 0,
+   "same": 0,
+   "skip": 0,
+   "bad": 0
+  },
+  "sheet": "備份匯入預覽 需要你決定（1） 範例藍隊 vs 範例橘隊 兩邊紀錄不同・保留手機上的・查看差異 › 取消 確認匯入（0 項）",
+  "msg": "",
+  "after": {
+   "n": 1,
+   "trash": 0,
+   "msg": "沒有需要匯入的內容",
+   "memoryOnly": false,
+   "saveFull": false
+  },
+  "saveWarn": false,
+  "errs": []
+ },
+ {
+  "name": "4a-diverge-replace",
+  "plan": {
+   "add": 0,
+   "newer": 0,
+   "ask": [
+    "split"
+   ],
+   "trash": 0,
+   "same": 0,
+   "skip": 0,
+   "bad": 0
+  },
+  "sheet": "備份匯入預覽 需要你決定（1） 範例藍隊 vs 範例橘隊 兩邊紀錄不同・保留手機上的・查看差異 › 取消 確認匯入（0 項）",
+  "msg": "",
+  "after": {
+   "n": 1,
+   "hasLocal": true,
+   "msg": "沒有需要匯入的內容"
+  },
+  "saveWarn": false,
+  "errs": []
+ },
+ {
+  "name": "4b-diverge-keep",
+  "plan": {
+   "add": 0,
+   "newer": 0,
+   "ask": [
+    "split"
+   ],
+   "trash": 0,
+   "same": 0,
+   "skip": 0,
+   "bad": 0
+  },
+  "sheet": "備份匯入預覽 需要你決定（1） 範例藍隊 vs 範例橘隊 兩邊紀錄不同・保留手機上的・查看差異 › 取消 確認匯入（0 項）",
+  "msg": "",
+  "after": {
+   "n": 1,
+   "hasLocal": true,
+   "msg": "沒有需要匯入的內容"
+  },
+  "saveWarn": false,
+  "errs": []
+ },
+ {
+  "name": "5-dup-match-id",
+  "plan": null,
+  "sheet": "",
+  "msg": "這個備份的內容有問題，沒有匯入。其他比賽不受影響。",
+  "after": {
+   "n": 0,
+   "ids": [],
+   "msg": ""
+  },
+  "saveWarn": false,
+  "errs": []
+ },
+ {
+  "name": "6-dup-event-id",
+  "plan": null,
+  "sheet": "",
+  "msg": "這個備份的內容有問題，沒有匯入。其他比賽不受影響。",
+  "after": {
+   "n": 0,
+   "msg": ""
+  },
+  "saveWarn": false,
+  "errs": []
+ },
+ {
+  "name": "7-dangling",
+  "plan": {
+   "add": 1,
+   "newer": 0,
+   "ask": [],
+   "trash": 0,
+   "same": 0,
+   "skip": 0,
+   "bad": 0
+  },
+  "sheet": "備份匯入預覽 直接匯入（2） 新增 1 場比賽 「積分測試盃」資料夾：新的資料夾、新增 11 隊、賽程新增 16 場 取消 確認匯入（2 項）",
+  "msg": "",
+  "after": {
+   "n": 1,
+   "cup": "no-such-cup",
+   "cups": 1,
+   "mid0": "no-such-match",
+   "render": true
+  },
+  "saveWarn": false,
+  "errs": []
+ },
+ {
+  "name": "8-partial",
+  "plan": {
+   "add": 1,
+   "newer": 0,
+   "ask": [],
+   "trash": 0,
+   "same": 0,
+   "skip": 0,
+   "bad": 1
+  },
+  "sheet": "備份匯入預覽 直接匯入（1） 新增 1 場比賽 另有 1 場內容有問題，不會匯入。 取消 確認匯入（1 項）",
+  "msg": "",
+  "after": {
+   "ids": [
+    "goodone"
+   ],
+   "msg": "已匯入：新增 1 場比賽"
+  },
+  "saveWarn": false,
+  "errs": []
+ },
+ {
+  "name": "9-no-app-field",
+  "plan": {
+   "add": 1,
+   "newer": 0,
+   "ask": [],
+   "trash": 0,
+   "same": 0,
+   "skip": 0,
+   "bad": 0
+  },
+  "sheet": "備份匯入預覽 直接匯入（1） 新增 1 場比賽 取消 確認匯入（1 項）",
+  "msg": "",
+  "after": {
+   "n": 1,
+   "msg": "已匯入：新增 1 場比賽"
+  },
+  "saveWarn": false,
+  "errs": []
+ },
+ {
+  "name": "10-trash-return",
+  "plan": {
+   "add": 0,
+   "newer": 0,
+   "ask": [],
+   "trash": 1,
+   "same": 0,
+   "skip": 0,
+   "bad": 0
+  },
+  "sheet": "備份匯入預覽 最近刪除（1） 範例藍隊 vs 範例橘隊 預設留在最近刪除 › 取消 確認匯入（0 項）",
+  "msg": "",
+  "after": {
+   "n": 0,
+   "trash": 1,
+   "msg": "沒有需要匯入的內容"
+  },
+  "saveWarn": false,
+  "errs": []
+ },
+ {
+  "name": "11-quota",
+  "plan": {
+   "add": 1,
+   "newer": 0,
+   "ask": [],
+   "trash": 0,
+   "same": 0,
+   "skip": 0,
+   "bad": 0
+  },
+  "sheet": "備份匯入預覽 直接匯入（1） 新增 1 場比賽 取消 確認匯入（1 項）",
+  "msg": "",
+  "after": {
+   "n": 0,
+   "trash": 0,
+   "msg": "沒有存進去，這台的資料沒有改變。這台裝置的空間滿了，請先備份，再刪除不需要的舊比賽。",
+   "memoryOnly": true,
+   "saveFull": true
+  },
+  "saveWarn": false,
+  "errs": []
+ }
+]

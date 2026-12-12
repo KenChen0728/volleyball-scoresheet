@@ -1339,7 +1339,44 @@ button.dim{opacity:.45}
 .ftag{font-style:normal;font-weight:700;color:var(--ink);background:var(--soft);border-radius:6px;padding:1px 6px;margin-right:6px;font-size:12px}
 .ftag.none{color:var(--muted);font-weight:600}
 .implist{margin:2px 0 6px;padding-left:20px;display:flex;flex-direction:column;gap:4px;font-size:15px;line-height:1.45}
-.impcols{display:grid;grid-template-columns:1fr 1fr;gap:8px}.impcol{border:1px solid var(--line);border-radius:var(--r);padding:8px 10px;min-width:0}.impcol h3{margin:0;font-size:15px}.impcol ul{margin:6px 0 0;padding-left:18px;font-size:14px;line-height:1.45}.impcol li span{display:block;font-size:12px}.impsc{font-size:24px;font-weight:700}label.impok{display:flex;flex-direction:row;gap:10px;align-items:center;justify-content:flex-start;min-height:44px;font-size:15px;color:var(--ink)}label.impok input{width:22px;height:22px;margin:0;flex:none}
+/* 12/12 匯入畫面：ChatGPT v0.8d 原型的樣式（色票、對話框、底部按鈕列），只作用在 .impx 裡，不影響其他畫面 */
+.impx{--bg:#F0EDE7;--surface:#FAF8F3;--inset:#E6E3DC;--border:#D0CEC5;--ink:#333D42;--muted:#59646A;--primary:#416675;--on:#fff;--warn:#77500E;--warnbg:#F5E8C8;--live:#B83E3C;
+  position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:31;display:flex;flex-direction:column;width:min(800px,94vw);max-width:94vw;max-height:calc(100dvh - 24px);overflow:hidden;
+  color:var(--ink);background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:0 12px 50px #0004;font:15px/1.45 -apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;text-align:left}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .impx{--bg:#363A3A;--surface:#454C4D;--inset:#535C5D;--border:#758082;--ink:#F6F3EB;--muted:#D5DEDB;--primary:#C0D9E0;--on:#28383D;--warn:#FFE1A2;--warnbg:#5A4C35;--live:#FFD9D4}}
+:root[data-theme="dark"] .impx{--bg:#363A3A;--surface:#454C4D;--inset:#535C5D;--border:#758082;--ink:#F6F3EB;--muted:#D5DEDB;--primary:#C0D9E0;--on:#28383D;--warn:#FFE1A2;--warnbg:#5A4C35;--live:#FFD9D4}
+.impx-scrim{position:fixed;inset:0;background:#0005;z-index:30}
+.impx *{box-sizing:border-box}
+.impx-title{flex:none;margin:0;padding:14px 18px 10px;font-size:clamp(18px,3vw,22px);font-weight:700;color:var(--ink);border-bottom:1px solid var(--border)}
+.impx-body{display:block;min-height:0;overflow:auto;overscroll-behavior:contain;padding:14px 18px;flex:1}
+.impx p{margin:8px 0}
+.impx h3{margin:3px 0;font-size:16px;color:var(--ink)}
+.impx .mg-btn{box-sizing:border-box;min-height:44px;width:auto;border:1px solid var(--border);background:var(--surface);color:var(--ink);border-radius:9px;padding:8px 13px;font:inherit;font-weight:650;display:inline-flex;align-items:center;justify-content:center;gap:6px;box-shadow:none;text-align:center;line-height:1.3;cursor:pointer;touch-action:manipulation}
+.impx .mg-btn.main{background:var(--primary);color:var(--on);border-color:var(--primary)}
+.impx .mg-btn:disabled{opacity:.5;cursor:not-allowed}
+.impx .b8danger{color:var(--live);border:1px solid var(--border)}
+.impx .mg-notice{padding:10px 12px;border-radius:8px;background:var(--warnbg);color:var(--warn);font-size:13px;overflow-wrap:anywhere;margin:8px 0}
+.impx .b8bar{flex:none;display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px;border-top:1px solid var(--border);padding:10px 16px;background:var(--surface)}
+.impx .b8bar button{min-height:44px;flex:0 1 auto;max-width:100%;white-space:normal}
+.impx .b8step{font-size:12px;color:var(--muted);margin:0 0 12px}
+.impx .b8section{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:12px;margin:10px 0;min-width:0;overflow-wrap:anywhere}
+.impx .b8section h3{margin:0 0 6px}
+.impx .b8row{border-bottom:1px solid var(--border);padding:9px 2px;overflow-wrap:anywhere}
+.impx .b8row:last-child{border-bottom:0}
+.impx .b8muted{font-size:12px;color:var(--muted)}
+.impx .b8cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.impx .b8score{font-weight:750;font-size:clamp(24px,5vw,38px);font-variant-numeric:tabular-nums;color:var(--primary)}
+.impx .b8diff{margin:0;padding:0;list-style:none}
+.impx .b8diff li{border-top:1px solid var(--border);padding:7px 0;overflow-wrap:anywhere;font-size:13px}
+.impx .b8diff time{display:block;color:var(--muted);font-size:11px}
+.impx .b8rowbutton{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;min-height:44px;padding:7px 0;border:0;background:none;color:inherit;font:inherit;box-shadow:none;border-radius:0;cursor:pointer}
+.impx .b8rowbutton span{min-width:0;overflow-wrap:anywhere}
+.impx .b8error{color:var(--warn);background:var(--warnbg);border-radius:8px;padding:10px;overflow-wrap:anywhere}
+.impx .b8check{display:flex;flex-direction:row;align-items:center;gap:8px;min-height:44px;margin:4px 0;font-size:15px;color:var(--ink)}
+.impx .b8check input{width:20px;height:20px;min-height:0;margin:0;flex:none}
+@media (max-width:420px){.impx .impx-body{padding:10px 12px}.impx .impx-title{padding:10px 12px}.impx .b8bar{padding:8px;gap:6px}.impx .b8bar button{flex:1 1 40%;font-size:13px;padding:8px}.impx .b8cols{gap:6px}.impx .b8section{padding:8px}.impx .b8score{font-size:25px}.impx .b8diff li{font-size:12px}}
+@media (max-height:420px){.impx{max-height:calc(100dvh - 12px)}.impx .impx-title{padding:6px 12px;font-size:18px}.impx .impx-body{padding:8px 12px}.impx .b8bar{padding:5px 10px}.impx .b8section{margin:6px 0}}
+@media (max-height:420px) and (min-width:421px){.impx .b8bar .mg-btn{font-size:13px;padding:6px 10px}.impx .b8step{margin:0 0 4px;font-size:11px}.impx .impx-body>h3{margin:3px 0}.impx .impx-body>p{margin:4px 0}.impx .mg-notice{padding:7px 10px}.impx .b8section{padding:8px}.impx .b8score{font-size:28px}}
 .folderrow{display:flex;align-items:center;gap:10px}
 .folderrow>span{flex:none;font-size:14px;color:var(--muted)}
 .folderrow button{flex:1;min-width:0;min-height:44px;justify-content:space-between;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -3046,7 +3083,7 @@ resetUi();
 /* 比賽進行中重新開啟時直接回到比賽，其他情況回主畫面 */
 (function(){var m=current();if(!m)return;var s=safeReduce(m);if(!s){db.currentId=null;return}if(s.sets[1].started&&!matchOver(s)){view='setup';ui.page=firstPage(s)}})();
 /* 個人偏好：外觀、是否隱藏安裝提示，不屬於比賽資料 */
-var BUILD='測試版 2026.12.12.1';
+var BUILD='測試版 2026.12.12.2';
 var PREF='volleyball-prefs',prefs={};
 try{prefs=JSON.parse(localStorage.getItem(PREF))||{}}catch(e){}
 function diagText(){
@@ -4844,69 +4881,86 @@ function impClassify(list){
   });
   return out;
 }
-function impTitle(m){var s=safeReduce(m);if(!s)return '這場比賽';var T=matchTitle(s);return T[0]+' VS '+T[1]}
-function impWhy(it){return it.kind==='split'?'兩邊紀錄不一樣':it.kind==='newer'?(it.localLoss?'備份比較新，但少了姓名等資料':'備份比較新，還多了這台空白的姓名等資料'):'這台少了姓名等資料'}
-var IMP_CH={keep:'保留這台的',replace:'改用備份檔',replacefill:'改用備份檔＋補齊姓名',fill:'補齊這台的姓名等資料'};
+/* 匯入畫面：照 ChatGPT v0.8d 原型的版面與用字（標題列、單一內容捲動、固定底部按鈕列）；顏色和元件由 ChatGPT 統一設計，這裡只套用 */
+function impTitle(m){var s=safeReduce(m);if(!s)return '這場比賽';var T=matchTitle(s);return T[0]+' vs '+T[1]}
+function impWhy(it){return it.kind==='split'?'兩邊紀錄不同':it.kind==='newer'?(it.localLoss?'備份較新，但少了姓名等資料':'備份較新，含這台空白的姓名等資料'):'這台少了姓名等資料'}
+var IMP_CH={keep:'保留手機上的',replace:'已選改用備份',replacefill:'已選備份進度＋補齊',fill:'已選手機進度＋補齊'};
 function impEvText(s,e,all){
   function find(id){return all.filter(function(x){return x.id===id&&x!==e})[0]}
   function lab(x){return x?(x.type==='AMEND'?(x.data.note||'更正紀錄'):undoText(s,x)):''}
-  if(e.type==='UNDO'){var u=find(e.data.target);return u?'復原：'+lab(u):'復原（復原的那筆不在這份紀錄裡）'}
+  if(e.type==='UNDO'){var u=find(e.data.target);return u?'復原：'+lab(u):'復原的紀錄不在這份資料裡'}
   if(e.type==='AMEND'){var d=e.data,t=d.target&&find(d.target);if(d.ins)return '補記：'+(d.note||undoText(s,{type:d.ins.type,data:d.ins.data}));return '更正：'+(d.note||((d.del?'刪除 ':'')+(t?lab(t):'')))}
-  if(e.type==='MATCH_CREATED')return '建立比賽';if(e.type==='SET_ENDED')return '這局結束';if(e.type==='SET_ADVANCED')return '進入下一局';
+  if(e.type==='MATCH_CREATED')return '建立比賽';if(e.type==='SET_ENDED')return '該局結束';if(e.type==='SET_ADVANCED')return '進入下一局';
   var t2=undoText(s,e);return t2==='上一步'?'其他紀錄':t2;
 }
-function impTime(at){var d=new Date(at);return isNaN(d)?'時間不明':(d.getMonth()+1)+'/'+d.getDate()+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+':'+('0'+d.getSeconds()).slice(-2)}
+function impTime(at){var d=new Date(at);return isNaN(d)?'時間不明':d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate()+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+':'+('0'+d.getSeconds()).slice(-2)}
+function impBtn(act,label,cls,v,dis){return '<button type="button" class="mg-btn'+(cls?' '+cls:'')+'" data-act="'+act+'"'+(v!=null?' data-v="'+esc(v)+'"':'')+(dis?' disabled':'')+'>'+esc(label)+'</button>'}
+function impScreen(title,body,bar){return '<div class="impx-scrim" data-act="impcancel"></div><div class="impx" role="dialog" aria-modal="true" aria-labelledby="impx-t"><h2 id="impx-t" class="impx-title">'+esc(title)+'</h2><div class="impx-body">'+body+'</div><div class="b8bar">'+bar+'</div></div>'}
 function impCol(name,m,n,other){
   var s=reduce(m.events),c=s.sets[s.setNo],T=matchTitle(s),last=m.events[m.events.length-1],ob=Object.create(null);other.events.forEach(function(e){ob[e.id]=e});
-  var rest=m.events.slice(n),li=rest.slice(0,30).map(function(e){var td=ob[e.id]&&ob[e.id].at!==e.at?' <b>時間不同</b>':'';return '<li>'+esc(impEvText(s,e,m.events))+td+'<span class="muted">'+esc(impTime(e.at))+'</span></li>'}).join('');
-  return '<section class="impcol"><h3>'+name+'</h3><div class="impsc">'+c.score[T[2]]+' : '+c.score[T[3]]+'</div><p class="muted">第 '+s.setNo+' 局・最後記錄 '+esc(impTime(last&&last.at))+'</p><p>'+(rest.length?rest.length+' 筆不一樣的紀錄':'沒有多的紀錄')+'</p><ul>'+li+(rest.length>30?'<li class="muted">…還有 '+(rest.length-30)+' 筆</li>':'')+'</ul></section>';
+  var rest=m.events.slice(n),li=rest.slice(0,30).map(function(e){var td=ob[e.id]&&ob[e.id].at!==e.at?' <strong class="b8muted">時間不同</strong>':'';return '<li>'+esc(impEvText(s,e,m.events))+td+'<time>'+esc(impTime(e.at))+'</time></li>'}).join('');
+  return '<section class="b8section"><h3>'+name+'</h3><div class="b8score">'+c.score[T[2]]+' : '+c.score[T[3]]+'</div><div class="b8muted">第 '+s.setNo+' 局・最後記錄 '+esc(impTime(last&&last.at))+'</div><p>'+rest.length+' 筆分歧後事件</p><ul class="b8diff">'+li+(rest.length>30?'<li class="b8muted">…還有 '+(rest.length-30)+' 筆</li>':'')+'</ul></section>';
 }
-function impViewHtml(p,it){
-  var x=it.local,f=it.file,sh=it.n?reduce(x.events.slice(0,it.n)):null,shs=sh?(function(){var T=matchTitle(sh),c=sh.sets[sh.setNo];return '第 '+sh.setNo+' 局 '+c.score[T[2]]+':'+c.score[T[3]]})():'建立比賽前';
-  var note=it.kind==='newer'?'前 '+it.n+' 筆一樣，備份從 <b>'+esc(shs)+'</b> 之後多記了 '+(f.events.length-it.n)+' 筆。':it.kind==='split'?'前 '+it.n+' 筆一樣，從 <b>'+esc(shs)+'</b> 之後兩邊不一樣。':'比賽進度一樣（'+it.n+' 筆）。';
-  var loss=(it.localLoss?'<p class="warning">備份檔少了這台的球員姓名、職員、裁判或記事，可能是連線接手那台的紀錄。直接改用會少掉這些資料。</p>':'')+(it.fileLoss?'<p class="warning">這台少了備份檔裡的姓名等資料。少的可能是你自己刪掉的，補回前請看一下清單。</p>':'');
-  var fillA=it.kind!=='older'&&it.kind!=='same'&&it.localLoss&&impTry(f,x),fillB=it.fileLoss&&impTry(x,f),cur=p.choice[it.id],b=[];
-  if(it.kind==='newer'&&it.localLoss){if(fillA)b.push(['replacefill','改用備份檔＋補齊姓名（建議）','primary']);b.push(['replace','只改用備份檔','']);b.push(['keep','保留這台的',fillA?'':'primary'])}
-  else if(it.kind==='newer'){b.push(['replace','改用備份檔的版本（建議）','primary']);b.push(['keep','保留這台的',''])}
-  else if(it.kind==='split'){b.push(['keep','保留這台的（建議）','primary']);b.push(['replace','改用備份檔的版本','']);if(fillA)b.push(['replacefill','改用備份檔＋補齊姓名',''])}
-  else{if(fillB)b.push(['fill','補齊這台的姓名等資料（進度不變）','primary']);b.push(['keep','不補，保留這台的',fillB?'':'primary'])}
-  var cols=it.kind==='same'||it.kind==='older'?'':'<div class="impcols">'+impCol('這台',x,it.n,f)+impCol('備份檔',f,it.n,x)+'</div>';
-  return '<h2>'+esc(impTitle(x))+'</h2><p class="muted">'+esc(impWhy(it))+'・整場選一邊，不會一筆一筆混在一起</p><p class="note">'+note+'</p>'+loss+cols+
-    '<p class="muted">目前選擇：'+esc(IMP_CH[cur]||'')+'</p>'+b.map(function(q){return '<button class="'+q[2]+'" data-act="impch" data-v="'+q[0]+'">'+esc(q[1])+'</button>'}).join('')+'<button class="ghost" data-act="impview" data-v="">返回清單</button>';
-}
+function impVal(v){return Array.isArray(v)?v.length+' 人':String(v)}
+function impList(ch){return '<ul class="b8diff">'+ch.map(function(c){return '<li><strong>'+esc(c.label)+'</strong><div>空白 → '+esc(impVal(c.other))+'</div></li>'}).join('')+'</ul>'}
 function impTry(base,other){try{return impFill(base,other).changes.length>0}catch(e){return false}}
+function impViewHtml(p,it){
+  var x=it.local,f=it.file,sh=it.n?reduce(x.events.slice(0,it.n)):null,shs=sh?(function(){var T=matchTitle(sh),c=sh.sets[sh.setNo];return '第 '+sh.setNo+' 局・'+c.score[T[2]]+' : '+c.score[T[3]]})():'建立比賽前';
+  var fillA=(it.kind==='newer'||it.kind==='split')&&it.localLoss&&impTry(f,x),fillB=it.fileLoss&&(it.kind==='same'||it.kind==='older')&&impTry(x,f);
+  var title=it.kind==='split'?'比賽紀錄有分歧':it.kind==='newer'?'備份較新，需確認資料差異':'可以補齊手機資料';
+  var body='<p class="b8step">整場二選一，不逐筆合併</p><h3>'+esc(impTitle(x))+'</h3>';
+  if(it.kind==='split'||it.kind==='newer'){
+    body+='<div class="mg-notice">前 '+it.n+' 筆相同，從 <strong>'+esc(shs)+'</strong> 之後'+(it.kind==='newer'?'備份有新增紀錄':'不同')+'。</div>'+
+      (it.localLoss?'<p class="mg-notice">備份檔少了手機上的姓名等資料，可能是連線接手的版本。只改用備份會少掉這些資料。</p>':'')+
+      '<div class="b8cols">'+impCol('手機上',x,it.n,f)+impCol('備份檔',f,it.n,x)+'</div>';
+    if(fillA)body+='<section class="b8section"><h3>可補齊的資料</h3><p class="b8muted">只補同一筆紀錄裡的空白欄位，比分和順序不變。</p>'+impList(impChanges(f,x).filter(function(c){return c.mode==='fill'}))+'</section>';
+  }else{
+    body+='<div class="mg-notice">'+(it.kind==='same'?'兩份比賽進度相同，補齊不會改變比分。':'手機比賽進度較新，保留手機的比分及事件順序。')+'</div><section class="b8section"><h3>可補齊的資料</h3><p class="b8muted">只補同一筆紀錄裡的空白欄位。</p>'+(fillB?impList(impChanges(x,f).filter(function(c){return c.mode==='fill'})):'<p class="b8muted">無</p>')+'</section>';
+  }
+  var bar=impBtn('impview','返回清單','','');
+  if(it.kind==='newer'&&it.localLoss)bar+=impBtn('impch','保留手機上的','','keep')+(fillA?impBtn('impch','改用備份檔＋補齊姓名（建議）','main','replacefill'):'')+impBtn('impch','只改用備份檔','b8danger','replace');
+  else if(it.kind==='newer')bar+=impBtn('impch','保留手機上的','','keep')+impBtn('impch','改用備份檔（含名單資料）','main','replace');
+  else if(it.kind==='split')bar+=(fillA?impBtn('impch','改用備份檔＋補齊姓名','','replacefill'):'')+impBtn('impch','改用備份檔的版本','b8danger','replace')+impBtn('impch','保留手機上的（建議）','main','keep');
+  else bar+=impBtn('impch','保留手機上的','','keep')+(fillB?impBtn('impch','補齊手機資料（進度不變）','main','fill'):'');
+  return impScreen(title,body,bar);
+}
 function impStepHtml(p,st){
   var it=p.ask.filter(function(q){return q.id===st.id})[0];if(!it)return '';
   var ch=st.v==='fill'?impChanges(it.local,it.file).filter(function(c){return c.mode==='fill'}):st.v==='replacefill'?impChanges(it.file,it.local).filter(function(c){return c.mode==='fill'}):[],bk=p.bk[it.id]||{};
-  function val(v){return Array.isArray(v)?v.length+' 人':String(v)}
-  var list=ch.length?'<p>會補上 '+ch.length+' 項：</p><ul class="implist">'+ch.map(function(c){return '<li>'+esc(c.label)+'：空白 → '+esc(val(c.other))+'</li>'}).join('')+'</ul><p class="muted">空白的可能是你自己刪掉的；比分、輪轉和紀錄順序都不會變。</p>':'';
-  return '<h2>確認：'+esc(IMP_CH[st.v])+'</h2>'+(st.v==='fill'?'':'<p class="warning">這台的「'+esc(impTitle(it.local))+'」會整場換成'+(st.v==='replacefill'?'備份檔的進度（再補上這台的姓名等資料）':'備份檔的版本')+'。</p>')+list+
-    '<p>先把這台原本的這一場存成備份檔，萬一選錯還能匯回來。</p><button data-act="impbk">存下這台的這一場</button><p class="muted" role="status">'+esc(bk.msg||'')+'</p>'+
-    (bk.sent?'<label class="impok"><input type="checkbox" data-act="impbkok"'+(bk.ok?' checked':'')+'> 我已經存好這個檔案</label>':'')+
-    '<div class="row"><button data-act="impstepback">返回</button><button class="primary" data-act="impconf"'+(bk.sent&&bk.ok?'':' disabled')+'>確定</button></div>';
+  var title=st.v==='replace'?'再次確認：改用備份版本':st.v==='replacefill'?'確認改用備份並補齊資料':'確認補齊手機資料';
+  var body='<p class="b8step">'+(st.v==='fill'?'保留手機上的完整比賽進度':'採用備份檔的完整比賽進度')+(ch.length?'・補齊不改比分、輪轉或事件順序':'')+'</p>'+
+    (st.v==='replace'?'<div class="b8error">手機上這一場會整場換成備份檔的版本。'+(it.localLoss?'備份檔沒有的姓名等資料會少掉。':'')+'</div>':'')+
+    (ch.length?'<section class="b8section"><h3>將補齊 '+ch.length+' 個欄位</h3>'+impList(ch)+'</section><p class="mg-notice">空白可能是你先前刻意清除的資料。</p>':'')+
+    '<section class="b8section"><h3>1. 先存下手機原紀錄</h3><p class="b8muted">萬一選錯，可以用這個檔案匯回來。</p>'+impBtn('impbk',bk.sent?'再存一次':'存下手機原紀錄','')+(bk.msg?'<p class="'+(bk.sent?'b8muted':'b8error')+'" role="status">'+esc(bk.msg)+'</p>':'')+'</section>'+
+    '<label class="b8check"><input type="checkbox" data-act="impbkok"'+(bk.ok?' checked':'')+(bk.sent?'':' disabled')+'>2. 我已存好備份檔</label>';
+  return impScreen(title,body,impBtn('impstepback','返回比較','')+impBtn('impconf',st.v==='replace'?'確認改用備份檔':st.v==='replacefill'?'確認改用並補齊':'確認補齊',st.v==='replace'?'b8danger':'main',null,!(bk.sent&&bk.ok)));
+}
+function impTrashHtml(p,t){
+  var a=t.orig.events,b=t.file.events,n=impPrefix(a,b).n,extra=b.length-n;
+  return impScreen('最近刪除中的比賽','<p>這場比賽在「最近刪除」裡，不會因為匯入舊備份就自動救回。</p><div class="b8section"><strong>'+esc(impTitle(t.orig))+'</strong></div><p>若要救回，救回的是刪除前的版本。'+(extra>0?'備份檔多的 '+extra+' 筆不會加入。':'')+'</p>',
+    impBtn('imptrset','確認救回','','1')+impBtn('imptrset','留在最近刪除','main','0'));
 }
 function importPlanHtml(){
-  var p=ui.importPlan;if(!p)return '';var h;
-  if(p.step)h=impStepHtml(p,p.step);
-  else if(p.view){var it=p.ask.filter(function(q){return q.id===p.view})[0];h=it?impViewHtml(p,it):''}
-  if(!h){
-    var li=[],cups=p.cups.filter(cupChanged);
-    if(p.add.length||p.newer.length)li.push('比賽：'+[p.add.length?'新增 '+p.add.length+' 場':'',p.newer.length?'更新 '+p.newer.length+' 場':''].filter(Boolean).join('、'));
-    cups.forEach(function(c){var a=[];
-      if(c.isNew)a.push('新的資料夾');if(c.merged)a.push('併入這台同名的資料夾');if(c.ren)a.push('改名為「'+c.name+'」');if(c.whereNew)a.push('地點改成「'+[c.where.place,c.where.city].filter(Boolean).join('・')+'」');
-      if(c.addT)a.push('新增 '+c.addT+' 隊');if(c.addS)a.push('賽程新增 '+c.addS+' 場');if(c.updS)a.push('賽程更新 '+c.updS+' 場');if(c.delS)a.push('賽程刪除 '+c.delS+' 場');if(c.updT)a.push('更新 '+c.updT+' 隊名單');if(c.rankNew&&!c.isNew)a.push('積分的分組、名次規則');if(c.delT)a.push('刪除 '+c.delT+' 隊');
-      Object.keys(c.addR).forEach(function(k){a.push(k+'新增 '+c.addR[k]+' 位裁判')});Object.keys(c.delR).forEach(function(k){a.push(k+'刪除 '+c.delR[k]+' 位裁判')});
-      li.push('「'+c.name+'」資料夾：'+a.join('、'))});
-    var ask=p.ask.length?'<p><b>要你決定的比賽（'+p.ask.length+' 場）</b></p>'+p.ask.map(function(it){return '<div class="rrow"><span>'+esc(impTitle(it.local))+'<br><small class="muted">'+esc(impWhy(it))+'・目前：'+esc(IMP_CH[p.choice[it.id]])+'</small></span><button data-act="impview" data-v="'+esc(it.id)+'">查看</button></div>'}).join(''):'';
-    var tr=p.trash.length?'<p><b>在「最近刪除」裡的比賽（'+p.trash.length+' 場）</b></p><p class="muted">預設不救回。救回的是刪除前的版本，備份檔多的紀錄不會加進去。</p>'+p.trash.map(function(t){return '<label class="impok"><input type="checkbox" data-act="imptr" data-v="'+esc(t.id)+'"'+(t.restore?' checked':'')+'> 救回「'+esc(impTitle(t.orig))+'」</label>'}).join(''):'';
-    var sk=p.skip.length?'<p class="muted">有 '+p.skip.length+' 場'+(p.skip.some(function(s){return s.bad})?'這台的紀錄有問題或':'')+'正在連線記錄，先不匯入。</p>':'';
-    var bad=p.bad?'<p class="muted">另有 '+p.bad+' 場內容有問題，不會匯入。</p>':'';
-    var any=li.length||p.ask.length||p.trash.length;
-    if(!any)h='<h2>匯入備份</h2><p>這個檔案的內容，這台都已經有了。</p>'+sk+bad+'<button class="ghost" data-act="impcancel">關閉</button>';
-    else h='<h2>匯入前確認</h2>'+(li.length?'<p class="muted">會改這些：</p><ul class="implist">'+li.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>':'')+ask+tr+sk+bad+
-      '<button class="primary" data-act="impgo">匯入</button><button class="ghost" data-act="impcancel">取消</button>';
-  }
-  return '<div class="scrim" data-act="impcancel"></div><div class="sheet impsheet" role="dialog" aria-modal="true">'+h+'</div>';
+  var p=ui.importPlan;if(!p)return '';
+  if(p.result)return impScreen('保存失敗','<div class="b8error" role="alert">'+esc(p.result)+'</div><p>這次沒有變更任何紀錄。</p>',impBtn('impretry','返回預覽','')+impBtn('impcancel','關閉','main'));
+  if(p.step){var sh=impStepHtml(p,p.step);if(sh)return sh}
+  if(p.view){var it=p.ask.filter(function(q){return q.id===p.view})[0];if(it)return impViewHtml(p,it)}
+  if(p.tview){var tt=p.trash.filter(function(q){return q.id===p.tview})[0];if(tt)return impTrashHtml(p,tt)}
+  var li=[],cups=p.cups.filter(cupChanged);
+  if(p.add.length)li.push('新增 '+p.add.length+' 場比賽');if(p.newer.length)li.push('更新 '+p.newer.length+' 場比賽（備份較新）');
+  cups.forEach(function(c){var a=[];
+    if(c.isNew)a.push('新的資料夾');if(c.merged)a.push('併入這台同名的資料夾');if(c.ren)a.push('改名為「'+c.name+'」');if(c.whereNew)a.push('地點改成「'+[c.where.place,c.where.city].filter(Boolean).join('・')+'」');
+    if(c.addT)a.push('新增 '+c.addT+' 隊');if(c.addS)a.push('賽程新增 '+c.addS+' 場');if(c.updS)a.push('賽程更新 '+c.updS+' 場');if(c.delS)a.push('賽程刪除 '+c.delS+' 場');if(c.updT)a.push('更新 '+c.updT+' 隊名單');if(c.rankNew&&!c.isNew)a.push('積分的分組、名次規則');if(c.delT)a.push('刪除 '+c.delT+' 隊');
+    Object.keys(c.addR).forEach(function(k){a.push(k+'新增 '+c.addR[k]+' 位裁判')});Object.keys(c.delR).forEach(function(k){a.push(k+'刪除 '+c.delR[k]+' 位裁判')});
+    li.push('「'+c.name+'」資料夾：'+a.join('、'))});
+  var n=p.add.length+p.newer.length+cups.length+p.ask.filter(function(it){return p.choice[it.id]!=='keep'}).length+p.trash.filter(function(t){return t.restore}).length;
+  var any=li.length||p.ask.length||p.trash.length;
+  if(!any)return impScreen('備份匯入預覽','<p>這個檔案的內容，這台都已經有了。</p>'+(p.skip.length?'<p class="b8muted">有 '+p.skip.length+' 場正在連線記錄或紀錄有問題，先不匯入。</p>':'')+(p.bad?'<p class="b8muted">另有 '+p.bad+' 場內容有問題，不會匯入。</p>':''),impBtn('impcancel','關閉','main'));
+  var body=(li.length?'<section class="b8section"><h3>直接匯入（'+li.length+'）</h3>'+li.map(function(x){return '<div class="b8row">'+esc(x)+'</div>'}).join('')+'</section>':'')+
+    (p.ask.length?'<section class="b8section"><h3>需要你決定（'+p.ask.length+'）</h3>'+p.ask.map(function(it){return '<div class="b8row"><button type="button" class="b8rowbutton" data-act="impview" data-v="'+esc(it.id)+'"><span><strong>'+esc(impTitle(it.local))+'</strong><br><small class="b8muted">'+esc(impWhy(it))+'・'+esc(IMP_CH[p.choice[it.id]])+'・查看差異</small></span><span aria-hidden="true">›</span></button></div>'}).join('')+'</section>':'')+
+    (p.trash.length?'<section class="b8section"><h3>最近刪除（'+p.trash.length+'）</h3>'+p.trash.map(function(t){return '<div class="b8row"><button type="button" class="b8rowbutton" data-act="imptrv" data-v="'+esc(t.id)+'"><span><strong>'+esc(impTitle(t.orig))+'</strong><br><small class="b8muted">'+(t.restore?'已確認救回刪除前的版本':'預設留在最近刪除')+'</small></span><span aria-hidden="true">›</span></button></div>'}).join('')+'</section>':'')+
+    (p.skip.length?'<p class="b8muted">有 '+p.skip.length+' 場正在連線記錄或紀錄有問題，先不匯入。</p>':'')+(p.bad?'<p class="b8muted">另有 '+p.bad+' 場內容有問題，不會匯入。</p>':'');
+  return impScreen('備份匯入預覽',body,impBtn('impcancel','取消','')+impBtn('impgo','確認匯入（'+n+' 項）','main'));
 }
 /* 匯入：先留一份，存不進去就還原，不說成功 */
 function impApply(p){
@@ -7534,17 +7588,19 @@ app.addEventListener('click',function(e){
     case 'history': noteLeave(m); db.currentId=null; save(); view='history'; ui.delMatch=null; ui.selMsg=''; ui.trashAsk=null; ui.importMsg=''; ui.importAsk=null; ui.importPlan=null; ui.cupSheet=null; ui.bkSel=null; ui.bkOpt=null; break;
     case 'impkeep': ui.importAsk=null; ui.importMsg='已保留這台的資料'; break;
     case 'impcancel': ui.importPlan=null; break;
-    case 'impgo': if(!ui.importPlan)break; var iqr=impApply(ui.importPlan); ui.importPlan=null; ui.importMsg=iqr.msg; break;
+    case 'impgo': if(!ui.importPlan)break; var iqr=impApply(ui.importPlan); if(iqr.ok){ui.importPlan=null;ui.importMsg=iqr.msg}else ui.importPlan.result=iqr.msg; break;
     case 'impview': if(ui.importPlan){ui.importPlan.view=b.getAttribute('data-v')||null;ui.importPlan.step=null} break;
     case 'impch': var iqp=ui.importPlan;if(!iqp||!iqp.view)break;var iqv=b.getAttribute('data-v');if(iqv==='keep'){iqp.choice[iqp.view]='keep';iqp.view=null}else iqp.step={id:iqp.view,v:iqv}; break;
     case 'impstepback': if(ui.importPlan)ui.importPlan.step=null; break;
     case 'impbk': var iqb=ui.importPlan,iqs=iqb&&iqb.step,iqi=iqs&&iqb.ask.filter(function(q){return q.id===iqs.id})[0];if(!iqi)break;
       var iqk=iqb.bk[iqs.id]={sent:false,ok:false,msg:'正在存…'},iqm=safeReduce(iqi.local);
-      saveFile((iqm?fname(iqm,'json'):'排球記錄表_'+iqi.id+'.json').replace(/\.json$/,'_換掉前.json'),JSON.stringify({app:'volleyball-scoresheet',version:1,match:iqi.local}),'application/json',function(ok){iqk.sent=!!ok;iqk.msg=ok?'已送出。請確認檔案有存到，再勾下面的方框。':'沒有存成功（取消了，或這裡不能存檔），這次不能換。';render()});
+      saveFile((iqm?fname(iqm,'json'):'排球記錄表_'+iqi.id+'.json').replace(/\.json$/,'_換掉前.json'),JSON.stringify({app:'volleyball-scoresheet',version:1,match:iqi.local}),'application/json',function(ok){iqk.sent=!!ok;iqk.msg=ok?'已送出，請確認檔案有存到。':'未完成備份，尚未變更紀錄。';render()});
       break;
     case 'impbkok': var iqo=ui.importPlan&&ui.importPlan.step&&ui.importPlan.bk[ui.importPlan.step.id];if(iqo)iqo.ok=!iqo.ok; break;
     case 'impconf': var iqc=ui.importPlan,iqt=iqc&&iqc.step,iqq=iqt&&iqc.bk[iqt.id];if(!iqq||!iqq.sent||!iqq.ok)break;iqc.choice[iqt.id]=iqt.v;iqc.step=null;iqc.view=null; break;
-    case 'imptr': var iqx=ui.importPlan&&ui.importPlan.trash.filter(function(t){return t.id===b.getAttribute('data-v')})[0];if(iqx)iqx.restore=!iqx.restore; break;
+    case 'imptrv': if(ui.importPlan){ui.importPlan.tview=b.getAttribute('data-v');ui.importPlan.view=null;ui.importPlan.step=null} break;
+    case 'imptrset': var iqx=ui.importPlan&&ui.importPlan.trash.filter(function(t){return t.id===ui.importPlan.tview})[0];if(iqx)iqx.restore=b.getAttribute('data-v')==='1';if(ui.importPlan)ui.importPlan.tview=null; break;
+    case 'impretry': if(ui.importPlan)ui.importPlan.result=null; break;
     case 'impnew':
       var upn=(ui.importAsk||[]).length;
       (ui.importAsk||[]).forEach(function(im){db.matches=db.matches.map(function(x){return x.id===im.id?im:x})});
