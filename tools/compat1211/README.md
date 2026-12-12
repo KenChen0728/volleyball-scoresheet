@@ -73,3 +73,10 @@ node tools/compat1211/baseline.js /tmp/compat/hook.html /tmp/compat/backup.json 
   - 4 種尺寸都不會溢出。
   - 截圖在 `integ1212/mg-history/`。
 - `mg-real-1213.js` 加上篩選下拉的尺寸檢查（寬 ≥100、高 ≥44）：72a9d7d 版 14/14；70ea90b 版下拉只有 14px 寬，會被這項抓到。
+- `mg-folder-1213.js <私人 hook> <公開 hook> <backup.json> <輸出>`：第三批資料夾頁新外框（ChatGPT 258d05f renderLegacyFolder），43 項。
+  - 賽程、積分、隊伍、裁判四個分頁，裡面所有按鈕和欄位都跟原頁逐一比對，完全相同。
+  - 分頁切換、存成檔案、從首頁或「賽事與紀錄」返回都正常；XP_ON 關掉時沒有裁判分頁。
+  - 少了插槽或出錯時退回原頁；公開版維持原頁。
+  - 4 種尺寸都沒有溢出，背景撐滿整頁。
+  - 截圖在 `integ1212/mg-folder/`。
+EOF

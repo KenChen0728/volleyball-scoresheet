@@ -47,8 +47,8 @@ async function open(b,file,data,vp,dark){const c=await b.newContext({viewport:vp
  ok('M4 救回來',await T('db.matches.length')===n0);
  // M6 資料夾 → 原本的資料夾頁 → 返回
  await p.locator('.vb-management [data-act=cupopen]').first().click();await W(400);
- ok('M6 打開資料夾：用原本的資料夾頁（還沒換新）',await T('view')==='cup'&&await p.locator('.vb-management').count()===0);
- const bk=p.locator('.bar .barback').first();await bk.click();await W(400);
+ ok('M6 打開資料夾：進資料夾頁（12/13 第三批起也是新外框，分頁內容仍是原本的）',await T('view')==='cup');
+ const bk=p.locator('.vb-head [data-act=history], .bar .barback').first();await bk.click();await W(400);
  ok('M6 從資料夾返回「賽事與紀錄」',await T('view')==='history'&&await M.count()===1,await T('view'));
  // M7 新增資料夾
  await p.click('.vb-management [data-act=cupcreate]');await W(300);
