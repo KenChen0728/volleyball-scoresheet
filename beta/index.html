@@ -2509,11 +2509,62 @@ button:disabled,button.dim,.nav button:disabled,.nav button.dim{opacity:.55}
 .itbtns{display:flex;gap:8px}.itbtns button{flex:1}
 .sccapr{display:flex;align-items:center;gap:8px}.sccapn{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.sccapn label{display:flex;flex-direction:column;gap:2px;font-size:13px}.sccapn input{text-align:center;font-family:var(--num);font-size:18px}.sccaph{margin:2px 0 0;font-size:13px}.sccapr>span{flex:none;font-size:14px}.sccap{flex:1}
 </style>
+<style id="vbui-kit">/* 12/13 ChatGPT UI kit design/ui-kit-1212 70ea90b（逐字複製，只作用在 .vbui 裡面） */
+/* Scoped V2.9.7 / v0.6 design tokens. Never apply these to legacy match or paper DOM. */
+.vbui{--bg:#F0EDE7;--surface:#FAF8F3;--inset:#E6E3DC;--border:#D0CEC5;--ink:#333D42;--muted:#59646A;--primary:#416675;--on-primary:#FFFFFF;--team-a:#52788B;--team-b:#925E43;--on-a:#FFFFFF;--on-b:#FFFFFF;--warn-bg:#F5E8C8;--warn:#77500E;--danger-bg:#F6E1DE;--danger:#963C35;--ok-bg:#DFEBE1;--ok:#365B43;--control-border:#747D7E;--edge:#8EA6AC;--match:#E3EAEB;--match-border:#BFCFD2;--live:#B83E3C;--lift:0 2px 0 rgba(40,50,55,.16),0 3px 5px rgba(40,50,55,.08);color-scheme:light}
+.vbui[data-theme=dark]{--bg:#292F32;--surface:#363E42;--inset:#414B50;--border:#606C71;--ink:#F0F0EA;--muted:#C4CFD1;--primary:#A6C3CF;--on-primary:#243137;--warn-bg:#4A3D26;--warn:#F4D58D;--danger-bg:#503330;--danger:#FFB8B0;--ok-bg:#344A40;--ok:#B7E1C4;--control-border:#A3B1B4;--edge:#354B54;--match:#3B4D55;--match-border:#72868D;--live:#FFD0CA;--lift:0 2px 0 rgba(0,0,0,.40),0 3px 5px rgba(0,0,0,.22);color-scheme:dark}
+.vbui[data-palette=sage]{--bg:#E9EDE5;--surface:#F8F9F3;--inset:#DDE5D9;--border:#C5CEC1;--ink:#35423B;--muted:#53625A;--primary:#4D6B59;--team-a:#52786E;--control-border:#718076;--match:#DDE5D9;--match-border:#C5CEC1}
+.vbui[data-palette=sage][data-theme=dark]{--bg:#292F2C;--surface:#353F39;--inset:#414F45;--border:#606F64;--ink:#F0F1EA;--muted:#C6D2C9;--primary:#B4CBB8;--on-primary:#26392D;--control-border:#A3B1A8;--match:#414F45;--match-border:#606F64}
+.vbui[data-palette=slate]{--bg:#E9EBF0;--surface:#F8F8FA;--inset:#E0E4EC;--border:#C5CBD6;--ink:#333A49;--muted:#535F70;--primary:#4C6081;--team-a:#526E98;--control-border:#748093;--match:#E0E4EC;--match-border:#C5CBD6}
+.vbui[data-palette=slate][data-theme=dark]{--bg:#292D36;--surface:#363D49;--inset:#454E5D;--border:#626E7F;--ink:#F0F1F7;--muted:#C6CFDE;--primary:#B4C7E4;--on-primary:#273348;--control-border:#A3AFC2;--match:#454E5D;--match-border:#626E7F}
+.vbui,.vbui *:where(:not([data-vbui-slot] *)){box-sizing:border-box}.vbui{max-width:1280px;margin:auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;gap:13px;background:var(--bg);color:var(--ink);padding:max(8px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));font:1rem/1.45 -apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;overflow-wrap:anywhere}.vbui h1:where(:not([data-vbui-slot] *)),.vbui h2:where(:not([data-vbui-slot] *)),.vbui p:where(:not([data-vbui-slot] *)){margin:0}.vbui h1:where(:not([data-vbui-slot] *)){font-size:clamp(1.2rem,5vw,1.65rem);font-weight:750;letter-spacing:.025em}.vbui h2:where(:not([data-vbui-slot] *)){font-size:1.1rem;font-weight:740}.vbui button:where(:not([data-vbui-slot] *)),.vbui select:where(:not([data-vbui-slot] *)){font:inherit;color:inherit;margin:0;min-width:0;min-height:44px;max-width:100%;border:0;background:none;touch-action:manipulation}.vbui button:where(:not([data-vbui-slot] *)){cursor:pointer}.vbui button:disabled:where(:not([data-vbui-slot] *)){cursor:default;color:var(--muted);opacity:.72}.vbui button:focus-visible:where(:not([data-vbui-slot] *)),.vbui select:focus-visible:where(:not([data-vbui-slot] *)){outline:3px solid var(--primary);outline-offset:2px}.vbui button:active:not(:disabled):where(:not([data-vbui-slot] *)){transform:translateY(1px);filter:brightness(.96)}.vbui svg:where(:not([data-vbui-slot] *)){width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:middle}.vbui [hidden]{display:none!important}.vbui [data-vbui-slot]:empty{display:none}.vbui .vb-head{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:6px;align-items:center;text-align:center;min-height:76px;border-bottom:1px solid var(--edge);padding:4px 0 8px}.vbui .vb-icon{width:44px;height:44px;display:grid;place-items:center;border:1px solid var(--control-border);background:var(--surface);border-radius:8px}.vbui .vb-private{display:inline-block;color:#416675;background:#E3EAEB;border:1px solid #B8C8CD;border-radius:5px;font-size:11px;font-weight:650;letter-spacing:.04em;line-height:1.4;padding:3px 7px}.vbui[data-theme=dark] .vb-private{color:#C0D9E0;background:#414B50;border-color:#606C71}
+.vbui .vb-work,.vbui .vb-left,.vbui .vb-right{display:grid;gap:12px;align-content:start;min-width:0}.vbui .vb-match,.vbui .vb-primary,.vbui .vb-secondary,.vbui .vb-nav,.vbui .vb-list{border-radius:12px;border:1px solid var(--border);background:var(--surface);box-shadow:var(--lift);min-width:0}.vbui .vb-match{width:100%;text-align:left;background:var(--match);border-color:var(--match-border);padding:12px}.vbui .vb-meta,.vbui .vb-scoreline{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:6px;align-items:center;text-align:center}.vbui .vb-meta{font-size:.72rem;color:var(--muted);font-weight:650;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) minmax(0,1fr)}.vbui .vb-meta span:first-child{text-align:left}.vbui .vb-meta span:last-child{text-align:right;color:var(--primary)}.vbui .vb-live{color:var(--live)}.vbui .vb-live:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--live);margin-right:4px;vertical-align:middle}.vbui .vb-scoreline{padding:10px 0 3px}.vbui .vb-scoreline strong{min-width:0;font-size:clamp(.85rem,3.4vw,1.2rem);overflow-wrap:anywhere}.vbui .vb-scoreline b{font-size:clamp(1.65rem,7vw,2.6rem);font-variant-numeric:tabular-nums;line-height:1.2;white-space:nowrap;color:var(--primary);letter-spacing:-.04em}.vbui .vb-primary{background:var(--primary);color:var(--on-primary);min-height:48px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;padding:6px 10px}.vbui .vb-secondary{display:flex;align-items:center;justify-content:center;gap:6px;padding:6px 10px;color:var(--primary);font-weight:650}.vbui .vb-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:5px 0}.vbui .vb-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:64px;padding:5px 2px;font-size:.78rem;font-weight:650}.vbui .vb-nav button+button{border-left:1px solid var(--border)}.vbui .vb-nav svg,.vbui .vb-secondary svg{color:var(--primary)}.vbui .vb-sectionhead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;min-height:44px}.vbui .vb-sectionhead select{font-size:.78rem;font-weight:650;color:var(--primary);background:var(--surface);border:1px solid var(--control-border);border-radius:8px;max-width:100%;padding:6px;flex:0 1 auto}.vbui .vb-list{overflow:visible}.vbui .vb-row{width:100%;display:grid;grid-template-columns:minmax(48px,auto) minmax(0,1fr) 16px;gap:10px;align-items:center;min-height:64px;text-align:left;padding:10px 12px;font-size:.92rem}.vbui .vb-row+.vb-row{border-top:1px solid var(--border)}.vbui .vb-row>svg:first-child{color:var(--primary)}.vbui .vb-row>svg:last-child{width:16px;height:16px;color:var(--muted)}.vbui .vb-row small{display:block;font-size:.72rem;color:var(--muted);font-weight:500}.vbui .vb-time{font-weight:700;font-variant-numeric:tabular-nums}.vbui .vb-muted{color:var(--muted);font-weight:500}.vbui .vb-empty{text-align:center;padding:18px 12px;color:var(--muted)}.vbui .vb-all{display:flex;align-items:center;justify-content:center;gap:6px;color:var(--primary);font-size:.85rem;font-weight:650}.vbui .vb-footer{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:auto;border-top:1px solid var(--border);padding-top:4px;color:var(--muted);font-size:.72rem}.vbui .vb-notice{background:var(--warn-bg);color:var(--warn);padding:10px;border-radius:8px;font-size:.85rem}
+@media(min-width:650px){.vbui{gap:16px;padding-left:max(24px,env(safe-area-inset-left));padding-right:max(24px,env(safe-area-inset-right))}.vbui .vb-work{grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:24px}.vbui .vb-scoreline b{font-size:2.4rem}.vbui .vb-head{min-height:82px}}
+@media(min-width:1050px){.vbui{gap:22px;padding-left:36px;padding-right:36px}.vbui .vb-work{gap:36px}.vbui .vb-head{min-height:108px}.vbui .vb-match{padding:18px 20px}.vbui .vb-row{min-height:80px;padding:14px 16px}.vbui .vb-nav button{min-height:82px;font-size:.9rem}}
+@media(max-width:350px){.vbui{gap:8px;padding-left:10px;padding-right:10px}.vbui .vb-head{min-height:63px}.vbui .vb-left,.vbui .vb-right{gap:8px}.vbui .vb-row{gap:6px;padding:8px;min-height:58px}.vbui .vb-meta{font-size:.68rem}}
+@media(max-height:520px){.vbui{gap:8px}.vbui .vb-head{min-height:50px}.vbui .vb-row{min-height:48px;padding:5px 10px}.vbui .vb-left,.vbui .vb-right{gap:8px}}
+@media(prefers-reduced-motion:no-preference){.vbui .vb-live:before{animation:vb-breathe 2s ease-in-out infinite}@keyframes vb-breathe{0%,100%{opacity:1}50%{opacity:.52}}}
+.vbui .vb-cupname{font-size:.78rem;font-weight:650;color:var(--muted);text-align:center;margin-bottom:6px}.vbui .vb-head>div{min-width:0}.vbui .vb-head h1{overflow-wrap:anywhere}.vbui .vb-row>span{min-width:0}.vbui .vb-list{min-width:0}
+
+/* host：新首頁撐滿 #app（內容少時不要縮窄） */
+#app>.vbui{width:100%}
+</style>
 
 <div class="statusband" aria-hidden="true"></div>
 <div class="footband" aria-hidden="true"></div>
 <div id="app"></div>
 
+<script id="vbui-kit-js">/* 12/13 ChatGPT UI kit 70ea90b（逐字複製）。放在獨立的 script：舊瀏覽器不支援新語法時只有這段失敗，主程式沒有 VBUIKit 就用原本的首頁 */
+/* UI only. Host owns events, reduce(), navigation, authorization and persistence. */
+(function(g){'use strict';
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const key=(cup,court)=>JSON.stringify([cup,court]);
+const validDate=v=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(v||''))return false;const d=new Date(v+'T00:00:00Z');return Number.isFinite(+d)&&d.toISOString().slice(0,10)===v};
+const time=v=>/^([01]\d|2[0-3]):[0-5]\d$/.test(v||'')?v:'';
+const icons={settings:'<circle cx="12" cy="12" r="3"/><path d="M8.9 4.5l1.4-.4-.4-2h4.2l-.4 2 1.4.4 1.3.7 1.1-1.7 3 3-1.7 1.1.7 1.3.4 1.4 2-.4v4.2l-2-.4-.4 1.4-.7 1.3 1.7 1.1-3 3-1.1-1.7-1.3.7-1.4.4.4 2H9.9l.4-2-1.4-.4-1.3-.7-1.1 1.7-3-3 1.7-1.1-.7-1.3-.4-1.4-2 .4V9.9l2 .4.4-1.4.7-1.3-1.7-1.1 3-3 1.1 1.7Z"/>',plus:'<path d="M12 5v14M5 12h14"/>',folder:'<path d="M3 7a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/>',watch:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3Z"/>',share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/>',chev:'<path d="m9 5 7 7-7 7"/>',back:'<path d="m15 5-7 7 7 7"/>'};
+const icon=n=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+(icons[n]||'')+'</svg>';
+const btn=(act,label,cls='',attrs='')=>'<button type="button" class="'+cls+'" data-act="'+act+'" '+attrs+'>'+label+'</button>';
+const ident=id=>'data-id="'+esc(id)+'"';
+const palette=p=>['mist','sage','slate'].includes(p)?p:'mist';
+function project(db,api,policy={}){
+ const by=new Map(),folders=[],rows=[],duplicateIds=new Set();for(const m of db.matches){if(by.has(m.id)){duplicateIds.add(m.id);by.set(m.id,{id:m.id,cup:'',bad:true});continue}const s=api.safeReduce(m);let r={id:m.id,cup:m.cup||'',bad:!s};if(s){const T=api.matchTitle(s),c=s.sets[s.setNo],started=!!s.sets[1].started;r={...r,a:T[0],b:T[1],cupName:db.cups.find(c=>c.id===m.cup)?.name||s.info.name||'',set:s.setNo,sets:api.setsText(s),score:started&&c.started?c.score[T[2]]+' : '+c.score[T[3]]:'',started,done:api.matchOver(s),sample:!!s.info.sample,game:s.info.game||'',date:s.info.date||''}}by.set(m.id,r)}
+ const links=new Map();for(const c of db.cups){const ids=new Set([...by.values()].filter(m=>m.cup===c.id).map(m=>m.id));const detached=JSON.parse(JSON.stringify(c));const slots=api.liveSched(detached);for(const x of slots){const linked=x.mid?by.get(x.mid):null;if(linked){ids.add(linked.id);if(!links.has(linked.id))links.set(linked.id,new Set());links.get(linked.id).add(c.id)}const a=api.schedSide(detached,x,'t1'),b=api.schedSide(detached,x,'t2');const name=v=>v.set?v.name:('待定'+(v.name?'・'+v.name:''));rows.push({id:x.id,cup:c.id,cupName:c.name,court:x.court?api.courtKey(x.court):'',courtName:x.court?api.courtLbl(x.court):'未定場地',date:x.date||'',time:x.time||'',a:name(a),b:name(b),mid:x.mid||'',status:x.mid&&!linked?'關聯異常':linked?.bad?'資料異常':linked?.done?'已完成':linked&&linked.id===policy.activeId?(linked.started?'進行中':'賽前準備'):linked?'未完成':'未開始'})}folders.push({id:c.id,name:c.name,records:ids.size,schedule:slots.length,teams:api.liveTeams(detached).length,ids:[...ids],courts:[...new Map((Array.isArray(c.refs)?c.refs:[]).filter(r=>r&&!r.del&&r.court).map(r=>[api.courtKey(r.court),r.label||api.courtLbl(r.court)])).entries()].filter(([k])=>k).map(([key,label])=>({key,label}))})}
+ const active=by.get(policy.activeId),validActive=active&&!active.bad&&!active.done;const known=!duplicateIds.size&&Object.prototype.hasOwnProperty.call(policy,'activeId')&&(policy.activeId===null||!!validActive);const unfinished=[...by.values()].filter(m=>!m.bad&&!m.done&&m.id!==policy.activeId);const conflicts=[...links].filter(([id,cups])=>cups.size>1||by.get(id).cup&&!cups.has(by.get(id).cup)).map(([id])=>id);
+ return {active:known&&validActive?active:null,activeOpenSafe:policy.activeOpenSafe!==false,canStart:known&&!validActive&&policy.canStart===true,unknownSession:!known,unfinished,folders,rows,conflicts,bad:[...by.values()].filter(m=>m.bad),privateMode:policy.privateMode===true,version:policy.version||'',theme:policy.theme==='dark'?'dark':'light',palette:palette(policy.palette),detailsSafe:!duplicateIds.size&&policy.detailsSafe===true};
+}
+function scopeOptions(rows,folders=[]){const out=[{key:key(null,null),label:'全部賽事與場地'}],cups=new Map();for(const f of folders){cups.set(f.id,{label:f.name,courts:new Map((f.courts||[]).map(c=>[c.key,c.label]))})}for(const r of rows){if(!cups.has(r.cup))cups.set(r.cup,{label:r.cupName,courts:new Map()});if(!cups.get(r.cup).courts.has(r.court))cups.get(r.cup).courts.set(r.court,r.courtName)}for(const [id,c] of cups){out.push({key:key(id,null),label:c.label+'・全部場地'});for(const [court,label] of c.courts)out.push({key:key(id,court),label:c.label+'・'+label})}return out}
+function selectSchedule(rows,scope,today,folders=[]){const opts=scopeOptions(rows,folders);if(!opts.some(o=>o.key===scope))scope=opts[0].key;const [c,k]=JSON.parse(scope);const all=rows.filter(r=>(c===null||r.cup===c)&&(k===null||r.court===k));const rank={'進行中':0,'賽前準備':0,'未開始':1,'未完成':2,'已完成':3,'關聯異常':4,'資料異常':4};const order=(a,b)=>(rank[a.status]??5)-(rank[b.status]??5)||(time(a.time)||'99:99').localeCompare(time(b.time)||'99:99')||String(a.cup).localeCompare(String(b.cup))||String(a.id).localeCompare(String(b.id));const date=validDate(today)?all.map(r=>r.date).filter(d=>validDate(d)&&d>=today).sort()[0]||'':'';return {scope,opts,date,selected:all.filter(r=>date&&r.date===date).sort(order),all:all.slice().sort((a,b)=>(validDate(a.date)?a.date:'9999').localeCompare(validDate(b.date)?b.date:'9999')||order(a,b))}}
+function heading(vm,title,home){return '<header class="vb-head">'+(home?'<span></span>':btn('home',icon('back'),'vb-icon','aria-label="返回首頁"'))+'<div><h1>'+esc(title)+'</h1>'+(vm.privateMode?'<span class="vb-private">私人測試版</span>':'')+'</div>'+btn(home?'settings':'helpopen',home?icon('settings'):'?','vb-icon','aria-label="'+(home?'設定':'使用說明')+'"')+'</header>'}
+function matchCard(m,enabled=true){return btn('open',(m.cupName?'<div class="vb-cupname">'+esc(m.cupName)+'</div>':'')+'<div class="vb-meta"><span class="'+(m.started&&!m.sample?'vb-live':'')+'">'+(m.sample?'練習':m.started?'記錄中':'賽前準備中')+'</span><span>'+(m.game?'第 '+esc(m.game)+' 場・':'')+(m.started?'第 '+esc(m.set)+' 局・局數 '+esc(m.sets):'尚未開賽')+'</span><span>'+ (enabled?(m.started?'繼續記錄':'繼續準備'):'暫不可續記')+'</span></div><div class="vb-scoreline"><strong>'+esc(m.a)+'</strong><b>'+esc(m.score||'—')+'</b><strong>'+esc(m.b)+'</strong></div>','vb-match',ident(m.id)+(enabled?'':' disabled'))}
+function scheduleRow(r,safe){return btn('hscopen','<span class="vb-time">'+esc(time(r.time)||'時間未定')+'<small>'+esc(r.status)+'</small></span><span><strong>'+esc(r.a)+' <span class="vb-muted">vs</span> '+esc(r.b)+'</strong><small>'+esc(r.cupName)+'・'+esc(r.courtName)+'</small></span>'+icon('chev'),'vb-row',ident(r.id)+' data-cup="'+esc(r.cup)+'"'+(safe&&r.status!=='關聯異常'&&r.status!=='資料異常'?'':' disabled'))}
+function wrap(vm,html){return '<div class="vbui" data-palette="'+palette(vm.palette)+'" data-theme="'+(vm.theme==='dark'?'dark':'light')+'">'+html+'</div>'}
+function renderHome(vm,scope,today){const s=selectSchedule(vm.rows,scope,today,vm.folders),nav=[['history','folder','賽事與紀錄'],['shareopen','share','分享比賽'],['watchopen','watch','觀看比賽']];return wrap(vm,heading(vm,'排球電子紀錄表',true)+'<div data-vbui-slot="alerts"></div>'+(vm.bad.length?'<p class="vb-notice">有 '+vm.bad.length+' 場資料異常，請先核對或備份。</p>':'')+'<main class="vb-work"><section class="vb-left">'+(vm.active?matchCard(vm.active,vm.activeOpenSafe!==false):vm.canStart?btn('new',icon('plus')+'開始新比賽','vb-primary'):'<p class="vb-notice">'+(vm.unknownSession?'記錄工作階段尚未確認，暫不可開賽。':'目前不可開始新比賽。')+'</p>')+(vm.unfinished.length?btn('history','未完成比賽（'+vm.unfinished.length+'） '+icon('chev'),'vb-secondary'):'')+'<nav class="vb-nav" aria-label="主要功能">'+nav.map(n=>btn(n[0],icon(n[1])+n[2])).join('')+'</nav><div data-vbui-slot="legacy-tools"></div></section><section class="vb-right"><div class="vb-sectionhead"><h2>'+(s.date===today&&s.date?'今日賽程':s.date?'下次賽程・'+esc(s.date.slice(5).replace('-','/')):'尚無安排的賽程')+'</h2>'+(s.opts.length>1?'<select data-vbui-scope aria-label="賽事與場地">'+s.opts.map(o=>'<option value="'+esc(o.key)+'"'+(o.key===s.scope?' selected':'')+'>'+esc(o.label)+'</option>').join('')+'</select>':'')+'</div><div class="vb-list" data-vbui-schedule>'+ (s.selected.length?s.selected.map(r=>scheduleRow(r,vm.detailsSafe)).join(''):'<p class="vb-empty">'+(s.all.length?'沒有今日或未來已定日期的賽程':'此範圍尚無賽程')+'</p>')+'</div><button type="button" class="vb-all" data-vbui-action="all">查看全部賽程（'+s.all.length+' 場）'+icon('chev')+'</button></section></main><footer class="vb-footer">'+esc(vm.version)+' '+btn('helpopen','使用教學')+btn('about','關於')+'</footer>')}
+function renderFolders(vm){return wrap(vm,heading(vm,'賽事與紀錄',false)+'<div data-vbui-slot="alerts"></div><div class="vb-sectionhead"><h2>賽事資料夾</h2>'+btn('cupcreate','新增資料夾','vb-secondary')+'</div><div class="vb-list">'+(vm.folders.length?vm.folders.map(c=>btn('cupopen',icon('folder')+'<span><strong>'+esc(c.name)+'</strong><small>'+c.teams+' 隊・'+c.schedule+' 場賽程・'+c.records+' 場紀錄</small></span>'+icon('chev'),'vb-row',ident(c.id))).join(''):'<p class="vb-empty">尚未建立賽事資料夾</p>')+'</div>'+(vm.conflicts.length?'<p class="vb-notice">有 '+vm.conflicts.length+' 場紀錄跨資料夾關聯，請核對。</p>':'')+'<div data-vbui-slot="records"></div><div data-vbui-slot="backup"></div><div data-vbui-slot="trash"></div>')}
+function fit(root,bottom){const list=root.querySelector('[data-vbui-schedule]'),footer=root.querySelector('.vb-footer'),all=root.querySelector('.vb-all');if(!list||!footer||!all)return 0;const rows=[...list.querySelectorAll('.vb-row')];rows.forEach(r=>r.hidden=false);if(!rows.length)return 0;const px=(el,p)=>parseFloat(getComputedStyle(el)[p])||0;const limit=bottom??(window.visualViewport?window.visualViewport.offsetTop+window.visualViewport.height:window.innerHeight);const avail=limit-list.getBoundingClientRect().top-all.offsetHeight-footer.offsetHeight-px(root,'paddingBottom')-px(root,'rowGap')-px(list.parentElement,'rowGap')-2;let n=0,used=0;for(const row of rows){const h=row.getBoundingClientRect().height;if(n&&used+h>avail+.5)break;used+=h;n++}rows.forEach((r,i)=>r.hidden=i>=n);return n}
+function observeFit(root,bottom){let frame=0,dead=false;const queue=()=>{if(!dead&&!frame)frame=requestAnimationFrame(()=>{frame=0;fit(root,bottom?.())})};const ro=new ResizeObserver(queue);for(const s of ['.vb-head','.vb-left','.vb-sectionhead','.vb-all','.vb-footer','[data-vbui-slot="alerts"]']){const el=root.querySelector(s);if(el)ro.observe(el)}window.addEventListener('resize',queue);window.visualViewport?.addEventListener('resize',queue);document.fonts?.ready.then(queue);queue();return ()=>{dead=true;cancelAnimationFrame(frame);ro.disconnect();window.removeEventListener('resize',queue);window.visualViewport?.removeEventListener('resize',queue)}}
+g.VBUIKit=Object.freeze({project,selectSchedule,scopeOptions,key,renderHome,renderFolders,fit,observeFit});
+})(globalThis);
+</script>
 <script>
 (function(){
 'use strict';
@@ -3137,7 +3188,7 @@ resetUi();
 /* 比賽進行中重新開啟時直接回到比賽，其他情況回主畫面 */
 (function(){var m=current();if(!m)return;var s=safeReduce(m);if(!s){db.currentId=null;return}if(s.sets[1].started&&!matchOver(s)){view='setup';ui.page=firstPage(s)}})();
 /* 個人偏好：外觀、是否隱藏安裝提示，不屬於比賽資料 */
-var BUILD='測試版 2026.12.13.1';
+var BUILD='測試版 2026.12.13.2';
 var PREF='volleyball-prefs',prefs={};
 try{prefs=JSON.parse(localStorage.getItem(PREF))||{}}catch(e){}
 function diagText(){
@@ -4449,7 +4500,7 @@ function render(){
   if(imeOn){imeDirty=true;return}
   syncLockCheck();
   var had=kbd&&document.activeElement&&document.activeElement!==document.body,fk=had?focusKey():null;
-  paint();markSwipe();backSync();fitPaper();
+  paint();markSwipe();backSync();fitPaper();kitFit();
   if(ui.wsc){var wsc=document.querySelector('.whsc');if(wsc){wsc.scrollLeft=ui.wsc[0]*wsc.scrollWidth-wsc.clientWidth/2;wsc.scrollTop=ui.wsc[1]*wsc.scrollHeight-wsc.clientHeight/2}ui.wsc=null}
   if(ui.focusRemarks){ui.focusRemarks=false;var ta=document.querySelector('textarea[data-field="remarks"]');if(ta){ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length)}}
   if(kbd&&(had||topLayer()))restoreFocus(fk);
@@ -5639,7 +5690,40 @@ function homeExtra(g){
     out+='<section class="hsteps"><h2>開始前準備</h2><ol><li><b>建立賽事資料夾</b><span>一個盃賽一個資料夾</span></li><li><b>加入隊伍名單</b><span>報名名單可以整份貼上</span></li><li><b>新增比賽，排好賽程</b><span>比賽當天點那一場就開始記錄</span></li></ol><button data-act="cupcreate">建立賽事資料夾</button><p class="muted">不用資料夾也可以，直接按「開始新比賽」。想先練習，到「使用教學」用範例比賽。</p></section>';
   return out;
 }
+/* 12/13 新首頁（第一批整合）：私人測試版預設開；VBUIKit 沒載入或出錯就用原本的首頁 */
+var homeKit=VB_PRIVATE,homeKitErr='',kitFitOff=null;
+/* 一台一次一場（台帳 #7656400048）：已開賽、沒打完、不是練習、這台沒被別台接手 */
+function liveRecs(){return db.matches.filter(function(m){var s=safeReduce(m);return !!(s&&s.sets[1].started&&!matchOver(s)&&!s.info.sample&&!(share&&share.lost&&share.mid===m.id))}).map(function(m){return m.id})}
+function kitSafe(){return !impUnsure&&!staleTab&&!sy.pendMid&&!opMids().length&&!(wt&&wt.take&&wt.take.busy)}
+function kitScope(){if(ui.hscope!=null)return ui.hscope;var hcm={};try{hcm=JSON.parse(localStorage.getItem(KEY+'-hcourt')||'{}')||{}}catch(e){}
+  var ks=Object.keys(hcm).filter(function(k){return hcm[k]&&db.cups.some(function(c){return c.id===k})});return ks.length===1?VBUIKit.key(ks[0],courtKey(hcm[ks[0]])):VBUIKit.key(null,null)}
+function kitScopeSet(v){ui.hscope=v;try{var a=JSON.parse(v),cid=a[0];if(cid==null)return;var hcm=JSON.parse(localStorage.getItem(KEY+'-hcourt')||'{}')||{},c=db.cups.filter(function(q){return q.id===cid})[0],raw='';
+  if(a[1]!=null&&c)liveSched(c).some(function(x){if(x.court&&courtKey(x.court)===a[1]){raw=x.court;return true}});hcm[cid]=raw;localStorage.setItem(KEY+'-hcourt',JSON.stringify(hcm))}catch(e){}} /* 和原本「這台記錄哪個場地」共用同一個偏好 */
+function kitTheme(){return prefs.theme==='dark'||prefs.theme!=='light'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}
+function kitHomeHtml(){
+  var g=splitMatches(),act=liveRecs(),safe=kitSafe(),pol={canStart:act.length===0&&safe&&!licLocked(),detailsSafe:safe,activeOpenSafe:safe,privateMode:VB_PRIVATE,theme:kitTheme(),palette:'mist',version:BUILD};
+  if(act.length<2)pol.activeId=act[0]||null; /* 兩場以上（只會是舊資料）：不指定，新元件顯示「工作階段尚未確認」，不能開新比賽；下面列出全部 */
+  var vm=VBUIKit.project(db,{safeReduce:safeReduce,matchTitle:matchTitle,setsText:setsText,matchOver:matchOver,liveSched:liveSched,liveTeams:liveTeams,schedSide:schedSide,courtKey:courtKey,courtLbl:courtLbl},pol);
+  vm.unfinished=[]; /* 原本的「賽事與紀錄」只列打完的；未完成的照舊列在下面（契約審查 a） */
+  var al=inAppNote()+storageNote()+betaNoteHtml();
+  if(g.bad.length)al+='<section><h2>資料有問題的比賽</h2><p class="muted">這些比賽算不出來，打不開，其他比賽不受影響。可以先存下來，再刪除。</p><div class="rlist">'+g.bad.map(badRow).join('')+'</div></section>';
+  if(homeNote&&Date.now()<homeNote.until&&(g.live.length||homeNote.any))al+='<p class="homenote" role="status">'+esc(homeNote.t)+'</p>';
+  var rest=g.live.filter(function(x){return !(vm.active&&x.m.id===vm.active.id)});
+  var tl=rest.length?'<section><h2>'+(act.length>1?'有 '+act.length+' 場還沒打完，請先處理':'未完成')+'</h2><div class="rlist">'+rest.map(function(x){return resumeRow(x.m,x.s)}).join('')+'</div></section>':'';
+  tl+=licHomeHtml()+(licLocked()?licTrialBtns():'');
+  var real=g.live.concat(g.done).filter(function(x){return !x.s.info.sample}),nb=real.filter(function(x){return !backedUp(x.m)}).length;
+  if(real.length&&nb)tl+='<div class="bkrow"><span class="muted">有 '+nb+' 場還沒備份，備份在「賽事與紀錄」。</span></div>';
+  if(canInstall()&&!prefs.hideInstall){var pf=platform();tl+='<div class="instrow"><button class="imain" data-act="install"><strong>'+(pf==='pc'?'安裝成桌面應用程式':'加到手機主畫面')+'</strong><span class="muted">開起來像 App，沒有網路也能用</span></button><button class="rdel" data-act="installhide" aria-label="不要再提示">不用</button></div>'}
+  tl+=(offlineReady?'<p class="offok">已可離線使用</p>':'')+updLink();
+  var h=VBUIKit.renderHome(vm,kitScope(),today());
+  h=h.replace('<span class="vb-private">','<span class="vb-private private-label">'); /* 和原本的私人測試版標籤同一個 class，標籤檢查沿用 */
+  h=h.replace('<div data-vbui-slot="alerts"></div>','<div data-vbui-slot="alerts">'+al+'</div>').replace('<div data-vbui-slot="legacy-tools"></div>','<div data-vbui-slot="legacy-tools">'+tl+'</div>');
+  if(ui.hall){var sa=VBUIKit.selectSchedule(vm.rows,kitScope(),today(),vm.folders);
+    h+='<div class="scrim" data-act="hallx"></div><div class="sheet vbui-hall" role="dialog" aria-modal="true" aria-label="全部賽程"><h2>全部賽程（'+sa.all.length+' 場）</h2><div class="rlist">'+sa.all.map(function(r){return '<button class="hrow card scrow" data-act="hscopen" data-cup="'+esc(r.cup)+'" data-id="'+esc(r.id)+'"'+(safe&&r.status!=='關聯異常'&&r.status!=='資料異常'?'':' disabled')+'><span class="muted">'+esc((r.date||'日期未定')+'・'+(r.time||'時間未定')+'・'+r.cupName+'・'+r.courtName+'・'+r.status)+'</span><span class="hnames">'+esc(r.a)+' VS '+esc(r.b)+'</span></button>'}).join('')+'</div><button class="ghost" data-act="hallx">關閉</button></div>'}
+  return h}
+function kitFit(){if(kitFitOff){try{kitFitOff()}catch(e){}kitFitOff=null}var r=view==='home'&&app.querySelector('.vbui');if(r&&window.VBUIKit)try{kitFitOff=VBUIKit.observeFit(r)}catch(e){}}
 function homeHtml(){
+  if(homeKit&&window.VBUIKit&&!homeKitErr){try{return kitHomeHtml()}catch(e){homeKitErr=String(e&&e.message||e)}} /* 出錯就退回原本的首頁，這次開著的期間不再試 */
   var g=splitMatches(),inst='';
   if(canInstall()&&!prefs.hideInstall){
     var pf=platform();
@@ -7540,6 +7624,7 @@ function refreshStatus(){
   });
 }
 app.addEventListener('change',function(e){
+  if(e.target.hasAttribute&&e.target.hasAttribute('data-vbui-scope')){if(impUnsure||staleTab)return;kitScopeSet(e.target.value);render();return} /* 12/13 新首頁：賽事與場地 */
   if(e.target.id==='cup-file'){
     var cf=e.target.files[0];if(!cf)return;
     var cr=new FileReader();
@@ -7624,6 +7709,7 @@ function firstPage(s){
   return s.setNo===2?'lineup':'toss';
 }
 app.addEventListener('click',function(e){
+  var va=e.target.closest('[data-vbui-action]');if(va&&!impUnsure&&!staleTab){if(va.getAttribute('data-vbui-action')==='all')ui.hall=true;render();return} /* 12/13 新首頁 */
   var b=e.target.closest('[data-act]'); if(!b)return;
   var act=b.getAttribute('data-act'),k=b.getAttribute('data-team'),noAttr=b.getAttribute('data-no'),no=(noAttr===null||noAttr==='')?null:Number(noAttr);
   if(act==='reload'){location.reload();return}
@@ -7735,7 +7821,8 @@ app.addEventListener('click',function(e){
     case 'cupcourtf': cupView.court=b.getAttribute('data-v'); break;
     case 'hcourtpick': var hpc=db.cups.filter(function(q){return q.id===b.getAttribute('data-cup')})[0];if(hpc){cupView.id=hpc.id;ui.cupSheet={type:'hcourt',cup:hpc.id}} break;
     case 'hcourt': ui.cupSheet=null; var hcm2={};try{hcm2=JSON.parse(localStorage.getItem(KEY+'-hcourt')||'{}')||{}}catch(e){}hcm2[b.getAttribute('data-cup')]=b.getAttribute('data-v');try{localStorage.setItem(KEY+'-hcourt',JSON.stringify(hcm2))}catch(e){} break; // 每台記自己的場地
-    case 'hscopen': var hc=db.cups.filter(function(q){return q.id===b.getAttribute('data-cup')})[0],hi=hc&&schedById(hc,b.getAttribute('data-id'));if(hi){cupView={id:hc.id,div:hi.division,grp:''};ui.cupSheet={type:'scone',id:hi.id,home:true}} break;
+    case 'hallx': ui.hall=false; break;
+    case 'hscopen': ui.hall=false; var hc=db.cups.filter(function(q){return q.id===b.getAttribute('data-cup')})[0],hi=hc&&schedById(hc,b.getAttribute('data-id'));if(hi){cupView={id:hc.id,div:hi.division,grp:''};ui.cupSheet={type:'scone',id:hi.id,home:true}} break;
     case 'cupaddm': var am=db.matches.filter(function(x){return x.id===b.getAttribute('data-id')})[0]; if(am){am.cup=cupView.id;addMatchRefs(am,safeReduce(am));save()} break;
     case 'cupsave': var csl={};cupSaveParts(theCup()).forEach(function(q){if(q[3])csl[q[0]]=1});ui.cupSheet={type:'save',sel:csl}; break;
     case 'cupsvtog': if(ui.cupSheet&&ui.cupSheet.sel){var csv=b.getAttribute('data-v');if(ui.cupSheet.sel[csv])delete ui.cupSheet.sel[csv];else ui.cupSheet.sel[csv]=1} break;
@@ -8088,6 +8175,7 @@ app.addEventListener('click',function(e){
     case 'cs-no': ui.cs=false; ui.csErr=false; ui.csTime=null; ui.csWhy=null; break;
     case 'cswhy': var tw=document.getElementById('cs-time'); if(tw)ui.csTime=tw.value; ui.csWhy=b.getAttribute('data-v'); break;
     case 'cs-yes':
+      if(n===1&&!s.info.sample){var lo=liveRecs().filter(function(x){return x!==m.id});if(lo.length){ui.cs=false;ui.toast={t:'另一場比賽還在記錄中。請先打完那一場（或依裁判指示處理），才能開始這一場',until:Date.now()+6000};break}} /* 12/13 一台一次一場：開第 1 局前擋下 */
       if(n===1&&licNeed(m,s)){ui.cs=false;ui.sheet={type:'lic'};break} if(n===1)licMark(m);
       var ti=document.getElementById('cs-time');
       if(ti){if(!ti.value){ui.csErr=true;break}dispatch('INFO_SET',{field:'actual',value:ti.value});if(s.info.time)dispatch('INFO_SET',{field:'lateWhy',value:ui.csWhy||s.info.lateWhy||LATE_WHY[0]})}
