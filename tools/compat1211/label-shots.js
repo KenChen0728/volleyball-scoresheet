@@ -23,7 +23,8 @@ const check=p=>p.evaluate(()=>{const l=[...document.querySelectorAll('.private-l
   // 比賽中：標籤在上方次行，比分中線不動
   await T("db.currentId='"+base.id+"';view='setup';ui.page='play';render();''");await p.waitForTimeout(250);
   r=await check(p);const mid=await p.evaluate(()=>{const big=[...document.querySelectorAll('body *')].filter(e=>e.children.length===0&&!e.closest('.bar')&&/^\d+$/.test(e.textContent.trim())&&parseFloat(getComputedStyle(e).fontSize)>=40&&e.getClientRects().length).map(e=>{const r=e.getBoundingClientRect();return [Math.round(r.left+r.width/2),Math.round(r.top)]});const tm=[...document.querySelectorAll('.bar *')].filter(e=>/開始/.test(e.textContent)&&e.children.length<3).map(e=>{const r=e.getBoundingClientRect();return Math.round(r.right)});const h1=document.querySelector('.bar h1'),hr=h1&&h1.getBoundingClientRect(),cen=h1&&h1.classList.contains('barmid')?Math.round(hr.left+hr.width/2):null;return {big,tm:tm.slice(0,1),cen,vw:innerWidth}});
-  ok(tag+(w>=700?' 比賽畫面有標籤':' 比賽畫面（窄）不放標籤')+'、沒有蓋到按鈕、沒有橫向捲動',(w>=700?r.n>=1:r.n===0)&&!r.out&&!r.hit&&r.docW,r);
+  const where=await p.evaluate(()=>[...document.querySelectorAll('.private-label')].filter(e=>e.getClientRects().length).map(e=>e.classList.contains('pl-mid')?'mid':e.classList.contains('pl-bar')?'bar':'other'));
+  ok(tag+' 比賽畫面有一個標籤（寬：上方；窄：比分中央發球指示下方）、沒有蓋到按鈕',where.length===1&&where[0]===(w>=700?'bar':'mid')&&!r.out&&!r.hit,{where,r});
   if(sch==='light'&&(w===390||w===844||w===320||w===568))await p.screenshot({path:path.join(OUT,tag+'-play.png')});
   fs.appendFileSync(path.join(OUT,'barmid.txt'),'priv '+tag+' '+JSON.stringify(mid)+'\n');
   ok(tag+' 沒有畫面錯誤',!errs.length,errs);await c.close();
@@ -36,10 +37,17 @@ const check=p=>p.evaluate(()=>{const l=[...document.querySelectorAll('.private-l
   const pm=fs.readFileSync(path.join(OUT,'barmid.txt'),'utf8').split('\n').find(l=>l.startsWith('priv '+w+'x'+h+'-light '));const pc=pm&&JSON.parse(pm.split(' ').slice(2).join(' '));
   ok(w+'x'+h+' 大比分、球場位置、上方時間和公開版一樣，置中標題中線差 ≤1px',mid&&pc&&JSON.stringify(mid.big)===JSON.stringify(pc.big)&&JSON.stringify(mid.tm)===JSON.stringify(pc.tm)&&(mid.cen==null||Math.abs(mid.cen-pc.cen)<=1)&&mid.big.length>=2,{pub:mid,priv:pc});
   await c.close()}
+ // 觀看：窄的時候在中央發球指示下方，比分位置和公開版一樣
+ for(const [w,h] of [[320,568],[390,844],[568,320],[844,390]]){const res=[];for(const hook of [PRIV,PUB]){const {c,p,T}=await page(b,hook,w,h,'light');
+   await T("var ws=reduce(db.matches[0].events);wt={code:'ABCDEF',state:'ok',s:ws,list:db.matches[0].events,on:true,u:Date.now()};view='watch';render();''");await p.waitForTimeout(250);
+   res.push(await p.evaluate(()=>({labels:[...document.querySelectorAll('.private-label')].filter(e=>e.getClientRects().length).map(e=>e.className),
+     sc:[...document.querySelectorAll('.wsc b')].map(e=>{const r=e.getBoundingClientRect();return [Math.round(r.left),Math.round(r.top),Math.round(r.width)]}),docW:document.documentElement.scrollWidth<=innerWidth+1})));
+   if(hook===PRIV)await p.screenshot({path:path.join(OUT,w+'x'+h+'-watch.png')});await c.close()}
+  const [pv,pb]=res;ok(w+'x'+h+' 觀看：私人版有一個標籤、公開版沒有、兩邊大比分位置一樣（中央發球指示可在容器內移動）、沒有橫向捲動',pv.labels.length===1&&pb.labels.length===0&&JSON.stringify([pv.sc[0],pv.sc[2]])===JSON.stringify([pb.sc[0],pb.sc[2]])&&pv.docW,{pv,pb})}
  // 其他畫面：關於、分享、匯入、觀看
  {const {c,p,T}=await page(b,PRIV,390,844,'light');
   await T("ui.about='about';render();''");await p.waitForTimeout(150);const ab=await p.locator('.sheet.about').innerText();
-  ok('關於：版本列寫「私人測試版 · 版本」、標題是私人測試版',/私人測試版 · 測試版 \d{4}\.\d{2}\.\d{2}\.\d+/.test(ab)&&ab.includes('排球電子記錄表｜私人測試版'),ab.slice(0,300));
+  ok('關於：版本列寫「私人測試版 · 版本號」（不重複「測試版」）、標題是私人測試版',/私人測試版 · \d{4}\.\d{2}\.\d{2}\.\d+/.test(ab)&&!/私人測試版 · 測試版/.test(ab)&&ab.includes('排球電子記錄表｜私人測試版'),ab.slice(0,300));
   await p.screenshot({path:path.join(OUT,'390-about.png')});
   await T("ui.about='intro';render();''");await p.waitForTimeout(150);ok('首次說明多一句「僅供測試，請勿記錄正式比賽。」',(await p.locator('.sheet.about').innerText()).includes('僅供測試，請勿記錄正式比賽。'));
   await T("ui.about=null;render();''");

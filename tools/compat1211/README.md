@@ -37,3 +37,5 @@ node tools/compat1211/baseline.js /tmp/compat/hook.html /tmp/compat/backup.json 
 - `import-p0.js <hook> <backup.json> <輸出>`：ChatGPT P0-A／P0-B 反例 17 項（存檔狀態不明時全頁停止：記分、操作、存檔、雲端寫入都是 0；可下載、重新載入後解除；建立中／失敗的分享那場跳過；預覽後分享狀態變了就作廢；KEY 被刪掉不寫入）。
 - `label-shots.js <私人產物 hook> <公開版 hook> <backup.json> <輸出>`：「私人測試版」標籤 65 項（6 種尺寸×深淺色；公開版沒有標籤；比賽畫面大比分、球場、時間位置和公開版一樣；窄螢幕比賽上方不放）。
 - 私人產物：`python3 tools/build-private.py beta/index.html <輸出>`（VB_PRIVATE=true、拿掉正式設定、改標題；產物裡有正式字串就失敗）。
+- `import-p0b.js <hook> <backup.json> <輸出>`：ChatGPT #7651935627 的 P0-A2／B2／C 反例 16 項。假 Firebase 可以把請求卡住再放行：授權同步、接手、收回、開始分享、監聽，在停止後回來都不改資料；停止畫面（含觀看）、Esc／Tab／返回；下載的是匯入前那份；分享切換中新舊兩場都鎖；兩個真的分頁（本機 http）另一頁刪除存檔（removeItem、clear）不會復活；第一次存檔照常。
+- 舊的連線測試（t1114-sync、t1115-take、t1116-code、t1116-list）在 a36357d 和新版各跑一次，結果逐行相同（原本就有的失敗不是這次造成）。

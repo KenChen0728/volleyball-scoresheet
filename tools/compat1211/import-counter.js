@@ -148,7 +148,7 @@ const shot=(p,n)=>p.screenshot({path:path.join(OUT,n+'.png')});
  // E3 手機原版、檔案是接手版多一分 → 三個選項，建議改用備份＋補齊
  ({c,p,T}=await open(b,{matches:[C(rich)],cups:[]}));await imp(p,one(pt(clean,'x1','t1')),'e3');await click(p,'[data-act=impview]');await shot(p,'e3-compare');
  const bar3=await p.locator('.impx .b8bar button').allInnerTexts();
- ok('E3 底欄照 v0.8d 三個選項，返回在標題列',bar3.join('|')==='保留手機上的|改用備份檔＋補齊姓名（建議）|只改用備份檔'&&await p.locator('.impx .impx-back').count()===1,bar3);
+ ok('E3 底欄照 v0.8d 三個選項，返回在標題列',bar3.join('|')==='保留手機上的|改用備份檔＋補齊資料（建議）|只改用備份檔'&&await p.locator('.impx .impx-back').count()===1,bar3);
  await click(p,'[data-act=impch][data-v=replacefill]');await shot(p,'e3-step');await backupAndConfirm(p);await click(p,'[data-act=impgo]');
  ok('E3 進度用備份（多 1 分）、姓名保留',(await T("db.matches[0].events.length"))===clean.events.length+1&&(await T("db.matches[0].events.filter(function(x){return x.id==='f-n1'})[0].data.name"))==='王小明');await c.close();
  // E3b 保留手機 → 沒有可補的 → 直接回清單
@@ -170,6 +170,12 @@ const shot=(p,n)=>p.screenshot({path:path.join(OUT,n+'.png')});
  await click(p,'[data-act=impkeepopt]');await shot(p,'s1-keepopt');ok('S1 保留手機：下一頁「不補齊，保留手機」是主鍵',(await p.locator('.impx .b8bar .main').innerText())==='不補齊，保留手機');
  await click(p,'[data-act=impoptback]');await click(p,'[data-act=impbackopt]');ok('S1 改用備份：手機沒有可補給備份的 → 直接到確認頁',(await txt(p)).includes('再次確認'),await txt(p));await c.close();
  ({c,p,T}=await open(b,{matches:[pt(rich,'ph3','t2','scorer-table')],cups:[]}));await imp(p,one(pt(clean,'fi3','t1')),'s2');await click(p,'[data-act=impview]');await click(p,'[data-act=impbackopt]');await shot(p,'s2-backopt');
- ok('S2 改用備份：下一頁「改用備份檔＋補齊姓名」是主鍵、「只改用備份檔」紅字',(await p.locator('.impx .b8bar .main').innerText())==='改用備份檔＋補齊姓名'&&(await p.locator('.impx .b8bar .b8danger').innerText())==='只改用備份檔');await c.close();
+ ok('S2 改用備份：下一頁「改用備份檔＋補齊資料」是主鍵、「只改用備份檔」紅字',(await p.locator('.impx .b8bar .main').innerText())==='改用備份檔＋補齊資料'&&(await p.locator('.impx .b8bar .b8danger').innerText())==='只改用備份檔');await c.close();
 
+ // N 名冊同人數同姓名、只有備註不同：兩邊都列出備註；特殊字元有跳脫；兩方向都可補時的說明
+ ({c,p,T}=await open(b,{matches:[],cups:[]}));
+ const bk=await T("impList([{label:'範例藍隊・名冊',base:[{no:1,name:'王小明',note:'A'},{no:2,name:'<b>x</b>'}],other:[{no:1,name:'王小明',note:'B'},{no:2,name:'<b>x</b>'}],mode:'different'}],true)");
+ ok('N 名冊只有備註不同：兩邊的備註都看得到、特殊字元有跳脫',bk.includes('備註：A')&&bk.includes('備註：B')&&bk.includes('&lt;b&gt;')&&!bk.includes('<b>x'),bk.slice(0,300));
+ const pv=await T("impPrivacy({localLoss:true,fileLoss:true},{phone:[1,2],file:[3]})");
+ ok('N 兩方向都有可補：說明寫「兩個版本合計有 3 個空白欄位可選擇補齊」',pv.includes('兩個版本合計有 3 個空白欄位可選擇補齊'),pv);await c.close();
  console.log('import-counter',pass,'ok',fail,'fail');await b.close();process.exitCode=fail?1:0})().catch(e=>{console.log('ERR',e.message.slice(0,500));process.exitCode=1});
