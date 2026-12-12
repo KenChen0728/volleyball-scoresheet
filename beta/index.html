@@ -1339,6 +1339,7 @@ button.dim{opacity:.45}
 .ftag{font-style:normal;font-weight:700;color:var(--ink);background:var(--soft);border-radius:6px;padding:1px 6px;margin-right:6px;font-size:12px}
 .ftag.none{color:var(--muted);font-weight:600}
 .implist{margin:2px 0 6px;padding-left:20px;display:flex;flex-direction:column;gap:4px;font-size:15px;line-height:1.45}
+.impcols{display:grid;grid-template-columns:1fr 1fr;gap:8px}.impcol{border:1px solid var(--line);border-radius:var(--r);padding:8px 10px;min-width:0}.impcol h3{margin:0;font-size:15px}.impcol ul{margin:6px 0 0;padding-left:18px;font-size:14px;line-height:1.45}.impcol li span{display:block;font-size:12px}.impsc{font-size:24px;font-weight:700}label.impok{display:flex;flex-direction:row;gap:10px;align-items:center;justify-content:flex-start;min-height:44px;font-size:15px;color:var(--ink)}label.impok input{width:22px;height:22px;margin:0;flex:none}
 .folderrow{display:flex;align-items:center;gap:10px}
 .folderrow>span{flex:none;font-size:14px;color:var(--muted)}
 .folderrow button{flex:1;min-width:0;min-height:44px;justify-content:space-between;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -3045,7 +3046,7 @@ resetUi();
 /* 比賽進行中重新開啟時直接回到比賽，其他情況回主畫面 */
 (function(){var m=current();if(!m)return;var s=safeReduce(m);if(!s){db.currentId=null;return}if(s.sets[1].started&&!matchOver(s)){view='setup';ui.page=firstPage(s)}})();
 /* 個人偏好：外觀、是否隱藏安裝提示，不屬於比賽資料 */
-var BUILD='測試版 2026.12.09.4';
+var BUILD='測試版 2026.12.12.1';
 var PREF='volleyball-prefs',prefs={};
 try{prefs=JSON.parse(localStorage.getItem(PREF))||{}}catch(e){}
 function diagText(){
@@ -4636,7 +4637,7 @@ function teamText(t){
 /* 選隊伍時：名冊（全部報名的背號和姓名）留著查姓名，出賽名單、隊長、自由球員先空著 */
 function bookSnap(team){var s=JSON.parse(JSON.stringify(team||emptyTeam())),by={},nn=[];
   (team&&Array.isArray(team.book)?team.book:[]).concat(team&&team.players||[]).forEach(function(p){if(!p)return;if(typeof p.no==='number'){var bo=by[p.no];by[p.no]={no:p.no,name:p.name||(bo&&bo.name)||''};var bnt=p.note||(bo&&bo.note)||'';if(bnt)by[p.no].note=bnt}else if(p.name&&!nn.some(function(q){return q.name===p.name}))nn.push({no:null,name:p.name})});
-  s.book=Object.keys(by).map(function(n){return by[n]}).sort(function(a,b){return a.no-b.no}).concat(nn.filter(function(q){return !Object.keys(by).some(function(n){return by[n].name===q.name})}));s.players=[];s.liberos=[];s.captain=null;s.locked=false;return s}
+  s.book=Object.keys(by).map(function(n){return by[n]}).sort(function(a,b){return a.no-b.no}).concat(nn.filter(function(q){return !Object.keys(by).some(function(n){return by[n].name===q.name})}));s.players=[];s.liberos=[];s.captain=null;s.locked=false;delete s.capOrder;return s} // 12/12 上一場指定的場上隊長不帶到下一場（家人回饋）
 /* 這場比賽的隊伍在資料夾裡的那一隊（照隊名，同男女組優先）：改名冊、補姓名用 */
 function cupTeamFor(m,s,k){var c=m&&m.cup?db.cups.filter(function(q){return q.id===m.cup})[0]:null,nm=String(s.teams[k].name||'').trim();if(!c||!nm)return null;
   var ts=liveTeams(c).filter(function(x){return String(x.team.name||'').trim()===nm});return ts.filter(function(x){return x.division===s.info.division})[0]||ts[0]||null}
@@ -4755,20 +4756,181 @@ function applyCups(plans){
   return n;
 }
 function cupChanged(c){return c.merged||c.isNew||c.ren||c.whereNew||c.rankNew||c.addT||c.updT||c.delT||c.addS||c.updS||c.delS||Object.keys(c.addR).length||Object.keys(c.delR).length}
+/* ========== 12/12 匯入備份：照事件編號一筆一筆比（v0.8a～d 原型驗證過的規則，三方確認） ==========
+   不覆蓋不同的紀錄；兩邊不一樣時給人看差在哪、整場選一邊；連線接手的版本沒有姓名，可以補回去。
+   只用原本的事件和 reduce()，不改存檔格式、不新增比賽編號、不逐筆合併得分。 */
+function impBlank(v){return v==null||v===''}
+function impCanon(x){if(x===null||typeof x!=='object')return JSON.stringify(x);if(Array.isArray(x))return '['+x.map(impCanon).join(',')+']';return '{'+Object.keys(x).sort().map(function(k){return JSON.stringify(k)+':'+impCanon(x[k])}).join(',')+'}'}
+function impGet(o,p){for(var i=0;i<p.length;i++){if(o==null)return undefined;o=o[p[i]]}return o}
+/* 同一筆事件比內容：不比 device、seq、matchId（連線傳送會改）；連線清掉的欄位（姓名、職員、裁判、記事）一邊空白算相同，並記下哪邊少了 */
+function impPair(a,b){
+  var x=JSON.parse(JSON.stringify(a)),y=JSON.parse(JSON.stringify(b)),r={localLoss:false,fileLoss:false};
+  ['device','seq','matchId'].forEach(function(k){delete x[k];delete y[k]});
+  function fld(p,q,k,empty){empty=empty||impBlank;if(!p||!q||typeof p!=='object'||typeof q!=='object')return;var u=p[k],v=q[k];
+    if(empty(u)&&empty(v)){delete p[k];delete q[k]}else if(empty(v)&&!empty(u)){r.localLoss=true;delete p[k];delete q[k]}else if(empty(u)&&!empty(v)){r.fileLoss=true;delete p[k];delete q[k]}}
+  var p=x.data,q=y.data;
+  if(x.type===y.type&&p&&q){
+    if(x.type==='PLAYER_NAME_SET')fld(p,q,'name');
+    else if(x.type==='STAFF_SET')fld(p,q,'value');
+    else if(x.type==='INFO_SET'){if(p.field===q.field&&SYNC_HIDE.indexOf(p.field)>=0)fld(p,q,'value')}
+    else if(x.type==='MATCH_CREATED')SYNC_HIDE.forEach(function(k){fld(p.info,q.info,k)});
+    else if(x.type==='TEAM_IMPORTED'){var u=p.snapshot,v=q.snapshot;if(u&&v){
+      if(Array.isArray(u.players)&&Array.isArray(v.players)&&u.players.length===v.players.length)u.players.forEach(function(z,i){var w=v.players[i];if(z&&w&&z.no===w.no){fld(z,w,'name');fld(z,w,'note')}});
+      if(u.staff&&v.staff)Object.keys(Object.assign({},u.staff,v.staff)).forEach(function(k){fld(u.staff,v.staff,k)});
+      fld(u,v,'book',function(z){return z==null||Array.isArray(z)&&!z.length})}}
+  }
+  r.equal=impCanon(x)===impCanon(y);return r;
+}
+function impPrefix(a,b){
+  var n=0,lo=false,fi=false,p,i,by=Object.create(null);
+  while(n<a.length&&n<b.length&&a[n].id===b[n].id){p=impPair(a[n],b[n]);if(!p.equal)break;lo=lo||p.localLoss;fi=fi||p.fileLoss;n++}
+  b.forEach(function(e){by[e.id]=e});
+  for(i=n;i<a.length;i++)if(by[a[i].id]){p=impPair(a[i],by[a[i].id]);lo=lo||p.localLoss;fi=fi||p.fileLoss}
+  return {n:n,localLoss:lo,fileLoss:fi};
+}
+/* 名單補齊：只補「同一筆事件、這邊空白、另一邊有值」，而且這筆事件其他內容（含時間）完全一樣才補 */
+function impCore(e){var x=JSON.parse(syncClean(e));delete x.seq;delete x.matchId;if(x.type==='TEAM_IMPORTED'&&x.data&&x.data.snapshot){delete x.data.snapshot.staff;delete x.data.snapshot.book}return impCanon(x)}
+function impFields(a,b,s){
+  if(a.id!==b.id||a.type!==b.type||!a.data||!b.data||a.data.team!==b.data.team||a.data.no!==b.data.no||a.data.field!==b.data.field)return [];
+  var ok=impCore(a)===impCore(b),f=[],d=a.data,q=b.data,tn=d.team?tName(s,d.team)+'・':'';
+  function add(path,label,book){var u=impGet(a,path),v=impGet(b,path),bl=book?function(z){return z==null||Array.isArray(z)&&!z.length}:impBlank,val=book?Array.isArray:function(z){return typeof z==='string'};
+    if(bl(u)&&bl(v))return;if((!bl(u)&&!val(u))||(!bl(v)&&!val(v)))return;if(impCanon(u)===impCanon(v)||!ok&&(bl(u)||bl(v)))return;
+    f.push({id:a.id,path:path,label:label,base:u,other:v,mode:bl(u)?'fill':bl(v)?'otherMissing':'different'})}
+  var STN={coach:'教練',execCoach:'執行教練',teacher:'隨隊教師',leader:'領隊',manager:'管理'},INN={};REFS.forEach(function(x){INN[x[0]]=x[1]});INN.remarks='記事';
+  if(a.type==='PLAYER_NAME_SET')add(['data','name'],tn+d.no+' 號姓名');
+  else if(a.type==='STAFF_SET')add(['data','value'],tn+(STN[d.field]||d.field));
+  else if(a.type==='INFO_SET'){if(SYNC_HIDE.indexOf(d.field)>=0)add(['data','value'],INN[d.field]||d.field)}
+  else if(a.type==='MATCH_CREATED'){if(d.info&&q.info)SYNC_HIDE.forEach(function(k){add(['data','info',k],INN[k]||k)})}
+  else if(a.type==='TEAM_IMPORTED'){var u=d.snapshot,v=q.snapshot;if(u&&v){var P=['data','snapshot'];
+    if(Array.isArray(u.players)&&Array.isArray(v.players)&&u.players.length===v.players.length)u.players.forEach(function(z,i){var w=v.players[i];if(z&&w&&z.no===w.no){add(P.concat(['players',i,'name']),tn+z.no+' 號姓名');add(P.concat(['players',i,'note']),tn+z.no+' 號備註')}});
+    if(u.staff&&v.staff)Object.keys(Object.assign({},u.staff,v.staff)).forEach(function(k){add(P.concat(['staff',k]),tn+(STN[k]||k))});
+    add(P.concat(['book']),tn+'名冊',true)}}
+  return f;
+}
+function impChanges(base,other){var by=Object.create(null),s=safeReduce(base);if(!s)return [];other.events.forEach(function(e){by[e.id]=e});var out=[];base.events.forEach(function(e){if(by[e.id])out=out.concat(impFields(e,by[e.id],s))});return out}
+function impProgress(m){var s=reduce(m.events);delete s.log;SYNC_HIDE.forEach(function(k){delete s.info[k]});['t1','t2'].forEach(function(k){var t=s.teams[k];delete t.book;delete t.staff;(t.players||[]).concat(t.entry||[]).forEach(function(p){if(p){delete p.name;delete p.note}})});return impCanon(s)}
+function impFill(base,other){
+  var ch=impChanges(base,other).filter(function(c){return c.mode==='fill'}),m=JSON.parse(JSON.stringify(base)),by=Object.create(null);
+  m.events.forEach(function(e){by[e.id]=e});
+  ch.forEach(function(c){var t=impGet(by[c.id],c.path.slice(0,-1));if(t)t[c.path[c.path.length-1]]=JSON.parse(JSON.stringify(c.other))});
+  if(!validMatch(m)||impProgress(m)!==impProgress(base)||impCanon(m.events.map(impCore))!==impCanon(base.events.map(impCore)))throw new Error('補齊後比賽進度不一致');
+  return {match:m,changes:ch};
+}
+/* 不能匯入的狀態：寫進去會蓋掉東西或根本存不進去 */
+function impGuard(){
+  if(staleTab)return '另一個分頁剛改過資料。請重新整理這一頁再匯入。';
+  if(keepRaw)return '這台原本的資料讀不出來，為了不蓋掉它，現在不能匯入。';
+  if(memoryOnly)return saveFull?'這台裝置的空間滿了，匯入也存不進去。請先備份，再刪除不需要的舊比賽。':'這個瀏覽器目前無法存資料，匯入也存不進去。';
+  return '';
+}
+function impLocked(id){return !!(share&&share.mid===id&&(share.made||share.lost))} // 這台正在連線傳送或已被接手的比賽
+function impSig(m){var e=m.events[m.events.length-1];return m.events.length+'|'+(e&&e.id)}
+/* 讀檔後分類 */
+function impClassify(list){
+  var cnt=Object.create(null),out={add:[],newer:[],ask:[],skip:[],trash:[],same:0,bad:0,choice:{},bk:{},sig:{}};
+  list.forEach(function(im){if(im&&typeof im.id==='string')cnt[im.id]=(cnt[im.id]||0)+1});
+  list.forEach(function(im){
+    if(!im||typeof im.id!=='string'||cnt[im.id]>1||!validMatch(im)){out.bad++;return}
+    var seen=Object.create(null);if(im.events.some(function(e){if(seen[e.id])return true;seen[e.id]=1}))return out.bad++;
+    var x=db.matches.filter(function(q){return q.id===im.id})[0];
+    if(impLocked(im.id)){out.skip.push({id:im.id,file:im});return}
+    if(!x){var t=db.trash.filter(function(q){return q.id===im.id})[0];if(t){out.trash.push({id:im.id,file:im,orig:t,restore:false});return}out.add.push(im);return}
+    if(!safeReduce(x)){out.skip.push({id:im.id,file:im,bad:true});return}
+    var r=impPrefix(x.events,im.events),a=x.events.length,b=im.events.length,kind=r.n===a&&r.n===b?'same':r.n===a?'newer':r.n===b?'older':'split';
+    var it={id:im.id,kind:kind,n:r.n,localLoss:r.localLoss,fileLoss:r.fileLoss,local:x,file:im};out.sig[im.id]=impSig(x);
+    if(kind==='newer'&&!r.localLoss&&!r.fileLoss){out.newer.push(im);return}
+    if(kind==='split'||kind==='newer'||r.fileLoss){out.ask.push(it);out.choice[im.id]='keep';return}
+    out.same++;
+  });
+  return out;
+}
+function impTitle(m){var s=safeReduce(m);if(!s)return '這場比賽';var T=matchTitle(s);return T[0]+' VS '+T[1]}
+function impWhy(it){return it.kind==='split'?'兩邊紀錄不一樣':it.kind==='newer'?(it.localLoss?'備份比較新，但少了姓名等資料':'備份比較新，還多了這台空白的姓名等資料'):'這台少了姓名等資料'}
+var IMP_CH={keep:'保留這台的',replace:'改用備份檔',replacefill:'改用備份檔＋補齊姓名',fill:'補齊這台的姓名等資料'};
+function impEvText(s,e,all){
+  function find(id){return all.filter(function(x){return x.id===id&&x!==e})[0]}
+  function lab(x){return x?(x.type==='AMEND'?(x.data.note||'更正紀錄'):undoText(s,x)):''}
+  if(e.type==='UNDO'){var u=find(e.data.target);return u?'復原：'+lab(u):'復原（復原的那筆不在這份紀錄裡）'}
+  if(e.type==='AMEND'){var d=e.data,t=d.target&&find(d.target);if(d.ins)return '補記：'+(d.note||undoText(s,{type:d.ins.type,data:d.ins.data}));return '更正：'+(d.note||((d.del?'刪除 ':'')+(t?lab(t):'')))}
+  if(e.type==='MATCH_CREATED')return '建立比賽';if(e.type==='SET_ENDED')return '這局結束';if(e.type==='SET_ADVANCED')return '進入下一局';
+  var t2=undoText(s,e);return t2==='上一步'?'其他紀錄':t2;
+}
+function impTime(at){var d=new Date(at);return isNaN(d)?'時間不明':(d.getMonth()+1)+'/'+d.getDate()+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+':'+('0'+d.getSeconds()).slice(-2)}
+function impCol(name,m,n,other){
+  var s=reduce(m.events),c=s.sets[s.setNo],T=matchTitle(s),last=m.events[m.events.length-1],ob=Object.create(null);other.events.forEach(function(e){ob[e.id]=e});
+  var rest=m.events.slice(n),li=rest.slice(0,30).map(function(e){var td=ob[e.id]&&ob[e.id].at!==e.at?' <b>時間不同</b>':'';return '<li>'+esc(impEvText(s,e,m.events))+td+'<span class="muted">'+esc(impTime(e.at))+'</span></li>'}).join('');
+  return '<section class="impcol"><h3>'+name+'</h3><div class="impsc">'+c.score[T[2]]+' : '+c.score[T[3]]+'</div><p class="muted">第 '+s.setNo+' 局・最後記錄 '+esc(impTime(last&&last.at))+'</p><p>'+(rest.length?rest.length+' 筆不一樣的紀錄':'沒有多的紀錄')+'</p><ul>'+li+(rest.length>30?'<li class="muted">…還有 '+(rest.length-30)+' 筆</li>':'')+'</ul></section>';
+}
+function impViewHtml(p,it){
+  var x=it.local,f=it.file,sh=it.n?reduce(x.events.slice(0,it.n)):null,shs=sh?(function(){var T=matchTitle(sh),c=sh.sets[sh.setNo];return '第 '+sh.setNo+' 局 '+c.score[T[2]]+':'+c.score[T[3]]})():'建立比賽前';
+  var note=it.kind==='newer'?'前 '+it.n+' 筆一樣，備份從 <b>'+esc(shs)+'</b> 之後多記了 '+(f.events.length-it.n)+' 筆。':it.kind==='split'?'前 '+it.n+' 筆一樣，從 <b>'+esc(shs)+'</b> 之後兩邊不一樣。':'比賽進度一樣（'+it.n+' 筆）。';
+  var loss=(it.localLoss?'<p class="warning">備份檔少了這台的球員姓名、職員、裁判或記事，可能是連線接手那台的紀錄。直接改用會少掉這些資料。</p>':'')+(it.fileLoss?'<p class="warning">這台少了備份檔裡的姓名等資料。少的可能是你自己刪掉的，補回前請看一下清單。</p>':'');
+  var fillA=it.kind!=='older'&&it.kind!=='same'&&it.localLoss&&impTry(f,x),fillB=it.fileLoss&&impTry(x,f),cur=p.choice[it.id],b=[];
+  if(it.kind==='newer'&&it.localLoss){if(fillA)b.push(['replacefill','改用備份檔＋補齊姓名（建議）','primary']);b.push(['replace','只改用備份檔','']);b.push(['keep','保留這台的',fillA?'':'primary'])}
+  else if(it.kind==='newer'){b.push(['replace','改用備份檔的版本（建議）','primary']);b.push(['keep','保留這台的',''])}
+  else if(it.kind==='split'){b.push(['keep','保留這台的（建議）','primary']);b.push(['replace','改用備份檔的版本','']);if(fillA)b.push(['replacefill','改用備份檔＋補齊姓名',''])}
+  else{if(fillB)b.push(['fill','補齊這台的姓名等資料（進度不變）','primary']);b.push(['keep','不補，保留這台的',fillB?'':'primary'])}
+  var cols=it.kind==='same'||it.kind==='older'?'':'<div class="impcols">'+impCol('這台',x,it.n,f)+impCol('備份檔',f,it.n,x)+'</div>';
+  return '<h2>'+esc(impTitle(x))+'</h2><p class="muted">'+esc(impWhy(it))+'・整場選一邊，不會一筆一筆混在一起</p><p class="note">'+note+'</p>'+loss+cols+
+    '<p class="muted">目前選擇：'+esc(IMP_CH[cur]||'')+'</p>'+b.map(function(q){return '<button class="'+q[2]+'" data-act="impch" data-v="'+q[0]+'">'+esc(q[1])+'</button>'}).join('')+'<button class="ghost" data-act="impview" data-v="">返回清單</button>';
+}
+function impTry(base,other){try{return impFill(base,other).changes.length>0}catch(e){return false}}
+function impStepHtml(p,st){
+  var it=p.ask.filter(function(q){return q.id===st.id})[0];if(!it)return '';
+  var ch=st.v==='fill'?impChanges(it.local,it.file).filter(function(c){return c.mode==='fill'}):st.v==='replacefill'?impChanges(it.file,it.local).filter(function(c){return c.mode==='fill'}):[],bk=p.bk[it.id]||{};
+  function val(v){return Array.isArray(v)?v.length+' 人':String(v)}
+  var list=ch.length?'<p>會補上 '+ch.length+' 項：</p><ul class="implist">'+ch.map(function(c){return '<li>'+esc(c.label)+'：空白 → '+esc(val(c.other))+'</li>'}).join('')+'</ul><p class="muted">空白的可能是你自己刪掉的；比分、輪轉和紀錄順序都不會變。</p>':'';
+  return '<h2>確認：'+esc(IMP_CH[st.v])+'</h2>'+(st.v==='fill'?'':'<p class="warning">這台的「'+esc(impTitle(it.local))+'」會整場換成'+(st.v==='replacefill'?'備份檔的進度（再補上這台的姓名等資料）':'備份檔的版本')+'。</p>')+list+
+    '<p>先把這台原本的這一場存成備份檔，萬一選錯還能匯回來。</p><button data-act="impbk">存下這台的這一場</button><p class="muted" role="status">'+esc(bk.msg||'')+'</p>'+
+    (bk.sent?'<label class="impok"><input type="checkbox" data-act="impbkok"'+(bk.ok?' checked':'')+'> 我已經存好這個檔案</label>':'')+
+    '<div class="row"><button data-act="impstepback">返回</button><button class="primary" data-act="impconf"'+(bk.sent&&bk.ok?'':' disabled')+'>確定</button></div>';
+}
 function importPlanHtml(){
-  var p=ui.importPlan;if(!p)return '';
-  var li=[],cups=p.cups.filter(cupChanged);
-  if(p.add.length||p.newer.length)li.push('比賽：'+[p.add.length?'新增 '+p.add.length+' 場':'',p.newer.length?'更新 '+p.newer.length+' 場':''].filter(Boolean).join('、'));
-  cups.forEach(function(c){var a=[];
-    if(c.isNew)a.push('新的資料夾');if(c.merged)a.push('併入這台同名的資料夾');if(c.ren)a.push('改名為「'+c.name+'」');if(c.whereNew)a.push('地點改成「'+[c.where.place,c.where.city].filter(Boolean).join('・')+'」');
-    if(c.addT)a.push('新增 '+c.addT+' 隊');if(c.addS)a.push('賽程新增 '+c.addS+' 場');if(c.updS)a.push('賽程更新 '+c.updS+' 場');if(c.delS)a.push('賽程刪除 '+c.delS+' 場');if(c.updT)a.push('更新 '+c.updT+' 隊名單');if(c.rankNew&&!c.isNew)a.push('積分的分組、名次規則');if(c.delT)a.push('刪除 '+c.delT+' 隊');
-    Object.keys(c.addR).forEach(function(k){a.push(k+'新增 '+c.addR[k]+' 位裁判')});Object.keys(c.delR).forEach(function(k){a.push(k+'刪除 '+c.delR[k]+' 位裁判')});
-    li.push('「'+c.name+'」資料夾：'+a.join('、'))});
-  var bad=p.bad?'<p class="muted">另有 '+p.bad+' 場內容有問題，不會匯入。</p>':'',h;
-  if(!li.length)h='<h2>匯入備份</h2><p>這個檔案的內容，這台都已經有了。</p>'+bad+'<button class="ghost" data-act="impcancel">關閉</button>';
-  else h='<h2>匯入前確認</h2><p class="muted">會改這些：</p><ul class="implist">'+li.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>'+(p.lost?'<p class="warning">有 '+p.lost+' 場比賽，這台有幾筆紀錄不在檔案裡，更新後會不見。</p>':'')+bad+
-    '<button class="primary" data-act="impgo">匯入</button>'+(p.newer.length?'<button data-act="impgo" data-v="keep">已經有的比賽保留這台的，其他照常匯入</button>':'')+'<button class="ghost" data-act="impcancel">取消</button>';
-  return '<div class="scrim" data-act="impcancel"></div><div class="sheet" role="dialog" aria-modal="true">'+h+'</div>';
+  var p=ui.importPlan;if(!p)return '';var h;
+  if(p.step)h=impStepHtml(p,p.step);
+  else if(p.view){var it=p.ask.filter(function(q){return q.id===p.view})[0];h=it?impViewHtml(p,it):''}
+  if(!h){
+    var li=[],cups=p.cups.filter(cupChanged);
+    if(p.add.length||p.newer.length)li.push('比賽：'+[p.add.length?'新增 '+p.add.length+' 場':'',p.newer.length?'更新 '+p.newer.length+' 場':''].filter(Boolean).join('、'));
+    cups.forEach(function(c){var a=[];
+      if(c.isNew)a.push('新的資料夾');if(c.merged)a.push('併入這台同名的資料夾');if(c.ren)a.push('改名為「'+c.name+'」');if(c.whereNew)a.push('地點改成「'+[c.where.place,c.where.city].filter(Boolean).join('・')+'」');
+      if(c.addT)a.push('新增 '+c.addT+' 隊');if(c.addS)a.push('賽程新增 '+c.addS+' 場');if(c.updS)a.push('賽程更新 '+c.updS+' 場');if(c.delS)a.push('賽程刪除 '+c.delS+' 場');if(c.updT)a.push('更新 '+c.updT+' 隊名單');if(c.rankNew&&!c.isNew)a.push('積分的分組、名次規則');if(c.delT)a.push('刪除 '+c.delT+' 隊');
+      Object.keys(c.addR).forEach(function(k){a.push(k+'新增 '+c.addR[k]+' 位裁判')});Object.keys(c.delR).forEach(function(k){a.push(k+'刪除 '+c.delR[k]+' 位裁判')});
+      li.push('「'+c.name+'」資料夾：'+a.join('、'))});
+    var ask=p.ask.length?'<p><b>要你決定的比賽（'+p.ask.length+' 場）</b></p>'+p.ask.map(function(it){return '<div class="rrow"><span>'+esc(impTitle(it.local))+'<br><small class="muted">'+esc(impWhy(it))+'・目前：'+esc(IMP_CH[p.choice[it.id]])+'</small></span><button data-act="impview" data-v="'+esc(it.id)+'">查看</button></div>'}).join(''):'';
+    var tr=p.trash.length?'<p><b>在「最近刪除」裡的比賽（'+p.trash.length+' 場）</b></p><p class="muted">預設不救回。救回的是刪除前的版本，備份檔多的紀錄不會加進去。</p>'+p.trash.map(function(t){return '<label class="impok"><input type="checkbox" data-act="imptr" data-v="'+esc(t.id)+'"'+(t.restore?' checked':'')+'> 救回「'+esc(impTitle(t.orig))+'」</label>'}).join(''):'';
+    var sk=p.skip.length?'<p class="muted">有 '+p.skip.length+' 場'+(p.skip.some(function(s){return s.bad})?'這台的紀錄有問題或':'')+'正在連線記錄，先不匯入。</p>':'';
+    var bad=p.bad?'<p class="muted">另有 '+p.bad+' 場內容有問題，不會匯入。</p>':'';
+    var any=li.length||p.ask.length||p.trash.length;
+    if(!any)h='<h2>匯入備份</h2><p>這個檔案的內容，這台都已經有了。</p>'+sk+bad+'<button class="ghost" data-act="impcancel">關閉</button>';
+    else h='<h2>匯入前確認</h2>'+(li.length?'<p class="muted">會改這些：</p><ul class="implist">'+li.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>':'')+ask+tr+sk+bad+
+      '<button class="primary" data-act="impgo">匯入</button><button class="ghost" data-act="impcancel">取消</button>';
+  }
+  return '<div class="scrim" data-act="impcancel"></div><div class="sheet impsheet" role="dialog" aria-modal="true">'+h+'</div>';
+}
+/* 匯入：先留一份，存不進去就還原，不說成功 */
+function impApply(p){
+  var g=impGuard();if(g)return {ok:false,msg:g};
+  var stale=p.ask.concat(p.trash).some(function(it){var x=db.matches.filter(function(q){return q.id===it.id})[0];return it.local&&(!x||impSig(x)!==p.sig[it.id])});
+  if(stale)return {ok:false,msg:'這台的資料剛剛有變動，請重新選一次檔案。'};
+  var snap=JSON.stringify(db),said=[],n=0;
+  try{
+    p.add.slice().reverse().forEach(function(im){db.matches.unshift(im)});
+    db.trash=db.trash.filter(function(x){return !db.matches.some(function(q){return q.id===x.id})});
+    p.newer.forEach(function(im){db.matches=db.matches.map(function(x){return x.id===im.id?im:x})});
+    p.ask.forEach(function(it){var c=p.choice[it.id],m=null;
+      if(c==='replace')m=it.file;else if(c==='replacefill')m=impFill(it.file,it.local).match;else if(c==='fill')m=impFill(it.local,it.file).match;
+      if(m){n++;db.matches=db.matches.map(function(x){return x.id===it.id?m:x})}});
+    var rs=0;p.trash.forEach(function(t){if(t.restore&&restoreMatch(t.id))rs++});
+    var ic=p.cups.filter(cupChanged);applyCups(p.cups);sweepBooks();
+    save();
+    if(staleTab||keepRaw||memoryOnly||localStorage.getItem(KEY)!==JSON.stringify(db))throw new Error('save');
+    if(p.add.length)said.push('新增 '+p.add.length+' 場比賽');if(p.newer.length+n)said.push('更新 '+(p.newer.length+n)+' 場比賽');if(rs)said.push('救回 '+rs+' 場');if(ic.length)said.push('更新 '+ic.length+' 個資料夾');
+    return {ok:true,msg:said.length?'已匯入：'+said.join('、'):'沒有需要匯入的內容'};
+  }catch(e){
+    db=JSON.parse(snap);
+    return {ok:false,msg:staleTab?'另一個分頁剛改過資料，這次沒有匯入。請重新整理這一頁。':'沒有存進去，這台的資料沒有改變。'+(saveFull?'這台裝置的空間滿了，請先備份，再刪除不需要的舊比賽。':'')};
+  }
 }
 /* ========== 11/19 賽程：資料夾裡先排好每一場，到時候點那一場就開始記錄（使用者） ==========
    cup.sched：{id,at,del,date,time,end,court,division,t1,n1,t2,n2,ord,mid}
@@ -6790,7 +6952,7 @@ function csvText(m,s){
   });
   return '﻿'+lines.join('\r\n');
 }
-function saveFile(name,text,type){
+function saveFile(name,text,type,cb){ // 12/12 cb(true)：分享完成或已送出下載；cb(false)：取消或不能存
   var msg=document.getElementById('rvmsg')||document.getElementById('savemsg'),file=null,pf=platform();
   // Android 的分享只收圖片、PDF、.txt、.csv 這類檔案，不收 .json：改用 .txt（內容一樣，匯入也收 .txt）；類型不帶 charset
   if(pf==='android'){if(/\.json$/i.test(name)){name=name.replace(/\.json$/i,'.txt');type='text/plain'}else type=String(type).split(';')[0]}
@@ -6799,12 +6961,12 @@ function saveFile(name,text,type){
   var clip='<button class="linkbtn" data-act="rpclip">複製備份內容</button>';
   function dl(pre){
     try{
-      var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:type}));a.download=name;document.body.appendChild(a);a.click();a.remove();
+      var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:type}));a.download=name;document.body.appendChild(a);a.click();a.remove();if(cb)cb(!inAppName());
       if(msg)msg.innerHTML=pre+(inAppName()?'這裡可能下載不了，請改用 Safari 或 Chrome 再備份一次，或':'已送出下載，請到「下載」資料夾確認有「'+esc(name)+'」。沒看到時可以')+clip;
-    }catch(e){if(msg)msg.innerHTML=pre+'這裡不能下載，'+clip}
+    }catch(e){if(cb)cb(false);if(msg)msg.innerHTML=pre+'這裡不能下載，'+clip}
   }
   if(file&&pf!=='pc'&&navigator.canShare&&navigator.canShare({files:[file]})){
-    navigator.share({files:[file],title:name}).then(function(){if(msg)msg.textContent='已分享，請確認檔案有存到'}).catch(function(e){if(e&&e.name==='AbortError')return;dl('這台不能用分享，改成下載。')});
+    navigator.share({files:[file],title:name}).then(function(){if(cb)cb(true);if(msg)msg.textContent='已分享，請確認檔案有存到'}).catch(function(e){if(e&&e.name==='AbortError'){if(cb)cb(false);return}dl('這台不能用分享，改成下載。')});
     return;
   }
   dl('');
@@ -7183,12 +7345,12 @@ app.addEventListener('change',function(e){
       var o=null,list=[];
       try{o=JSON.parse(rd.result);list=o&&o.matches?o.matches:(o&&o.match?[o.match]:[])}catch(err){}
       if(!Array.isArray(list))list=[];
-      var valid=list.filter(validMatch),badN=list.length-valid.length,cups=planCups(o&&o.cups);
-      valid.forEach(function(im){if(im.cup&&cups.alias[im.cup])im.cup=cups.alias[im.cup]});
-      if(!valid.length&&!cups.length){out.textContent=badN?'這個備份的內容有問題，沒有匯入。其他比賽不受影響。':'讀不出這個檔案，請選下載的備份檔';return}
-      var add=[],newer=[],lost=0;
-      valid.forEach(function(im){var x=db.matches.filter(function(q){return q.id===im.id})[0];if(!x){add.push(im);return}if(im.events.length>x.events.length){newer.push(im);var ids={};im.events.forEach(function(e){ids[e.id]=1});if(x.events.some(function(e){return !ids[e.id]}))lost++}});
-      ui.importPlan={add:add,newer:newer,lost:lost,cups:cups,bad:badN};ui.importMsg='';
+      var ig=impGuard();if(ig){out.textContent=ig;return}
+      var cups=planCups(o&&o.cups);
+      list.forEach(function(im){if(im&&im.cup&&cups.alias[im.cup])im.cup=cups.alias[im.cup]});
+      var ip=impClassify(list);
+      if(!ip.add.length&&!ip.newer.length&&!ip.ask.length&&!ip.trash.length&&!ip.same&&!ip.skip.length&&!cups.length){out.textContent=ip.bad?'這個備份的內容有問題，沒有匯入。其他比賽不受影響。':'讀不出這個檔案，請選下載的備份檔';return}
+      ip.cups=cups;ui.importPlan=ip;ui.importMsg='';
       render();
     };
     rd.readAsText(fl);return;
@@ -7372,14 +7534,17 @@ app.addEventListener('click',function(e){
     case 'history': noteLeave(m); db.currentId=null; save(); view='history'; ui.delMatch=null; ui.selMsg=''; ui.trashAsk=null; ui.importMsg=''; ui.importAsk=null; ui.importPlan=null; ui.cupSheet=null; ui.bkSel=null; ui.bkOpt=null; break;
     case 'impkeep': ui.importAsk=null; ui.importMsg='已保留這台的資料'; break;
     case 'impcancel': ui.importPlan=null; break;
-    case 'impgo':
-      var ip=ui.importPlan;if(!ip)break;var keep=b.getAttribute('data-v')==='keep',said=[];
-      ip.add.slice().reverse().forEach(function(im){db.matches.unshift(im)});
-      db.trash=db.trash.filter(function(x){return !db.matches.some(function(q){return q.id===x.id})});
-      if(!keep)ip.newer.forEach(function(im){db.matches=db.matches.map(function(x){return x.id===im.id?im:x})});
-      var ic=ip.cups.filter(cupChanged);applyCups(ip.cups);sweepBooks(); // 11/29 匯入完馬上補空名冊
-      if(ip.add.length)said.push('新增 '+ip.add.length+' 場比賽');if(!keep&&ip.newer.length)said.push('更新 '+ip.newer.length+' 場比賽');if(ic.length)said.push('更新 '+ic.length+' 個資料夾');
-      ui.importPlan=null;ui.importMsg=said.length?'已匯入：'+said.join('、'):'沒有需要匯入的內容';save();break;
+    case 'impgo': if(!ui.importPlan)break; var iqr=impApply(ui.importPlan); ui.importPlan=null; ui.importMsg=iqr.msg; break;
+    case 'impview': if(ui.importPlan){ui.importPlan.view=b.getAttribute('data-v')||null;ui.importPlan.step=null} break;
+    case 'impch': var iqp=ui.importPlan;if(!iqp||!iqp.view)break;var iqv=b.getAttribute('data-v');if(iqv==='keep'){iqp.choice[iqp.view]='keep';iqp.view=null}else iqp.step={id:iqp.view,v:iqv}; break;
+    case 'impstepback': if(ui.importPlan)ui.importPlan.step=null; break;
+    case 'impbk': var iqb=ui.importPlan,iqs=iqb&&iqb.step,iqi=iqs&&iqb.ask.filter(function(q){return q.id===iqs.id})[0];if(!iqi)break;
+      var iqk=iqb.bk[iqs.id]={sent:false,ok:false,msg:'正在存…'},iqm=safeReduce(iqi.local);
+      saveFile((iqm?fname(iqm,'json'):'排球記錄表_'+iqi.id+'.json').replace(/\.json$/,'_換掉前.json'),JSON.stringify({app:'volleyball-scoresheet',version:1,match:iqi.local}),'application/json',function(ok){iqk.sent=!!ok;iqk.msg=ok?'已送出。請確認檔案有存到，再勾下面的方框。':'沒有存成功（取消了，或這裡不能存檔），這次不能換。';render()});
+      break;
+    case 'impbkok': var iqo=ui.importPlan&&ui.importPlan.step&&ui.importPlan.bk[ui.importPlan.step.id];if(iqo)iqo.ok=!iqo.ok; break;
+    case 'impconf': var iqc=ui.importPlan,iqt=iqc&&iqc.step,iqq=iqt&&iqc.bk[iqt.id];if(!iqq||!iqq.sent||!iqq.ok)break;iqc.choice[iqt.id]=iqt.v;iqc.step=null;iqc.view=null; break;
+    case 'imptr': var iqx=ui.importPlan&&ui.importPlan.trash.filter(function(t){return t.id===b.getAttribute('data-v')})[0];if(iqx)iqx.restore=!iqx.restore; break;
     case 'impnew':
       var upn=(ui.importAsk||[]).length;
       (ui.importAsk||[]).forEach(function(im){db.matches=db.matches.map(function(x){return x.id===im.id?im:x})});

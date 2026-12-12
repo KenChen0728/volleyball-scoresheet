@@ -1,0 +1,231 @@
+[
+ {
+  "name": "1-newer",
+  "plan": {
+   "add": 0,
+   "newer": 1,
+   "lost": 0,
+   "bad": 0
+  },
+  "sheet": "匯入前確認 會改這些： 比賽：更新 1 場 匯入 已經有的比賽保留這台的，其他照常匯入 取消",
+  "msg": "",
+  "after": {
+   "n": 1,
+   "trash": 0,
+   "msg": "已匯入：更新 1 場比賽",
+   "memoryOnly": false,
+   "saveFull": false
+  },
+  "saveWarn": false,
+  "errs": []
+ },
+ {
+  "name": "2-older",
+  "plan": {
+   "add": 0,
+   "newer": 0,
+   "lost": 0,
+   "bad": 0
+  },
+  "sheet": "匯入備份 這個檔案的內容，這台都已經有了。 關閉",
+  "msg": "",
+  "after": {
+   "n": 1,
+   "trash": 0,
+   "msg": "",
+   "memoryOnly": false,
+   "saveFull": false
+  },
+  "saveWarn": false,
+  "errs": []
+ },
+ {
+  "name": "3-diverge-same-len",
+  "plan": {
+   "add": 0,
+   "newer": 0,
+   "lost": 0,
+   "bad": 0
+  },
+  "sheet": "匯入備份 這個檔案的內容，這台都已經有了。 關閉",
+  "msg": "",
+  "after": {
+   "n": 1,
+   "trash": 0,
+   "msg": "",
+   "memoryOnly": false,
+   "saveFull": false
+  },
+  "saveWarn": false,
+  "errs": []
+ },
+ {
+  "name": "4a-diverge-replace",
+  "plan": {
+   "add": 0,
+   "newer": 1,
+   "lost": 1,
+   "bad": 0
+  },
+  "sheet": "匯入前確認 會改這些： 比賽：更新 1 場 有 1 場比賽，這台有幾筆紀錄不在檔案裡，更新後會不見。 匯入 已經有的比賽保留這台的，其他照常匯入 取消",
+  "msg": "",
+  "after": {
+   "n": 1,
+   "hasLocal": false,
+   "msg": "已匯入：更新 1 場比賽"
+  },
+  "saveWarn": false,
+  "errs": []
+ },
+ {
+  "name": "4b-diverge-keep",
+  "plan": {
+   "add": 0,
+   "newer": 1,
+   "lost": 1,
+   "bad": 0
+  },
+  "sheet": "匯入前確認 會改這些： 比賽：更新 1 場 有 1 場比賽，這台有幾筆紀錄不在檔案裡，更新後會不見。 匯入 已經有的比賽保留這台的，其他照常匯入 取消",
+  "msg": "",
+  "after": {
+   "n": 1,
+   "hasLocal": true,
+   "msg": "沒有需要匯入的內容"
+  },
+  "saveWarn": false,
+  "errs": []
+ },
+ {
+  "name": "5-dup-match-id",
+  "plan": {
+   "add": 2,
+   "newer": 0,
+   "lost": 0,
+   "bad": 0
+  },
+  "sheet": "匯入前確認 會改這些： 比賽：新增 2 場 匯入 取消",
+  "msg": "",
+  "after": {
+   "n": 2,
+   "ids": [
+    "simsamplemw1y988i",
+    "simsamplemw1y988i"
+   ],
+   "msg": "已匯入：新增 2 場比賽"
+  },
+  "saveWarn": false,
+  "errs": []
+ },
+ {
+  "name": "6-dup-event-id",
+  "plan": {
+   "add": 1,
+   "newer": 0,
+   "lost": 0,
+   "bad": 0
+  },
+  "sheet": "匯入前確認 會改這些： 比賽：新增 1 場 匯入 取消",
+  "msg": "",
+  "after": {
+   "n": 1,
+   "ev": 148,
+   "msg": "已匯入：新增 1 場比賽"
+  },
+  "saveWarn": false,
+  "errs": []
+ },
+ {
+  "name": "7-dangling",
+  "plan": {
+   "add": 1,
+   "newer": 0,
+   "lost": 0,
+   "bad": 0
+  },
+  "sheet": "匯入前確認 會改這些： 比賽：新增 1 場 「積分測試盃」資料夾：新的資料夾、新增 11 隊、賽程新增 16 場 匯入 取消",
+  "msg": "",
+  "after": {
+   "n": 1,
+   "cup": "no-such-cup",
+   "cups": 1,
+   "mid0": "no-such-match",
+   "render": true
+  },
+  "saveWarn": false,
+  "errs": []
+ },
+ {
+  "name": "8-partial",
+  "plan": {
+   "add": 1,
+   "newer": 0,
+   "lost": 0,
+   "bad": 1
+  },
+  "sheet": "匯入前確認 會改這些： 比賽：新增 1 場 另有 1 場內容有問題，不會匯入。 匯入 取消",
+  "msg": "",
+  "after": {
+   "ids": [
+    "goodone"
+   ],
+   "msg": "已匯入：新增 1 場比賽"
+  },
+  "saveWarn": false,
+  "errs": []
+ },
+ {
+  "name": "9-no-app-field",
+  "plan": {
+   "add": 1,
+   "newer": 0,
+   "lost": 0,
+   "bad": 0
+  },
+  "sheet": "匯入前確認 會改這些： 比賽：新增 1 場 匯入 取消",
+  "msg": "",
+  "after": {
+   "n": 1,
+   "msg": "已匯入：新增 1 場比賽"
+  },
+  "saveWarn": false,
+  "errs": []
+ },
+ {
+  "name": "10-trash-return",
+  "plan": {
+   "add": 1,
+   "newer": 0,
+   "lost": 0,
+   "bad": 0
+  },
+  "sheet": "匯入前確認 會改這些： 比賽：新增 1 場 匯入 取消",
+  "msg": "",
+  "after": {
+   "n": 1,
+   "trash": 0,
+   "msg": "已匯入：新增 1 場比賽"
+  },
+  "saveWarn": false,
+  "errs": []
+ },
+ {
+  "name": "11-quota",
+  "plan": {
+   "add": 1,
+   "newer": 0,
+   "lost": 0,
+   "bad": 0
+  },
+  "sheet": "匯入前確認 會改這些： 比賽：新增 1 場 匯入 取消",
+  "msg": "",
+  "after": {
+   "n": 1,
+   "trash": 0,
+   "msg": "已匯入：新增 1 場比賽",
+   "memoryOnly": true,
+   "saveFull": true
+  },
+  "saveWarn": false,
+  "errs": []
+ }
+]

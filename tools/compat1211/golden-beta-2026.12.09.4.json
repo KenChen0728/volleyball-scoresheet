@@ -1,0 +1,242 @@
+{
+ "build": "beta",
+ "matches": {
+  "rkm000d": {
+   "events": 226,
+   "cup": "rkcup0001",
+   "sets": [
+    "25:20",
+    "25:20",
+    ""
+   ],
+   "won": "2:0",
+   "amends": 0,
+   "sanctions": [],
+   "svgSha256": "cd2a77296f5f48a5ab5aa856f4e970b5b684cfb569d968a3557398b5754374c6"
+  },
+  "rkm006p": {
+   "events": 285,
+   "cup": "rkcup0001",
+   "sets": [
+    "25:20",
+    "18:25",
+    "15:12"
+   ],
+   "won": "2:1",
+   "amends": 0,
+   "sanctions": [],
+   "svgSha256": "a98398e3308470f2d82cff602ee9fe3dcd7e7e22346f6796396edf93f6b4c35a"
+  },
+  "rkm00eo": {
+   "events": 226,
+   "cup": "rkcup0001",
+   "sets": [
+    "25:20",
+    "25:20",
+    ""
+   ],
+   "won": "2:0",
+   "amends": 0,
+   "sanctions": [],
+   "svgSha256": "06ade62b74db353f80a398f657102d1d1e369e45cf92abbdcea8d3227d9b5e85"
+  },
+  "rkm00l0": {
+   "events": 226,
+   "cup": "rkcup0001",
+   "sets": [
+    "25:20",
+    "25:20",
+    ""
+   ],
+   "won": "2:0",
+   "amends": 0,
+   "sanctions": [],
+   "svgSha256": "c849167c62974df457408756d621972a70da887fe2354712e99fc4d408cb58a3"
+  },
+  "rkm00rc": {
+   "events": 226,
+   "cup": "rkcup0001",
+   "sets": [
+    "25:20",
+    "25:20",
+    ""
+   ],
+   "won": "2:0",
+   "amends": 0,
+   "sanctions": [],
+   "svgSha256": "62b255b0e6de7ff6984e492eea35b655f018d6f6c49444e160a6ddd927a76b26"
+  },
+  "rkm00xo": {
+   "events": 226,
+   "cup": "rkcup0001",
+   "sets": [
+    "25:20",
+    "25:20",
+    ""
+   ],
+   "won": "2:0",
+   "amends": 0,
+   "sanctions": [],
+   "svgSha256": "87eae048f485d4b40f28e8a1109debedbe0591daeb69fc9439b36effe1cfb558"
+  },
+  "rkm0140": {
+   "events": 293,
+   "cup": "rkcup0001",
+   "sets": [
+    "25:21",
+    "22:25",
+    "15:11"
+   ],
+   "won": "2:1",
+   "amends": 0,
+   "sanctions": [],
+   "svgSha256": "031b43f5d88ba33879693d23bcb9d97b078b33a60fd8ce2383d0958ac1047a89"
+  },
+  "rkm01c7": {
+   "events": 218,
+   "cup": "rkcup0001",
+   "sets": [
+    "25:17",
+    "25:19",
+    ""
+   ],
+   "won": "2:0",
+   "amends": 0,
+   "sanctions": [],
+   "svgSha256": "847e7ac7bbec05a8c79ebe0b5ef49f7d6700e8813e84b65c0b1ea33f63d386b3"
+  },
+  "rkm01ib": {
+   "events": 22,
+   "cup": "rkcup0001",
+   "sets": [
+    "25:0",
+    "25:0",
+    ""
+   ],
+   "won": "2:0",
+   "amends": 0,
+   "sanctions": [],
+   "svgSha256": "3fa20a9d380a332395e9141c00ff7ffd9f3c1f001528e540bb12f4ade20025cf"
+  },
+  "rkm01j0": {
+   "events": 226,
+   "cup": "rkcup0001",
+   "sets": [
+    "25:20",
+    "25:20",
+    ""
+   ],
+   "won": "2:0",
+   "amends": 0,
+   "sanctions": [],
+   "svgSha256": "1839767ca436e43096350e4c3a144a21eb11a365fb7f811b1dad91c21d5fbb00"
+  },
+  "rkm01pc": {
+   "events": 226,
+   "cup": "rkcup0001",
+   "sets": [
+    "25:20",
+    "25:20",
+    ""
+   ],
+   "won": "2:0",
+   "amends": 0,
+   "sanctions": [],
+   "svgSha256": "b8fec6210695c4cf6cff17bfe33337ae0eb44d9405fe97ce8db3543285d56c7a"
+  },
+  "rkm01vo": {
+   "events": 226,
+   "cup": "rkcup0001",
+   "sets": [
+    "25:20",
+    "25:20",
+    ""
+   ],
+   "won": "2:0",
+   "amends": 0,
+   "sanctions": [],
+   "svgSha256": "0b368f0f9725ad79e71685f3281b055d0173aef11d235f0ddb04c0506bf59c54"
+  },
+  "simsamplemw1y988i": {
+   "events": 147,
+   "cup": "",
+   "sets": [
+    "25:12",
+    "",
+    ""
+   ],
+   "won": "1:0",
+   "amends": 0,
+   "sanctions": [],
+   "svgSha256": "acbfac3adf91741c0566198607345fa210dabb28890194555bffced49b2f4e22"
+  },
+  "compatundo": {
+   "events": 149,
+   "cup": "",
+   "sets": [
+    "25:12",
+    "",
+    ""
+   ],
+   "won": "1:0",
+   "amends": 0,
+   "sanctions": [],
+   "svgSha256": "acbfac3adf91741c0566198607345fa210dabb28890194555bffced49b2f4e22"
+  },
+  "compatamend": {
+   "events": 149,
+   "cup": "",
+   "sets": [
+    "25:12",
+    "",
+    ""
+   ],
+   "won": "1:0",
+   "amends": 2,
+   "sanctions": [],
+   "svgSha256": "acbfac3adf91741c0566198607345fa210dabb28890194555bffced49b2f4e22"
+  },
+  "compatsan": {
+   "events": 149,
+   "cup": "",
+   "sets": [
+    "25:12",
+    "",
+    ""
+   ],
+   "won": "1:0",
+   "amends": 1,
+   "sanctions": [
+    "W2"
+   ],
+   "svgSha256": "c44aeae5095af6bf47964c347b2f46947ec2b635ac59db3256f68737e10bbe16"
+  }
+ },
+ "cups": [
+  {
+   "id": "rkcup0001",
+   "name": "積分測試盃",
+   "teams": 11,
+   "sched": 16,
+   "linked": 12,
+   "nos": {
+    "rks000c": 1,
+    "rks013z": 1,
+    "rks006o": 2,
+    "rks01c6": 2,
+    "rks00en": 3,
+    "rks01ia": 3,
+    "rks00kz": 4,
+    "rks01iz": 4,
+    "rks00rb": 5,
+    "rks01pb": 5,
+    "rks00xn": 6,
+    "rks01vn": 6,
+    "rks01iy": 7,
+    "rks021z": 8,
+    "rks0220": 9,
+    "rks0221": 10
+   }
+  }
+ ]
+}

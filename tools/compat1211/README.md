@@ -1,0 +1,31 @@
+# 舊資料相容基準（12/11）
+
+介面重整、接上 V7 紀錄表之前，先用現在的測試版（2026.12.09.4，commit 323addd）留一份「標準答案」。之後每次整合都用同一份 fixture 重跑，結果要和基準一樣；不一樣要說明原因。
+
+## 跑法（repo 根目錄）
+```
+node tools/compat1211/mk-fixture.js /tmp/compat/backup.json
+python3 tools/mkhook.py beta/index.html /tmp/compat/hook.html
+node tools/compat1211/baseline.js /tmp/compat/hook.html /tmp/compat/backup.json /tmp/compat/out
+```
+
+## fixture（全部虛構隊名，每次產生的檔案相同，SHA256 5e32f1e6…7ab）
+- 積分測試盃：1 個資料夾、16 個場次、12 場比賽（含 2:1、沒收）
+- tools/sim.json：進行中的一場（替補、自由球員、暫停）
+- 變化版：UNDO（多按一分再復原）、AMEND（刪除暫停再補記回原位）、判罰警告＋AMEND 改背號
+
+## 檢查 12 項
+三條讀取路徑結果一致：A 資料本來在這台、B 從「賽事與紀錄」匯入整份備份、C 匯入單場檔案。
+每場都算得出來、重播兩次一樣、局分與勝負、更正筆數、判罰、資料夾與場次對應、賽程編號、紙本 SVG（去掉列印時間）SHA256。
+
+基準：`golden-beta-2026.12.09.4.json`。
+
+## 12/12 追加（v0.8a 審查用）
+先照上面產生 `/tmp/compat/backup.json` 和 `/tmp/compat/hook.html`，再跑：
+- `node tools/compat1211/import-scenarios.js`：舊版匯入 12 種情境（較新、較舊、分歧、重複 ID、失效關聯、部分失敗、沒有外層、垃圾桶、空間滿）。結果見 `import-scenarios-results-1212.json`。
+- `node tools/compat1211/captain-carry.js`：上一場指定的場上隊長，經「從先前比賽載入名冊」會被帶到下一場。
+
+## 12/12 整合版（integrate/backup-import）
+- `import-scenarios-v2.js <hook> <輸出>`：同 12 種情境，改成新規則的期望（分岔預設保留、重複 ID 不匯入、垃圾桶預設不救回、空間滿不說成功）。
+- `import-flow.js <hook> <backup.json> <輸出>`：實際點畫面 16 項（分岔改用備份、先存原紀錄、接手版補齊姓名、只補這台、iPhone 取消分享、連線中跳過、另一分頁、場上隊長不沿用）。
+- 結果和截圖在 `integ1212/`。
