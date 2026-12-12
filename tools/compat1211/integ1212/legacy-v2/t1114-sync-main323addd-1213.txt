@@ -1,0 +1,5 @@
+FAIL 360x640 viewer fits one screen {"over":69,"hx":0,"out":[],"cell":77,"num":35}
+FAIL 375x667d viewer fits one screen {"over":55,"hx":0,"out":[],"cell":80,"num":36}
+FAIL 1024x768 viewer fits one screen {"over":85,"hx":0,"out":[],"cell":92,"num":41}
+FAIL 1366x768 viewer fits one screen {"over":85,"hx":0,"out":[],"cell":92,"num":41}
+t1114-sync 108 ok 4 fail

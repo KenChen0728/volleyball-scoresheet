@@ -114,7 +114,7 @@ ok('scorer share sheet title has court',/第 3 場地/.test(await R.locator('.sh
 await V.click('[data-act=wleave]');await W(200);await V.click('[data-act=wleave2]');await W(400);
 ok('leaving watch returns to the match list',await V.locator('.sheet .wlist').count()===1);
 const rc=await V.locator('.wrow').allInnerTexts();
-ok('recent code listed with court and teams',rc.length===1&&/第 3 場地/.test(rc[0])&&/對/.test(rc[0])&&rc[0].includes(c3),rc);
+ok('recent code listed with court and teams',rc.length===1&&/第 3 場地/.test(rc[0])&&/對|VS/.test(rc[0])&&rc[0].includes(c3),rc);
 ok('no autofocus when recent list',await V.evaluate(()=>!document.activeElement||document.activeElement.id!=='watch-code'));
 const rb=await V.evaluate(()=>{const e=document.querySelector('.wrow'),r=e.getBoundingClientRect();return [r.height>=44,r.right<=innerWidth,document.documentElement.scrollWidth<=innerWidth]});
 ok('recent button size and fit',rb.every(Boolean),rb);

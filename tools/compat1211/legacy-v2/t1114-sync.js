@@ -102,14 +102,17 @@ const snap=async p=>p.evaluate(()=>({nums:[...document.querySelectorAll('.pcourt
 const same=async(n)=>{const a=await snap(R),v=await snap(V);ok(n+' court same',JSON.stringify(a)===JSON.stringify(v),[a,v])};
 await same('start');
 ok('viewer status ok',/同步中|● 同步/.test(await V.locator('.wst').innerText()),await V.locator('.wst').innerText());
-ok('viewer cannot tap court (inert)',await V.evaluate(()=>!!(document.querySelector('.wsc[inert]')&&!document.querySelector('.pcourt button:not([disabled])'))));
+/* 12/13 語意翻新：12/7 起觀看端可以點球場標舉球員（只在本機）；改驗「能按的只有 wpcell，按了不會改雲端」 */
+ok('viewer cannot tap court (inert)',await V.evaluate(()=>!!document.querySelector('.wsc[inert]')&&[...document.querySelectorAll('.pcourt button:not([disabled])')].every(b=>b.dataset.act==='wpcell')));
+{const m0=JSON.stringify(T.m[code]),bt=V.locator('.pcourt [data-act=wpcell]').first();if(await bt.count()){await bt.click();await W(300);await bt.click();await W(300)}
+ ok('viewer court tap does not write cloud',JSON.stringify(T.m[code])===m0)}
 ok('viewer has no score buttons',await V.locator('[data-act=point],[data-act=serve],[data-act=undo]').count()===0);
 
 // 3. 得分、暫停、替補、復原都會跟著變
 await pt('t1');await W(300);await same('after point');
 await R.click('[data-act=timeout][data-team=t2]');await W(250);const ty=R.locator('[data-act=toyes]');if(await ty.count()){await ty.click();await W(400)}
 await W(300);ok('viewer timeout countdown',await V.locator('.tbar.t2 [data-wtm]').count()===1);
-ok('viewer timeout count 1',/暫停 1/.test(await V.locator('.wcnt.t2').innerText()),await V.locator('.wcnt.t2').innerText());
+ok('viewer timeout count 1',/暫停\s*1/.test(await V.locator('.wcnt.t2').innerText()),await V.locator('.wcnt.t2').innerText());
 // 記錄台按「結束」提早結束暫停：觀看端也收掉
 await R.click('[data-act=tmend]');await W(700);ok('viewer timer ends when scorer ends it early',await V.locator('.tbar').count()===0,await V.locator('.tbar').count());
 // 剩 5 秒：觀看端跳大字（直接改雲端的計時器，不用等 25 秒）
@@ -125,7 +128,7 @@ T.m[code].t='';await fireAll();await W(400);ok('viewer injury timer cleared',awa
 await R.click('[data-act=subopen][data-team=t1]');await W(250);await R.locator('.pcourt .pc.t1').nth(2).click();await W(250);await R.locator('.kp [data-act=subin]').first().click();await W(300);
 const sd=R.locator('.kp [data-act=subdone],.kp [data-act=subclose]');if(await sd.count()){await sd.first().click();await W(400)}
 await W(300);await same('after sub');
-ok('viewer sub count 1',/替補 1/.test(await V.locator('.wcnt.t1').innerText()),await V.locator('.wcnt.t1').innerText());
+ok('viewer sub count 1',/替補\s*1/.test(await V.locator('.wcnt.t1').innerText()),await V.locator('.wcnt.t1').innerText());
 await R.click('[data-act=undo]');await W(600);await same('after undo');
 const an0=await V.evaluate(()=>window.__anim);await pt('t2');await pt('t2');await W(300);await same('after more points');
 ok('viewer animates rotation like the scorer',await V.evaluate(()=>window.__anim)>an0,[an0,await V.evaluate(()=>window.__anim)]);
@@ -144,7 +147,7 @@ NO_T=false;await R.reload();await W(900);await ab(R);
 
 // 5. 記錄台斷線：觀看端寫記錄台離線；斷線時記的分數連回後補上；上方出現未連線小標
 await R.evaluate(()=>__fakeNet(false));await W(400);
-ok('viewer shows scorer offline',/記錄台離線/.test(await V.locator('.wst').innerText()),await V.locator('.wst').innerText());
+ok('viewer shows scorer offline',/記錄台離線/.test(await V.evaluate(()=>[...document.querySelectorAll('.wst,.wdown,.wtake')].map(e=>e.innerText).join(' '))),await V.evaluate(()=>[...document.querySelectorAll('.wst,.wdown,.wtake')].map(e=>e.innerText).join(' '))); /* 12/13：11/28 起斷線改顯示在紅色 .wdown */
 await pt('t1');await pt('t1');
 ok('scorer bar shows not-connected tag',await R.locator('.bar .synctag').count()===1);
 await R.evaluate(()=>__fakeNet(true));await W(1200);await same('after scorer reconnect');
@@ -153,7 +156,7 @@ ok('scorer tag gone when ok',await R.locator('.bar .synctag').count()===0);
 
 // 6. 觀看端自己斷線：寫這台沒有網路
 await V.evaluate(()=>__fakeNet(false));await W(300);
-ok('viewer shows own offline',/本機連線中斷/.test(await V.locator('.wst').innerText()),await V.locator('.wst').innerText());
+ok('viewer shows own offline',/本機連線中斷/.test(await V.evaluate(()=>[...document.querySelectorAll('.wst,.wdown,.wtake')].map(e=>e.innerText).join(' '))),await V.evaluate(()=>[...document.querySelectorAll('.wst,.wdown,.wtake')].map(e=>e.innerText).join(' ')));
 await pt('t2');await V.evaluate(()=>__fakeNet(true));await W(600);await same('after viewer reconnect');
 
 // 7. 記錄台重新整理：接著傳（先問雲端有幾筆）
@@ -195,7 +198,7 @@ await V.click('[data-act=wleave]');await V.click('[data-act=wleave2]');await W(3
   await watchVia(V2,c3,900);
   ok('viewer waits for first match',/尚未開始記錄/.test(await V2.locator('.wpage').innerText()),(await V2.locator('.wpage').innerText()).slice(0,60));
   await R2.click('[data-act=new]');await W(600);const cs=R2.locator('[data-act=newgo]');if(await cs.count()){await cs.click();await W(500)}
-  ok('viewer follows the new match',/未填隊名 對 未填隊名/.test(await V2.locator('.wpage').innerText()),(await V2.locator('.wpage').innerText()).slice(0,60));
+  ok('viewer follows the new match',/未填隊名 對 未填隊名|隊伍一 VS 隊伍二/.test(await V2.locator('.wpage').innerText()),(await V2.locator('.wpage').innerText()).slice(0,60));
   await R2.click('.bar .barback');await W(400);
   await flow.start(R2,{serve:'t1'});await W(900);
   ok('viewer switches to the next match',/範例藍隊/.test(await V2.locator('.wpage').innerText())&&await V2.locator('.wview').count()===1,(await V2.locator('.wpage').innerText()).slice(0,60));

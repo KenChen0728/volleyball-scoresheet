@@ -46,3 +46,10 @@ node tools/compat1211/baseline.js /tmp/compat/hook.html /tmp/compat/backup.json 
 - `hooks-selftest.py <beta> <私人產物> <mkhook 副本>`：測試替身檢查器的自我測試 11 項（含偷開的各種寫法）。
 - `legacy-v2/`：舊連線測試只更新觀看畫面選擇器的版本；分類見 `integ1212/legacy-v2/README.md`。
 - `python3 tools/check-comments.py <基底 commit>`：找出新增的行裡「//」註解後面還接著程式的地方。12/12 的 A2-5 就是在行中間插入 `//` 註解，吃掉了後面的程式；之後一律用 `/* */` 或放在行尾。
+
+## 12/13 固定驗證基準
+- `bash tools/compat1211/verify-all.sh [輸出資料夾] [基底 commit]`：一次跑完上面全部檢查，最後印出每套的結果和預期數字（OK／DIFF），約 5 分鐘。`LEGACY=1` 另跑 legacy-v2，約 15 分鐘。
+- `python3 tools/check-rules.py`：Firebase 規則靜態檢查 21 項（測試規則和正式規則只差 lic/cfg、lic/iss 的寫入）。應該允許／拒絕的情境列在 `rules-cases.md`，等有模擬器或測試專案時實測。
+- `.github/workflows/checks.yml`：GitHub 上自動跑靜態檢查（測試替身、私人產物、自我測試、行中註解、規則檔案）。只讀程式碼，不部署、不連 Firebase、不需要金鑰。
+- `risk-1213.md`：剩下的安全項目分成「擋整合／擋發布／後續」三級。
+- legacy-v2 依新版語意改寫 7 條，結果見 `integ1212/legacy-v2/README.md`。

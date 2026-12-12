@@ -1,0 +1,31 @@
+# 12/13 自動檢查（只讀程式碼，不部署、不連 Firebase、不需要任何金鑰）
+# 測試替身有沒有關、私人產物有沒有正式設定、行中註解有沒有吃掉程式、規則檔案一致
+name: checks
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  static:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: 測試替身（正式檔案）
+        run: python3 tools/check-hooks.py beta/index.html
+      - name: 私人產物（拿掉正式設定，內建測試替身檢查）
+        run: python3 tools/build-private.py beta/index.html /tmp/private.html
+      - name: 測試替身檢查器自我測試
+        run: |
+          python3 tools/mkhook.py beta/index.html /tmp/hook.html
+          python3 tools/compat1211/hooks-selftest.py beta/index.html /tmp/private.html /tmp/hook.html
+      - name: 行中註解吃掉程式
+        run: |
+          git fetch -q origin main || true
+          python3 tools/check-comments.py "$(git merge-base origin/main HEAD)"
+      - name: Firebase 規則檔案
+        run: python3 tools/check-rules.py

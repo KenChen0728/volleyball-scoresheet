@@ -81,7 +81,7 @@ const V=await page();await V.goto(URL+'?watch='+code);await W(1200);await ab(V);
 ok('url adds to list, not watching',await V.locator('.watch').count()===0&&await V.locator('.sheet .wrow').count()===1);
 ok('added message',/已加入代碼/.test(await V.locator('.sheet').innerText()));
 let row=await V.locator('.wrow').innerText();
-ok('row shows teams and score',/範例藍隊 對 範例橘隊/.test(row)&&/第 1 局 1:1/.test(row),row);
+ok('row shows teams and score',/範例藍隊 (對|VS) 範例橘隊/.test(row)&&/第 1 局 1:1/.test(row),row);
 if(SHOT)await V.screenshot({path:SHOT+'/l-list.png'});
 // 2. 本機名稱
 await V.fill('#my-name','第二裁判');await V.locator('#my-name').blur();await W(500);
@@ -164,7 +164,7 @@ await R.locator('.vwrow').filter({hasNot:R.locator('text=柱子上的手機')}).
 if(await R.locator('.sheet [data-act=vwrm2]').count()){await R.click('.sheet [data-act=vwrm2]');await W(1200);
   const bannedV=!!(T.m[code].b&&T.m[code].b[vu2]);
   if(bannedV){ok('watching device denied',/無法觀看/.test(await V.locator('main').innerText().catch(()=>'')),await V.locator('main').innerText().catch(()=>''));
-    await R.click('.sheet [data-act=vwun]');await W(11000);ok('watching device comes back by itself (v126)',await V.locator('.board,.wmsg').first().innerText().then(t=>!/無法觀看/.test(t)).catch(()=>false),await V.locator('main').innerText().catch(()=>''))}
+    await R.click('.sheet [data-act=vwun]');await W(11000);ok('watching device comes back by itself (v126)',await V.locator('.wsc,.board,.wmsg').first().innerText().then(t=>!/無法觀看/.test(t)).catch(()=>false),await V.locator('main').innerText().catch(()=>''))}
   else{await R.click('.sheet [data-act=vwun]').catch(()=>{});await W(800)}}
 await R.click('.sheet [data-act=vwback]').catch(()=>{});await W(200);
 // 7. 更換代碼
