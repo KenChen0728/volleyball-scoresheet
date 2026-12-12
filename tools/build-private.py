@@ -33,7 +33,12 @@ bad = [v for v in PROD_MARKS if v in s]
 if bad:
     sys.exit('產物裡還有正式設定：%s' % bad)
 print('已檢查 %d 個正式設定值' % len(PROD_MARKS))
-if s.count('var VB_TESTHOOK=false;')!=1 or 'window.__T=' in s:
-    sys.exit('產物的測試替身沒有關')
+import os
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+import importlib.util
+_sp=importlib.util.spec_from_file_location('check_hooks',os.path.join(os.path.dirname(os.path.abspath(__file__)),'check-hooks.py'));_m=importlib.util.module_from_spec(_sp);_sp.loader.exec_module(_m)
+_e=_m.check(s)
+if _e:
+    sys.exit('產物的測試替身檢查不通過：'+'；'.join(_e))
 open(out, 'w', encoding='utf-8').write(s)
 print('ok', out)

@@ -42,3 +42,7 @@ node tools/compat1211/baseline.js /tmp/compat/hook.html /tmp/compat/backup.json 
 - `import-p0c.js <hook> <原始 beta/index.html> <backup.json> <輸出>`：ChatGPT #7652696826 的 A2-3／A2-4／B2-3／B2-4 反例 15 項（授權同步回應、驗簽在停止後才回來；Firebase 載入、登入途中停止；打字中停止；首頁收回、接手進行中關掉視窗仍鎖；切換場次中停止分享、ABA、被接手）＋一般檔案不理會測試替身。
 - 測試替身：`beta/index.html` 裡 `VB_TESTHOOK=false`；`tools/mkhook.py` 做的測試副本才改成 true。`python3 tools/check-hooks.py <檔案>` 檢查要部署的檔案（build-private.py 也會檢查）。
 - `integ1212/legacy/`：舊連線測試在公開 main 323addd（整合前）和新版的結果，失敗項目相同，是 11/28 觀看畫面改版後測試沒更新（選擇器、狀態文字），不是這次的回歸。
+- `import-p0d.js <hook> <backup.json> <輸出>`：ChatGPT #7653267115 的 A2-5（舊的授權總開關不能蓋掉新的，含交錯）、onConn 4 秒判斷、B2-5（開始分享中途停止／新代碼／ABA／被接手／載入中停止／失敗不重試）、syncFail 重試、接手與收回不重複送，14 項。用 0b425f5 跑會有 10 項不過（證明測得到）。
+- `hooks-selftest.py <beta> <私人產物> <mkhook 副本>`：測試替身檢查器的自我測試 11 項（含偷開的各種寫法）。
+- `legacy-v2/`：舊連線測試只更新觀看畫面選擇器的版本；分類見 `integ1212/legacy-v2/README.md`。
+- `tools/check-comments` 類問題：12/12 曾因在行中間插入 `//` 註解吃掉後面的程式（A2-5）。之後一律用 `/* */` 或放在行尾，並用 diff 掃描檢查。

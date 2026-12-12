@@ -1,0 +1,11 @@
+FAIL viewer cannot tap court (inert) 
+FAIL viewer timeout count 1 "暫停\n1\n替補\n0"
+FAIL viewer sub count 1 "暫停\n0\n替補\n1"
+FAIL viewer shows scorer offline ""
+FAIL viewer shows own offline ""
+FAIL viewer follows the new match "隊伍一 VS 隊伍二\n\n等第 1 局開始\n\n比賽中點球場上的號碼，可以在本機標出舉球員"
+FAIL 360x640 viewer fits one screen {"over":69,"hx":0,"out":[],"cell":77,"num":35}
+FAIL 375x667d viewer fits one screen {"over":55,"hx":0,"out":[],"cell":80,"num":36}
+FAIL 1024x768 viewer fits one screen {"over":85,"hx":0,"out":[],"cell":92,"num":41}
+FAIL 1366x768 viewer fits one screen {"over":85,"hx":0,"out":[],"cell":92,"num":41}
+t1114-sync 101 ok 10 fail

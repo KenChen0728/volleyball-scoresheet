@@ -2881,7 +2881,8 @@ var VB_ENVS={
 function vbEnvName(h){h=String(h==null?'':h).toLowerCase();if(h==='kenchen0728.github.io')return 'prod';if(VB_TEST_HOSTS.indexOf(h)>=0)return 'test';return ''} // 本機、file:// 不自動連雲端（只有自動測試副本可以用 __VB_ENVNAME 指定）
 function vbEnvOk(e){var c=e&&e.cfg;if(!(c&&c.apiKey&&c.projectId&&e.pub&&e.pub.x&&e.pub.y))return false;var pj=String(c.projectId);
   return /^[a-z0-9-]+$/.test(pj)&&c.authDomain===pj+'.firebaseapp.com'&&/^1:\d+:web:[0-9a-f]+$/.test(c.appId||'')&&new RegExp('^https://'+pj+'-default-rtdb\\.[a-z0-9-]+\\.firebasedatabase\\.app$').test(c.databaseURL||'')} // 12/12 設定要是同一個專案，不一致就不連
-var VB_ENV_NAME=VB_TESTHOOK&&typeof window.__VB_ENVNAME==='string'?window.__VB_ENVNAME:vbEnvName(location.hostname),VB_ENV=VB_ENV_NAME&&vbEnvOk(VB_ENVS[VB_ENV_NAME])?VB_ENVS[VB_ENV_NAME]:null;
+var VB_TENV=VB_TESTHOOK&&window.__VB_ENVNAME;
+var VB_ENV_NAME=typeof VB_TENV==='string'?VB_TENV:vbEnvName(location.hostname),VB_ENV=VB_ENV_NAME&&vbEnvOk(VB_ENVS[VB_ENV_NAME])?VB_ENVS[VB_ENV_NAME]:null;
 var LIC_PUB=VB_ENV_NAME&&VB_ENVS[VB_ENV_NAME]?VB_ENVS[VB_ENV_NAME].pub:null,LKEY=KEY+'-lic',licInfo=null,licBusy=false;
 var lic=(function(){try{return JSON.parse(localStorage.getItem(LKEY))||{}}catch(e){return {}}})();
 function licSave(){if(impUnsure)return;try{localStorage.setItem(LKEY,JSON.stringify(lic))}catch(e){}}
@@ -2931,7 +2932,8 @@ function licApply(code,p){if(impUnsure)return;lic.code=String(code).replace(/\s+
 /* 連網：讀總開關（簽章對才算，比快取舊的不要）；有碼就回報這台在用，順便拿伺服器時間 */
 function licSync(){if(impUnsure||typeof fetch!=='function'||navigator.onLine===false)return;var db0=licDB();if(!db0)return;
   fetch(db0+'/lic/cfg.json',{cache:'no-store'}).then(function(r){if(impUnsure)return null;return r.ok?r.json():null}).then(function(c){if(impUnsure||!c||!c.d||!c.s)return null;return licCheck(c.d,c.s)}).then(function(o){
-    if(impUnsure||!o||typeof o.at!=='number')return; // 12/12 A2-3：停止後回來的結果一律不用if(lic.cfg&&(lic.cfg.at||0)>o.at)return;
+    if(impUnsure||!o||typeof o.at!=='number')return; /* 12/12 A2-3：停止後回來的結果一律不用 */
+    if(lic.cfg&&(lic.cfg.at||0)>o.at)return; // 比手上舊的總開關設定不用（不能讓舊的覆蓋新的撤銷或開關）
     var was=JSON.stringify(lic.cfg||null);lic.cfg={on:!!o.on,rev:Array.isArray(o.rev)?o.rev.filter(function(x){return typeof x==='string'}):[],dv:Array.isArray(o.dv)?o.dv.filter(function(x){return typeof x==='string'}):[],at:o.at};licSave();
     if(was!==JSON.stringify(lic.cfg)&&view==='home'&&!ui.about)render()}).catch(function(){});
   if(!licInfo)return;
@@ -3130,7 +3132,7 @@ resetUi();
 /* 比賽進行中重新開啟時直接回到比賽，其他情況回主畫面 */
 (function(){var m=current();if(!m)return;var s=safeReduce(m);if(!s){db.currentId=null;return}if(s.sets[1].started&&!matchOver(s)){view='setup';ui.page=firstPage(s)}})();
 /* 個人偏好：外觀、是否隱藏安裝提示，不屬於比賽資料 */
-var BUILD='測試版 2026.12.12.9';
+var BUILD='測試版 2026.12.12.10';
 var PREF='volleyball-prefs',prefs={};
 try{prefs=JSON.parse(localStorage.getItem(PREF))||{}}catch(e){}
 function diagText(){
@@ -3535,7 +3537,7 @@ function fbLoad(){
     ['set','update','remove','onDrop','offDrop','get'].forEach(function(k){var f=b[k];if(typeof f==='function')b[k]=function(){if(impUnsure)return halt();return f.apply(b,arguments).then(function(v){return impUnsure?halt():v},function(e){if(impUnsure)return halt();throw e})}});
     ['on','onConn','onOffset'].forEach(function(k){var f=b[k];if(typeof f==='function')b[k]=function(){var a=[].slice.call(arguments);for(var i=0;i<a.length;i++)if(typeof a[i]==='function')a[i]=(function(cb){return function(){if(!impUnsure)return cb.apply(this,arguments)}})(a[i]);if(impUnsure&&k==='on')return function(){};return f.apply(b,a)}});fb=b;if(b.onOffset)b.onOffset(function(o){sy.off=o});b.onConn(function(on){
       /* 剛連的頭一下 Firebase 會先報「沒連上」：等 4 秒還沒連上才算斷線 */
-      if(!on&&sy.conn===null){setTimeout(function(){if(sy.conn===null){sy.conn=false;syncPaint()}},4000);return}
+      if(!on&&sy.conn===null){setTimeout(function(){if(!impUnsure&&sy.conn===null){sy.conn=false;syncPaint()}},4000);return}
       sy.conn=on;if(on){sy.dropOn={};sy.tKey=null;sy.tBad=false;sy.sKey=null;sy.sBad=false;syncResume();wlResume()}syncPaint()});syncPaint()},
     function(e){if(impUnsure)return;fbP=null;fbErr=navigator.onLine===false?'offline':'load';syncPaint()});
   return fbP;
@@ -3558,13 +3560,14 @@ function syncStart(m,tries,note){if(impUnsure)return;
   var was=share;tries=tries||0;
   var code=!tries&&was&&!was.made&&!note?was.code:newCode();
   share={code:code,made:false,mid:m?m.id:(was&&!was.made&&was.mid)||null,note:note||(was&&was.note)||''};shareSave();sy.pushed=null;
-  var me=share,op=opBegin('start',share.mid);
+  var me=share,op=opBegin('start',share.mid),STALE={},stale=function(){return share!==me||share.code!==code||!!me.lost}; // 12/12 B2-5：中途停止、換代碼：後面的請求都不送
   fbLoad().then(function(){
-    return fb.get('m/'+code+'/o').then(function(o){if(o&&o!==fb.uid)throw new Error('taken')}).then(function(){return fb.update('m/'+code,{o:fb.uid,n:0,u:fb.ts(),on:true})}).then(function(){
-      opEnd(op);if(share!==me||share.code!==code)return;
+    if(stale()){opEnd(op);return}
+    return fb.get('m/'+code+'/o').then(function(o){if(stale())return STALE;if(o&&o!==fb.uid)throw new Error('taken')}).then(function(r){if(r===STALE||stale())return STALE;return fb.update('m/'+code,{o:fb.uid,n:0,u:fb.ts(),on:true})}).then(function(r){
+      opEnd(op);if(r===STALE||stale())return;
       share.made=true;share.err='';share.day=syncDay();var sm=shareMatch();share.mid=null;shareSave();syncDrop(code);sy.sKey=null;syncOwner();if(sm)syncPush(sm);syncPaint();
     },function(){
-      opEnd(op);if(share!==me||share.code!==code)return;
+      opEnd(op);if(stale())return;
       if(tries<3)syncStart(shareMatch(),tries+1,share.note);else{share.err='建立連線失敗，請稍後再試';syncPaint()}
     });
   },function(){opEnd(op)});
@@ -3643,9 +3646,10 @@ function syncPush(m){if(impUnsure)return;
 }
 function syncFail(m,e){if(impUnsure)return;if(!share)return;
   /* 寫不進去：雲端這個代碼現在是別台在記（被接手，或這台的匿名身分換了）→ 問要不要接回來；雲端的不見了 → 換新代碼重開 */
-  var again=function(){if(!share)return;share.err='傳送失敗，稍後自動重試';clearTimeout(sy.retry);sy.retry=setTimeout(function(){syncPush(m)},5000);syncPaint()};
-  if(e&&/permission/i.test(String(e.code||e.message||e))&&fb){var code=share.code;
-    fb.get('m/'+code+'/o').then(function(o){if(!share||share.code!==code)return;
+  var me=share,code=share.code,mine=function(){return share===me&&share.code===code&&!share.lost}; // 12/12：重試只針對同一次分享
+  var again=function(){if(!mine())return;share.err='傳送失敗，稍後自動重試';clearTimeout(sy.retry);sy.retry=setTimeout(function(){if(mine())syncPush(m)},5000);syncPaint()};
+  if(e&&/permission/i.test(String(e.code||e.message||e))&&fb){
+    fb.get('m/'+code+'/o').then(function(o){if(!mine())return;
       if(o&&o!==fb.uid)syncLost();else if(!o&&!share.take)syncStart(m,1,'雲端分享資料已不存在，已改用新代碼，觀看裝置需重新輸入');else again()},again);return}
   again()}
 /* 記錄台每 5 秒回報一次還在（u；計時器剩下的時間 t 一起重算），觀看端超過 15 秒沒收到就當離線 */
@@ -3742,7 +3746,7 @@ function syncPlan(C){
   return {m:L,conflict:{l:le,c:ce,lt:planTitle(le),ct:planTitle(ce)}};
 }
 function syncReclaim(x){if(impUnsure)return;
-  if(!share||!share.lost||!x)return;
+  if(!share||!share.lost||!x||x.busy)return; // 已經在收回中：不重複送
   if(!fb||!sy.conn){x.err='目前沒有網路，請連線後再試';return}
   x.busy=true;x.err='';x.conflict=null;var code=share.code,me=share,op=opBegin('reclaim',share.mid);
   fb.get('m/'+code).then(function(v){
@@ -3773,11 +3777,11 @@ function syncReclaimDo(x,m,events,fresh,add){if(impUnsure)return;
 }
 /* ---------- 接手記錄（觀看的裝置） ---------- */
 function takeGo(){if(impUnsure)return;
-  if(!wt||!wt.list||!wt.list.length||!fb)return;
-  var code=wt.code,list=wt.list,mid=list[0].matchId,wtm=wt.timer;
+  if(!wt||!wt.list||!wt.list.length||!fb||(wt.take&&wt.take.busy))return; // 已經在接手中：不重複送
+  var code=wt.code,list=wt.list,mid=list[0].matchId,wtm=wt.timer,wme=wt;
   wt.take={busy:true};var op=opBegin('take',mid);
   fb.update('m/'+code,{o:fb.uid,on:true,u:fb.ts()}).then(function(){
-    opEnd(op);if(!wt||wt.code!==code)return;
+    opEnd(op);if(wt!==wme||wt.code!==code)return; // 12/12：中途離開觀看又回來（同代碼的新觀看）也不算
     if(share&&share.code!==code)syncStop();
     var m=db.matches.filter(function(x){return x.id===mid})[0],cp=list.map(evCopy);
     if(m&&m.events.length<=cp.length&&m.events.every(function(e,i){return e.id===cp[i].id}))m.events=m.events.concat(cp.slice(m.events.length));
@@ -3789,7 +3793,7 @@ function takeGo(){if(impUnsure)return;
     if(wtm&&wtm.end>Date.now())ui.timer=wtm.label?{team:wtm.team,end:wtm.end,shown:true,closed:true,label:wtm.label}:{team:wtm.team,end:wtm.end,shown:wtm.end-Date.now()<=5000,closed:false};
     ui.toast={t:'已由本機接手記錄，代碼不變',until:Date.now()+4000};
     syncDrop(code);syncOwner();syncPush(m);render();setTimeout(render,4100);
-  },function(e){opEnd(op);if(wt&&wt.code===code){wt.take={err:/permission/i.test(String(e&&(e.code||e.message)||e))?'接手失敗：Firebase 規則尚未更新':'接手失敗，請確認網路後再試'};render()}});
+  },function(e){opEnd(op);if(wt===wme&&wt.code===code){wt.take={err:/permission/i.test(String(e&&(e.code||e.message)||e))?'接手失敗：Firebase 規則尚未更新':'接手失敗，請確認網路後再試'};render()}});
 }
 /* 接手的改回觀看：把在線改成離線，記錄台還沒回來時別台可以再接手 */
 function takeEnd(){if(impUnsure)return;if(!share||!share.take)return;var code=share.code;

@@ -1,0 +1,3 @@
+FAIL row shows teams and score "範例藍隊 VS 範例橘隊\n第 1 局 1:1　局數 0:0\n代碼 2R4ZP6\n觀看\n移除"
+FAIL watching device comes back by itself (v126) "A\n範例藍隊\n0 : 0\nB\n範例橘隊\n2\n6\n▶\n2\nV\n11\nIV\n9\nII\n8\nI\n6\nVI\n1\nIII\n7\nIII\n10\nVI\n4\nI\n3\nII\n5\nIV\n14\nV\n2\n12\n隊長\n3\n15\n20\n隊長\n6\n暫停\n0\n替補\n0\n暫停\n0\n替補\n0"
+t1116-list 50 ok 2 fail
