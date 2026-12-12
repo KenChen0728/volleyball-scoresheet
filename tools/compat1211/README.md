@@ -79,4 +79,3 @@ node tools/compat1211/baseline.js /tmp/compat/hook.html /tmp/compat/backup.json 
   - 少了插槽或出錯時退回原頁；公開版維持原頁。
   - 4 種尺寸都沒有溢出，背景撐滿整頁。
   - 截圖在 `integ1212/mg-folder/`。
-EOF
