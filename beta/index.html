@@ -2852,7 +2852,7 @@ var licLink=null;
    - 私人預覽網站（VB_TEST_HOSTS）、本機、自動測試（file://）：測試專案 volleyball-scoresheet-test，授權用測試鑰匙
    - 其他網址，或設定缺欄位：不連線、不同步授權，只能離線記錄（不會退回正式專案）
    分享、觀看、接手、授權全部從這裡拿設定；資料格式（m/代碼、lic）和存檔 key 都不變 */
-var VB_TEST_HOSTS=[]; // 私人預覽網站的網域，使用者確認後填入（例如 xxx.vercel.app）
+var VB_TEST_HOSTS=['volleyball-scoresheet-preview-deplo.vercel.app']; // 私人預覽網站（Vercel 正式網域，12/12 使用者確認）；每次部署的長網址不算，不會連線
 var VB_ENVS={
   prod:{cfg:{apiKey:'AIzaSyD8bEaESPE2Ecu4jpyEtGFiim5Vgl1ksf4',authDomain:'volleyball-scoresheet-71eb3.firebaseapp.com',databaseURL:'https://volleyball-scoresheet-71eb3-default-rtdb.asia-southeast1.firebasedatabase.app',projectId:'volleyball-scoresheet-71eb3',storageBucket:'volleyball-scoresheet-71eb3.firebasestorage.app',messagingSenderId:'806475506419',appId:'1:806475506419:web:fc57fabb0661a9bf4a0d86'},
     pub:{"kty":"EC","crv":"P-256","x":"HUuQlxPdwa7uSMreOcJX32XLKOfRohLH5bAqh5_2zXA","y":"l6GVFaPxbeMF6KS4YWX6EbUZcjeI1zSI1Yc7MXwsDn8"}},
@@ -3110,7 +3110,7 @@ resetUi();
 /* 比賽進行中重新開啟時直接回到比賽，其他情況回主畫面 */
 (function(){var m=current();if(!m)return;var s=safeReduce(m);if(!s){db.currentId=null;return}if(s.sets[1].started&&!matchOver(s)){view='setup';ui.page=firstPage(s)}})();
 /* 個人偏好：外觀、是否隱藏安裝提示，不屬於比賽資料 */
-var BUILD='測試版 2026.12.12.4';
+var BUILD='測試版 2026.12.12.5';
 var PREF='volleyball-prefs',prefs={};
 try{prefs=JSON.parse(localStorage.getItem(PREF))||{}}catch(e){}
 function diagText(){

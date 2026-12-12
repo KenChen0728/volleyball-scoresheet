@@ -70,6 +70,41 @@
   ]
  },
  {
+  "name": "real-preview",
+  "env": {
+   "name": "test",
+   "ok": true,
+   "db": "https://volleyball-scoresheet-test-default-rtdb.asia-southeast1.firebasedatabase.app",
+   "lic": "https://volleyball-scoresheet-test-default-rtdb.asia-southeast1.firebasedatabase.app",
+   "pub": "tyF0jrDgV0b-mawD44mDGpjJZJObJtgkWN82bMKyf8M"
+  },
+  "init": {
+   "projectId": "volleyball-scoresheet-test",
+   "databaseURL": "https://volleyball-scoresheet-test-default-rtdb.asia-southeast1.firebasedatabase.app"
+  },
+  "fbErr": "",
+  "hosts": [
+   "volleyball-scoresheet-preview-deplo.vercel.app",
+   "volleyball-scoresheet-test-default-rtdb.asia-southeast1.firebasedatabase.app",
+   "www.gstatic.com"
+  ]
+ },
+ {
+  "name": "deploy-url",
+  "env": {
+   "name": "",
+   "ok": false,
+   "db": "",
+   "lic": "",
+   "pub": ""
+  },
+  "init": null,
+  "fbErr": "noenv",
+  "hosts": [
+   "volleyball-scoresheet-preview-deployment-check-14e9xictj.vercel.app"
+  ]
+ },
+ {
   "name": "local",
   "env": {
    "name": "test",

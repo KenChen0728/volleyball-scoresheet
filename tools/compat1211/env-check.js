@@ -32,7 +32,7 @@ async function run(b,name,url,page){
  ok('正式網址：Firebase 初始化用正式設定',r.after.init&&r.after.init.projectId===PROD,r.after);
  ok('正式網址：沒有連到測試專案',!r.hosts.some(h=>h.includes(TEST)),r.hosts);
  // 2 預覽網址（已加入白名單）：只連測試專案
- const prevHtml=html.replace('var VB_TEST_HOSTS=[];','var VB_TEST_HOSTS=["'+PREVIEW+'"];');
+ const prevHtml=html.replace(/var VB_TEST_HOSTS=\[[^\]]*\];/,'var VB_TEST_HOSTS=["'+PREVIEW+'"];');
  r=await run(b,'preview','https://'+PREVIEW+'/app/',prevHtml);R.push(r);
  ok('預覽網址：環境 test、授權讀測試資料庫',r.env.name==='test'&&r.env.ok&&r.env.db.includes(TEST)&&r.env.lic.includes(TEST),r.env);
  ok('預覽網址：Firebase 初始化用測試設定',r.after.init&&r.after.init.projectId===TEST&&r.after.init.databaseURL.includes(TEST),r.after);
@@ -47,6 +47,11 @@ async function run(b,name,url,page){
  const broken=prevHtml.replace("databaseURL:'https://volleyball-scoresheet-test-default-rtdb.asia-southeast1.firebasedatabase.app'","databaseURL:''");
  r=await run(b,'broken','https://'+PREVIEW+'/app/',broken);R.push(r);
  ok('測試設定缺 databaseURL：不連線、不退回正式',!r.env.ok&&!r.after.init&&!r.reqs.some(u=>u.includes(PROD)),{e:r.env,q:r.reqs});
+ // 4b 真正的預覽網域（白名單裡寫死的那個）：測試環境；每次部署的長網址不算
+ r=await run(b,'real-preview','https://volleyball-scoresheet-preview-deplo.vercel.app/app/',html);R.push(r);
+ ok('真正的預覽網域：測試環境、沒有連到正式',r.env.name==='test'&&r.env.ok&&r.after.init&&r.after.init.projectId===TEST&&!r.reqs.some(u=>u.includes(PROD)),{e:r.env,q:r.reqs.filter(u=>u.includes(PROD))});
+ r=await run(b,'deploy-url','https://volleyball-scoresheet-preview-deployment-check-14e9xictj.vercel.app/app/',html);R.push(r);
+ ok('每次部署的長網址：不連線',r.env.name===''&&!r.after.init&&!r.reqs.some(u=>/firebasedatabase|gstatic/.test(u)),{e:r.env,q:r.reqs});
  // 5 本機 file://（自動測試）：測試環境
  r=await run(b,'local','http://127.0.0.1:9/beta/',html);R.push(r);
  ok('本機 127.0.0.1：測試環境',r.env.name==='test'&&r.env.db.includes(TEST),r.env);
