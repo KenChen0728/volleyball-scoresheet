@@ -12,8 +12,11 @@ async function open(b,local,ctxOpt){const c=await b.newContext(Object.assign({vi
   await p.click('[data-act=history]');await p.waitForTimeout(300);return {c,p,errs,T:s=>p.evaluate(s=>__T(s),s)}}
 async function imp(p,obj,name){const f=path.join(OUT,name+'.json');fs.writeFileSync(f,JSON.stringify(obj));await p.setInputFiles('#import-file',f);await p.waitForTimeout(400)}
 const one=m=>({app:'volleyball-scoresheet',version:1,matches:[m],cups:[]});
+// 比較頁直接有這個選項就按；沒有就照 v0.8d 先選整場（保留手機／改用備份），再在下一頁選補不補齊
 async function choose(p,v,shot){await p.locator('.impx [data-act=impview]').first().click();await p.waitForTimeout(200);if(shot)await p.screenshot({path:path.join(OUT,shot+'-compare.png')});
-  await p.locator('.impx [data-act=impch][data-v='+v+']').click();await p.waitForTimeout(200)}
+  const d=p.locator('.impx [data-act=impch][data-v='+v+']');if(await d.count()){await d.click();await p.waitForTimeout(200);return}
+  await p.locator('.impx [data-act='+(v==='fill'||v==='keep'?'impkeepopt':'impbackopt')+']').click();await p.waitForTimeout(200);
+  const d2=p.locator('.impx [data-act=impch][data-v='+v+']');if(await d2.count()){await d2.click();await p.waitForTimeout(200)}}
 (async()=>{const b=await chromium.launch();
  // 先在頁面裡做出「完整版」和「接手版」
  let {c,p,T}=await open(b,{matches:[],cups:[]});
@@ -31,7 +34,7 @@ async function choose(p,v,shot){await p.locator('.impx [data-act=impview]').firs
  const loc=C(sim);loc.events.push({id:'local-only',matchId:sim.id,seq:999,at:loc.events.at(-1).at,device:'scorer-table',type:'TIMEOUT',data:{set:1,team:'t2'}});
  const inc=C(sim);inc.events.push({id:'file-a',matchId:sim.id,seq:999,at:inc.events.at(-1).at,device:'other',type:'POINT',data:{set:1,team:'t1'}});
  ({c,p,T}=await open(b,{matches:[loc],cups:[]}));await imp(p,one(inc),'f1');
- ok('F1 分岔列在「要你決定」',(await p.locator('.impx').innerText()).includes('需要你決定'));
+ ok('F1 分岔列在「要你決定」',(await p.locator('.impx').innerText()).includes('可檢查差異'));
  await choose(p,'replace','f1');
  ok('F1 存好之前「確定」不能按',await p.locator('.impx [data-act=impconf]').isDisabled());
  const [dl]=await Promise.all([p.waitForEvent('download'),p.locator('.impx [data-act=impbk]').click()]);const dp=await dl.path();const saved=JSON.parse(fs.readFileSync(dp,'utf8'));await p.waitForTimeout(200);

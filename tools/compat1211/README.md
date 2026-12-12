@@ -29,3 +29,7 @@ node tools/compat1211/baseline.js /tmp/compat/hook.html /tmp/compat/backup.json 
 - `import-scenarios-v2.js <hook> <輸出>`：同 12 種情境，改成新規則的期望（分岔預設保留、重複 ID 不匯入、垃圾桶預設不救回、空間滿不說成功）。
 - `import-flow.js <hook> <backup.json> <輸出>`：實際點畫面 16 項（分岔改用備份、先存原紀錄、接手版補齊姓名、只補這台、iPhone 取消分享、連線中跳過、另一分頁、場上隊長不沿用）。
 - 結果和截圖在 `integ1212/`。
+- `import-counter.js <hook> <backup.json> <輸出>`：ChatGPT 審查（12/12）後補的反例 47 項：0 項不寫入、空間滿、寫入後讀回不同或讀取例外、別的分頁寫入、備份勾好後才取得主控、同筆數內容改變、兩次存備份競態、非空差異、套用時檢查失敗、最近刪除計數、30 筆以上展開、Esc／Tab／背景不能操作／焦點回到匯入，以及 E2／E3／E4／E6、真分歧兩方向補齊。
+- `import-shots.js <hook> <backup.json> <輸出>`：9 種畫面（手機直／橫含深色、小手機直／橫含深色、平板 768×1024、電腦 1366×768）各 4 張。
+- 網路一律攔截（`route(/^https?:/)`），測試不會連到任何 Firebase。
+- `firebase-test-env-plan.md`：私人預覽用的獨立測試 Firebase 專案建置方案（尚未實作）。

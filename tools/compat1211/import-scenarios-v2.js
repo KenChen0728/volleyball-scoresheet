@@ -17,11 +17,11 @@ async function run(name,local,file,opts){opts=opts||{};
   const f=W+'/'+name+'.json';fs.writeFileSync(f,typeof file==='string'?file:JSON.stringify(file));
   if(opts.quota)await p.evaluate(()=>{Storage.prototype.setItem=function(){var e=new Error('full');e.name='QuotaExceededError';throw e}});
   await p.setInputFiles('#import-file',f);await p.waitForTimeout(400);
-  const plan=await T("ui.importPlan?{add:ui.importPlan.add.length,newer:ui.importPlan.newer.length,ask:ui.importPlan.ask.map(function(x){return x.kind+(x.localLoss?'+L':'')+(x.fileLoss?'+F':'')}),trash:ui.importPlan.trash.length,same:ui.importPlan.same,skip:ui.importPlan.skip.length,bad:ui.importPlan.bad}:null");
+  const plan=await T("ui.importPlan?{add:ui.importPlan.add.length,newer:ui.importPlan.newer.length,ask:ui.importPlan.ask.map(function(x){return x.kind+(x.localLoss?'+L':'')+(x.fileLoss?'+F':'')}),trash:ui.importPlan.trash.length,same:ui.importPlan.same,older:ui.importPlan.older,skip:ui.importPlan.skip.length,bad:ui.importPlan.bad}:null");
   const sheet=(await p.locator('.impx, .sheet').first().innerText().catch(()=>'' )).replace(/\s+/g,' ').slice(0,160);
   const msg=(await p.locator('#import-msg').innerText().catch(()=>'' )).trim();
   const g=p.locator('.sheet [data-act=impgo], .impx [data-act=impgo]').first();if(opts.before2)await T(opts.before2);if(opts.go!==false&&await g.count()){await g.click();await p.waitForTimeout(400)}
-  const after=await T(opts.after||"({n:db.matches.length,trash:db.trash.length,msg:ui.importMsg||(ui.importPlan&&ui.importPlan.result)||'',memoryOnly:memoryOnly,saveFull:saveFull})");
+  const after=await T(opts.after||"({n:db.matches.length,trash:db.trash.length,msg:ui.importMsg||(ui.importPlan&&ui.importPlan.result&&ui.importPlan.result.msg)||'',memoryOnly:memoryOnly,saveFull:saveFull})");
   const page=(await p.locator('main').innerText().catch(()=>'' )).replace(/\s+/g,' ');
   const r={name,plan,sheet,msg,after,saveWarn:/存不進去|空間|沒有存|儲存/.test(page),errs};res.push(r);console.log(JSON.stringify(r));await b.close()}
 (async()=>{
@@ -62,6 +62,6 @@ async function run(name,local,file,opts){opts=opts||{};
   // （正在記錄中的比賽：從比賽頁按「賽事與紀錄」時 history 會先清掉 currentId，同一分頁無法在記錄畫面匯入，所以不另列）
   fs.writeFileSync(W+'/results.json',JSON.stringify(res,null,1));
   // 期望
-  const want={'1-newer':r=>r.plan.newer===1&&/更新 1 場/.test(r.after.msg),'2-older':r=>r.plan.same===1&&!r.plan.ask.length,'3-diverge-same-len':r=>r.plan.ask[0]==='split'&&r.after.n===1,'4a-diverge-replace':r=>r.plan.ask[0]==='split'&&r.after.hasLocal===true,'4b-diverge-keep':r=>r.plan.ask[0]==='split'&&r.after.hasLocal===true,'5-dup-match-id':r=>r.plan===null&&/內容有問題/.test(r.msg)&&r.after.n===0,'6-dup-event-id':r=>r.plan===null&&/內容有問題/.test(r.msg)&&r.after.n===0,'7-dangling':r=>r.plan.add===1&&r.after.render,'8-partial':r=>r.plan.bad===1&&JSON.stringify(r.after.ids)==='["goodone"]','9-no-app-field':r=>r.plan.add===1&&r.after.n===1,'10-trash-return':r=>r.plan.trash===1&&r.after.n===0&&r.after.trash===1,'11-quota':r=>r.plan.add===1&&r.after.n===0&&/沒有存進去/.test(r.after.msg)};
+  const want={'1-newer':r=>r.plan.newer===1&&/更新 1 場/.test(r.after.msg),'2-older':r=>r.plan.older===1&&!r.plan.ask.length,'3-diverge-same-len':r=>r.plan.ask[0]==='split'&&r.after.n===1,'4a-diverge-replace':r=>r.plan.ask[0]==='split'&&r.after.hasLocal===true,'4b-diverge-keep':r=>r.plan.ask[0]==='split'&&r.after.hasLocal===true,'5-dup-match-id':r=>r.plan===null&&/內容有問題/.test(r.msg)&&r.after.n===0,'6-dup-event-id':r=>r.plan===null&&/內容有問題/.test(r.msg)&&r.after.n===0,'7-dangling':r=>r.plan.add===1&&r.after.render,'8-partial':r=>r.plan.bad===1&&JSON.stringify(r.after.ids)==='["goodone"]','9-no-app-field':r=>r.plan.add===1&&r.after.n===1,'10-trash-return':r=>r.plan.trash===1&&r.after.n===0&&r.after.trash===1,'11-quota':r=>r.plan.add===1&&r.after.n===0&&/沒有存進去/.test(r.after.msg)};
   let ok=0;res.forEach(r=>{const f=want[r.name];let pass=false;try{pass=f&&f(r)}catch(e){};if(pass)ok++;console.log((pass?'ok   ':'FAIL ')+r.name)});console.log('import-scenarios-v2',ok,'/',res.length);
 })();
