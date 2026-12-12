@@ -33,5 +33,7 @@ bad = [v for v in PROD_MARKS if v in s]
 if bad:
     sys.exit('產物裡還有正式設定：%s' % bad)
 print('已檢查 %d 個正式設定值' % len(PROD_MARKS))
+if s.count('var VB_TESTHOOK=false;')!=1 or 'window.__T=' in s:
+    sys.exit('產物的測試替身沒有關')
 open(out, 'w', encoding='utf-8').write(s)
 print('ok', out)

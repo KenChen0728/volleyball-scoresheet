@@ -1,0 +1,15 @@
+FAIL row shows teams and score "範例藍隊 VS 範例橘隊\n第 1 局 1:1　局數 0:0\n代碼 ZW9PAA\n觀看\n移除"
+node:internal/process/promises:394
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+locator.innerText: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for locator('.board')[22m
+
+    at /home/claude/volleyball-scoresheet/tools/t1116-list.js:139:40 {
+  log: [ "  - waiting for locator('.board')" ],
+  name: 'TimeoutError'
+}
+
+Node.js v22.23.5

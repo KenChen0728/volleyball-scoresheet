@@ -39,3 +39,6 @@ node tools/compat1211/baseline.js /tmp/compat/hook.html /tmp/compat/backup.json 
 - 私人產物：`python3 tools/build-private.py beta/index.html <輸出>`（VB_PRIVATE=true、拿掉正式設定、改標題；產物裡有正式字串就失敗）。
 - `import-p0b.js <hook> <backup.json> <輸出>`：ChatGPT #7651935627 的 P0-A2／B2／C 反例 16 項。假 Firebase 可以把請求卡住再放行：授權同步、接手、收回、開始分享、監聽，在停止後回來都不改資料；停止畫面（含觀看）、Esc／Tab／返回；下載的是匯入前那份；分享切換中新舊兩場都鎖；兩個真的分頁（本機 http）另一頁刪除存檔（removeItem、clear）不會復活；第一次存檔照常。
 - 舊的連線測試（t1114-sync、t1115-take、t1116-code、t1116-list）在 a36357d 和新版各跑一次，結果逐行相同（原本就有的失敗不是這次造成）。
+- `import-p0c.js <hook> <原始 beta/index.html> <backup.json> <輸出>`：ChatGPT #7652696826 的 A2-3／A2-4／B2-3／B2-4 反例 15 項（授權同步回應、驗簽在停止後才回來；Firebase 載入、登入途中停止；打字中停止；首頁收回、接手進行中關掉視窗仍鎖；切換場次中停止分享、ABA、被接手）＋一般檔案不理會測試替身。
+- 測試替身：`beta/index.html` 裡 `VB_TESTHOOK=false`；`tools/mkhook.py` 做的測試副本才改成 true。`python3 tools/check-hooks.py <檔案>` 檢查要部署的檔案（build-private.py 也會檢查）。
+- `integ1212/legacy/`：舊連線測試在公開 main 323addd（整合前）和新版的結果，失敗項目相同，是 11/28 觀看畫面改版後測試沒更新（選擇器、狀態文字），不是這次的回歸。

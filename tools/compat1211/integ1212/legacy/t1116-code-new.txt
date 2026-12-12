@@ -1,0 +1,2 @@
+FAIL recent code listed with court and teams ["第 3 場地\n範例藍隊 VS 範例橘隊\n第 1 局 1:0　局數 0:0\n代碼 SED9RG\n觀看\n移除"]
+t1116-code 27 ok 1 fail

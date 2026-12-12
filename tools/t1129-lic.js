@@ -8,6 +8,7 @@ const SRCD=__dirname+'/..';fs.mkdirSync('/tmp/lictest/beta',{recursive:true});fs
 const JWK=/\{"kty":"EC","crv":"P-256","x":"[\w-]+","y":"[\w-]+"\}/g;
 for(const f of ['beta/index.html','lic/index.html']){let t=fs.readFileSync(SRCD+'/'+f,'utf8');const n=(t.match(JWK)||[]).length,want=f==='lic/index.html'?1:2;if(n!==want)throw new Error('公開鑰匙數量不對 '+f+' '+n);
   let k=0;t=t.replace(JWK,m=>++k===want?TPUB:m);
+  if(f==='beta/index.html')t=t.replace('var VB_TESTHOOK=false;','var VB_TESTHOOK=true;'); // 測試副本才打開測試替身
   if(f==='beta/index.html')t=t.replace('<script>','<script>window.__VB_ENVNAME="test";window.__VB_LICDB="https://volleyball-scoresheet-71eb3-default-rtdb.asia-southeast1.firebasedatabase.app";</script><script>');
   fs.writeFileSync('/tmp/lictest/'+f,t)}
 const ROOT='file:///tmp/lictest/',APPU=ROOT+'beta/index.html',GENU=ROOT+'lic/index.html',K='nanshe-scoresheet-beta',LK=K+'-lic';
