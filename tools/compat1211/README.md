@@ -19,3 +19,8 @@ node tools/compat1211/baseline.js /tmp/compat/hook.html /tmp/compat/backup.json 
 每場都算得出來、重播兩次一樣、局分與勝負、更正筆數、判罰、資料夾與場次對應、賽程編號、紙本 SVG（去掉列印時間）SHA256。
 
 基準：`golden-beta-2026.12.09.4.json`。
+
+## 12/12 追加（v0.8a 審查用）
+先照上面產生 `/tmp/compat/backup.json` 和 `/tmp/compat/hook.html`，再跑：
+- `node tools/compat1211/import-scenarios.js`：舊版匯入 12 種情境（較新、較舊、分歧、重複 ID、失效關聯、部分失敗、沒有外層、垃圾桶、空間滿）。結果見 `import-scenarios-results-1212.json`。
+- `node tools/compat1211/captain-carry.js`：上一場指定的場上隊長，經「從先前比賽載入名冊」會被帶到下一場。

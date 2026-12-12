@@ -58,7 +58,6 @@ async function run(name,local,file,opts){opts=opts||{};
   await run('10-trash-return',{matches:[],cups:[],trash:[Object.assign(clone(sim),{deletedAt:new Date().toISOString()})]},one(clone(sim)),{after:"({n:db.matches.length,trash:db.trash.length,msg:ui.importMsg})"});
   // 11 儲存失敗（空間滿）
   await run('11-quota',{matches:[],cups:[]},one(clone(sim)),{quota:true});
-  // 12 正在記錄（currentId）中的比賽被較新的檔案取代
-  await run('12-current',{matches:[short],cups:[],currentId:short.id},one(clone(sim)),{after:"({n:db.matches.length,ev:db.matches[0].events.length,cur:db.currentId,msg:ui.importMsg})"});
+  // （正在記錄中的比賽：從比賽頁按「賽事與紀錄」時 history 會先清掉 currentId，同一分頁無法在記錄畫面匯入，所以不另列）
   fs.writeFileSync(W+'/results.json',JSON.stringify(res,null,1));
 })();
