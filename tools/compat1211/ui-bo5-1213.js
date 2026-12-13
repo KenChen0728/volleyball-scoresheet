@@ -43,6 +43,9 @@ const W=ms=>new Promise(r=>setTimeout(r,ms));
  step='第1局';await rally('t1');await rally('t2');
  await p.click('[data-act=timeout][data-team=t2]');await W(100);if(await p.locator('[data-act=toyes]').count())await p.click('[data-act=toyes]');await W(200);if(await p.locator('[data-act=toend]').count())await p.click('[data-act=toend]');await W(100);
  x=await J("var s=reduce(current().events);JSON.stringify({to:s.sets[1].timeouts.t2.length})");ok('U5 暫停',x.to===1,x);await shot('09-timeout');
+ ok('U5 暫停時有兩隊自由球員手勢圖（兩隊都在場下）',await p.locator('.vb-libero-status img.vb-libero-gesture').count()===1&&/場下[\s\S]*場下/.test(await p.locator('.vb-libero-teams').innerText()));
+ x=await J("var s=reduce(current().events),c=s.sets[s.setNo],r=[];[[1,1],[1,0],[0,1],[0,0]].forEach(function(q){var t=JSON.parse(JSON.stringify(s)),cc=t.sets[t.setNo];['L','R'].forEach(function(z,i){var k=i?other(cc.left):cc.left;cc.cur[k]=cc.cur[k].slice();if(q[i])cc.cur[k][0]=t.teams[k].liberos[0]});var p=VBUILiberoStatus.project(t);r.push(p&&p.index)});JSON.stringify(r)");
+ ok('U5 四種狀態（左右各在場上／場下）對到四張圖',JSON.stringify(x)==='[0,1,2,3]',x);
  if(await p.locator('.sheet').count()&&await p.locator('.sheet [data-act=close]').count())await p.click('.sheet [data-act=close]').catch(()=>{});
  step='替補';await p.click('[data-act=subopen][data-team=t2]');await W(150);await shot('10-sub');await p.locator('.pc.t2[data-pos="4"]').click().catch(()=>{});await W(100);await p.locator('[data-act=subin]').first().click().catch(()=>{});await W(100);await p.click('[data-act=subclose]').catch(()=>{});await W(800);
  x=await J("var s=reduce(current().events);JSON.stringify({su:s.sets[1].subs.t2.length})");ok('U6 替補',x.su===1,x);
@@ -59,6 +62,7 @@ const W=ms=>new Promise(r=>setTimeout(r,ms));
  await p.click('.page [data-act=page][data-v=lineup]').catch(async()=>{await T("ui.page='lineup';render();''")});await W(250);
  await p.click('[data-act=copy]');await W(50);await p.click('[data-act=lu-lock]');await W(50);await p.click('[data-act=copy]');await W(50);await p.click('[data-act=lu-lock]');await W(50);await p.click('[data-act=start]');await W(200);if(await p.locator('[data-act=cs-yes]').count()){await p.click('[data-act=cs-yes]');await W(200)}
  step='8分換場';let g=0;while(g++<10){await rally('t1');if(await p.locator('[data-act=swap8]').count())break}await shot('15-swap8');
+ ok('U11 換場視窗有自由球員手勢圖',await p.locator('.sheet .vb-libero-status img').count()===1);
  ok('U11 第 5 局 8 分：出現換場，說明寫 8 分',await p.locator('[data-act=swap8]').count()===1&&/先到 8 分/.test(await p.locator('.sheet').innerText()));await p.click('[data-act=swap8]');await W(200);
  x=await J("var s=reduce(current().events);JSON.stringify({sw:!!s.sets[5].swapSnap,sc:s.sets[5].score})");ok('U11 換場完成',x.sw&&x.sc.t1===8,x);
  step='第5局完';await playTo('t1');await shot('16a-set5-end');await p.click('[data-act=endset]').catch(()=>{});await W(400);await shot('16-result');
