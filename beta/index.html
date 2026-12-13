@@ -2764,6 +2764,72 @@ function renderConfirmation(s,html,refsEnabled){
 g.VBUIPreflight=Object.freeze({stage:stage,renderPage:renderPage,renderNav:renderNav,renderConfirmation:renderConfirmation});
 })(typeof globalThis!=="undefined"?globalThis:this);
 </script>
+<script id="vbui-uvl-js">/* 12/13 ChatGPT 大專聯賽記錄表 uvl-paper.js 2268618（逐字複製，獨立 script；草稿，私人版才可切換，預設用目前的 uvlSvg） */
+/* UVL geometry candidate, provisional audit-ledger coordinates; no scoring logic. */
+(function(root){"use strict";
+var W=1400,H=1000,INK="#1616c8";
+function e(v){return String(v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&apos;")}
+function n(x){return Math.round(x*1000)/1000}
+function build(){
+var a=[],f={},r={};
+function rect(x,y,w,h,sw){a.push('<rect x="'+n(x)+'" y="'+n(y)+'" width="'+n(w)+'" height="'+n(h)+'" fill="none" stroke="#000" stroke-width="'+(sw||.55)+'"/>')}
+function line(x,y,X,Y,sw){a.push('<line x1="'+n(x)+'" y1="'+n(y)+'" x2="'+n(X)+'" y2="'+n(Y)+'" stroke="#000" stroke-width="'+(sw||.55)+'"/>')}
+function txt(x,y,v,fs,anchor){a.push('<text x="'+n(x)+'" y="'+n(y)+'" font-size="'+(fs||9)+'" fill="#000" text-anchor="'+(anchor||"middle")+'" dominant-baseline="central">'+e(v)+'</text>')}
+function circ(x,y,R,v){a.push('<circle cx="'+n(x)+'" cy="'+n(y)+'" r="'+R+'" fill="none" stroke="#000" stroke-width=".7"/>');if(v)txt(x,y,v,9)}
+function field(id,x,y,w,h,kind){if(f[id])throw Error("duplicate "+id);f[id]={x:n(x),y:n(y),w:n(w),h:n(h),kind:kind||"text"}}
+function region(id,x,y,w,h){r[id]={x:x,y:y,w:w,h:h};rect(x,y,w,h,1.1)}
+function check(id,x,y,t){rect(x,y,11,11);txt(x+14,y+5.5,t,9,"start");field(id,x,y,11,11,"x")}
+function tm(id,x,y,w,h,label){txt(x+2,y+h/2,label,8,"start");var p=x+30,q=x+w-2,m=(p+q)/2;rect(p,y+4,q-p,h-8);txt(m-3,y+h/2,"h",7);txt(q-8,y+h/2,"mn",7);field(id+".hour",p+1,y+5,m-p-9,h-10);field(id+".minute",m+1,y+5,q-m-14,h-10)}
+var L=154,mid=777,R=1106,Y1=100,Y2=337,Y5=574,YB=764;
+region("header",0,0,W,100);
+txt(10,12,"比賽名稱：大專校院排球聯賽",13,"start");txt(10,33,"主場學校：",10,"start");rect(78,23,250,19);field("header.school",79,24,248,17);check("header.male",343,27,"男");check("header.female",389,27,"女");
+txt(10,54,"級別：",10,"start");check("header.level1",57,48,"公開組第一級");check("header.level2",170,48,"公開組第二級");check("header.level3",283,48,"一般組");
+txt(10,79,"組別：",10,"start");rect(55,70,42,18);field("header.group",56,71,40,16);txt(105,79,"組",9);txt(125,79,"賽別：",10,"start");check("header.preliminary",166,73,"預賽");check("header.second",219,73,"複賽");check("header.final",272,73,"決賽");txt(327,79,"場次：",10,"start");rect(366,70,63,18);field("header.game",367,71,61,16);
+line(440,0,440,100);line(805,0,805,100);txt(447,15,"日期",10,"start");rect(479,4,150,22);["年","月","日"].forEach(function(v,i){txt(479+i*50+43,15,v,8);field("header.date."+i,480+i*50,5,35,20)});tm("header.time",650,0,148,30,"時間");
+txt(450,48,"A or B",7,"start");circ(471,66,9);field("header.team1.letter",463,58,16,16);rect(485,52,110,28);field("header.team1.name",486,53,108,26);txt(622,66,"隊伍 vs 隊伍",8);rect(650,52,110,28);field("header.team2.name",651,53,108,26);circ(776,66,9);field("header.team2.letter",768,58,16,16);txt(776,48,"A or B",7);
+txt(1115,50,"大專校院排球聯賽記錄表",28); // logo space reserved, no imitation
+function legend(id,y,h,rot){region(id,0,y,L,h);var z=y+30,u=(h-30)/(5+rot);txt(77,y+15,"球隊陣容",10);["發球次序","先發球員號碼","球員號碼","當時比分","當時比分"].forEach(function(t,i){line(i<2?0:40,z+i*u,L,z+i*u);txt(i<2?77:96,z+(i+.5)*u,t,9)});line(40,z+2*u,40,y+h);txt(20,z+3.5*u,"替補球員",8);line(0,z+5*u,L,z+5*u);txt(20,z+(5+rot/2)*u,"發球輪轉",8);line(97,z+5*u,97,y+h);var ord=["1st","2nd","3rd","4th","5th","6th","7th","8th"];for(var j=0;j<rot;j++){line(40,z+(5+j)*u,L,z+(5+j)*u);txt(69,z+(5+j+.5)*u,ord[j],9);txt(125,z+(5+j+.5)*u,ord[j+rot],9)}}
+function block(id,x,y,w,h,rot,cap,letter,mode){
+region(id,x,y,w,h);var z=y+30,u=(h-30)/(5+rot),pc=cap===8?1:cap===30?3:4,pw=pc*10,cw=(w-pw)/6,px=x+cw*6,hw=w-pw;line(x,z,x+w,z,1);line(px,y,px,y+h,1);
+if(mode==="continue"){txt(x+16,y+15,"隊伍",9);circ(x+39,y+15,9);field(id+".letter",x+31,y+7,16,16);txt(x+hw*.56,y+15,"換邊分數",9);rect(x+hw*.76,y+5,hw*.2,20);field(id+".change",x+hw*.76+1,y+6,hw*.2-2,18)}
+else{tm(id+".time",x+1,y,83,30,mode==="end"?"結束":"開始");txt(x+86,y+15,"隊伍",8,"start");var cx=x+hw-38,tw=cx-x-114;rect(x+104,y+4,tw,22);field(id+".team",x+105,y+5,tw-2,20);circ(cx,y+15,9,letter);if(!letter)field(id+".letter",cx-8,y+7,16,16);["發","接"].forEach(function(v,i){var cy=y+8+i*14;circ(x+hw-12,cy,6,v);field(id+".serve."+i,x+hw-18,cy-6,12,12,"x")})}
+txt(px+pw/2,y+15,"得分",8);
+for(var i=0;i<6;i++){var xx=x+i*cw;if(i)line(xx,z,xx,y+h);txt(xx+cw/2,z+u/2,["I","II","III","IV","V","VI"][i],10);["starter","sub","subScore1","subScore2"].forEach(function(k,j){var yy=z+(j+1)*u;field(id+"."+i+"."+k,xx+1,yy+1,cw-2,u-2);if(j>=2)txt(xx+cw/2,yy+u/2,":",8)});line(xx+cw/2,z+5*u,xx+cw/2,y+h);for(var q=0;q<rot*2;q++){var bx=xx+Math.floor(q/rot)*cw/2,by=z+(5+q%rot)*u;txt(bx+cw/2-2,by+3.5,q+1,5,"end");field(id+"."+i+".round."+q,bx+1,by+1,cw/2-2,u-2,"round")}}
+for(var k=1;k<5+rot;k++)line(x,z+k*u,px,z+k*u,k===1?1:.55);
+var ph=h-30-3*u,per=cap/pc;
+for(var c=0;c<pc;c++){var sx=px+c*pw/pc;if(c)line(sx,z,sx,z+ph);for(var j=0;j<per;j++){var sy=z+j*ph/per,v=c*per+j+1;txt(sx+pw/pc/2,sy+ph/per/2,v,6.5);field(id+".point."+v,sx,sy,pw/pc,ph/per,"point")}}
+line(px,z+ph,x+w,z+ph,1);txt(px+pw/2,z+ph+u/2,"暫停",8);for(var m=0;m<2;m++){var y3=z+ph+(m+1)*u;line(px,y3,x+w,y3);txt(px+pw/2,y3+u/2,":",8);field(id+".timeout."+m,px+1,y3+1,pw-2,u-2)}
+}
+function normal(set,x,y,w,h){region("set"+set,x,y,w,h);var lab=20,bw=(w-lab)/2;txt(x+10,y+25,"第",10);txt(x+10,y+h/2,set,18);txt(x+10,y+h-25,"局",10);line(x+lab,y,x+lab,y+h);block("s"+set+".L",x+lab,y,bw,h,4,48,set%2?"A":"B","start");block("s"+set+".R",x+lab+bw,y,bw,h,4,48,set%2?"B":"A","end")}
+legend("legend1",Y1,235,4);normal(1,L,Y1,mid-L,235);normal(2,mid,Y1,W-mid,235);
+legend("legend3",Y2,235,4);normal(3,L,Y2,mid-L,235);normal(4,mid,Y2,W-mid,235);
+legend("legend5",Y5,188,3);region("set5",L,Y5,R-L,188);txt(L+10,Y5+25,"第",10);txt(L+10,Y5+94,5,18);txt(L+10,Y5+163,"局",10);var bx=L+20,b1=280,b2=310,sep=20,b3=R-bx-b1-b2-sep;block("s5.L",bx,Y5,b1,188,3,8,null,"start");block("s5.M",bx+b1,Y5,b2,188,3,30,null,"end");rect(bx+b1+b2,Y5,sep,188);Array.from("第8分換場地").forEach(function(v,i){txt(bx+b1+b2+10,Y5+40+i*20,v,10)});block("s5.R",bx+b1+b2+sep,Y5,b3,188,3,30,null,"continue");
+var rx=R,bodyW=W-R-22,half=bodyW/2,ry=Y5,rh=15,yy=ry+42;
+region("roster",rx,ry,W-R,H-ry);rect(rx,ry,bodyW,28);txt(rx+bodyW/2,ry+5,"隊伍",8);
+[0,1].forEach(function(j){var x=rx+j*half,c=j?x+half-12:x+12,q=j?x+4:x+25;circ(c,ry+17,8);txt(c,ry+5,"A or B",5);field("roster."+j+".letter",c-7,ry+10,14,14);rect(q,ry+10,half-30,16);field("roster."+j+".team",q+1,ry+11,half-32,14);rect(x,ry+28,28,14);rect(x+28,ry+28,half-28,14);txt(x+14,ry+35,"號碼",8);txt(x+(half+28)/2,ry+35,"球員姓名",8)});
+function rows(kind,count){for(var i=0;i<count;i++){for(var j=0;j<2;j++){var x=rx+j*half;rect(x,yy,28,rh);rect(x+28,yy,half-28,rh);field("roster."+j+"."+kind+"."+i+".no",x+1,yy+1,26,rh-2);field("roster."+j+"."+kind+"."+i+".name",x+29,yy+1,half-30,rh-2)}yy+=rh}}
+function shared(t){rect(rx,yy,bodyW,15);txt(rx+bodyW/2,yy+7.5,t,9);yy+=15}
+rows("player",14);shared("自由防守球員（Liberos）");rows("libero",2);rect(rx+bodyW,ry,22,yy-ry);Array.from("控制委員簽章").forEach(function(v,i){txt(rx+bodyW+11,ry+22+i*36,v,10)});shared("職員");["教練","助理教練","訓練員","管理"].forEach(function(v,i){var c=rx+half;rect(rx,yy,half-29,rh);rect(c-29,yy,58,rh);rect(c+29,yy,half-29,rh);txt(c,yy+rh/2,v,8);field("roster.0.staff."+i,rx+1,yy+1,half-31,rh-2);field("roster.1.staff."+i,c+30,yy+1,half-31,rh-2);yy+=rh});shared("簽名");["隊長","教練"].forEach(function(v){rect(rx,yy,bodyW,17);line(rx+half-28,yy,rx+half-28,yy+17);line(rx+half+28,yy,rx+half+28,yy+17);txt(rx+half,yy+8.5,v,8);yy+=17});
+var sw=231,nw=581,qx=sw+nw,qw=R-qx,bh=H-YB;
+region("sanctions",0,YB,sw,bh);txt(39,YB+14,"制裁",13);rect(90,YB,141,28);txt(160,YB+7,"不當請求",9);txt(114,YB+21,"隊伍",8);circ(138,YB+21,7,"A");txt(152,YB+21,":",9);txt(170,YB+21,"隊伍",8);circ(195,YB+21,7,"B");field("ir.A",131,YB+14,14,14,"x");field("ir.B",188,YB+14,14,14,"x");var sc=[0,32,64,96,128,154,177,231],sy=YB+28,sh=28,srh=(bh-28-sh-23)/11;
+["黃牌警告","紅牌罰分","驅逐出局","取消資格","A or B","局數","當時比數"].forEach(function(v,i){var x=(sc[i]+sc[i+1])/2;rect(sc[i],sy,sc[i+1]-sc[i],sh);if(i===4){txt(x,sy+5,v,6);circ(x,sy+13,4,"A");circ(x,sy+23,4,"B")}else txt(x,sy+sh/2,v,i<4?7:8)});for(var i=0;i<11;i++){var y=sy+sh+i*srh;for(var j=0;j<7;j++){rect(sc[j],y,sc[j+1]-sc[j],srh);field("sanction."+i+"."+j,sc[j]+1,y+1,sc[j+1]-sc[j]-2,srh-2);if(j===6)txt((sc[j]+sc[j+1])/2,y+srh/2,":",8)}}txt(4,H-16,"代號縮寫：球員使用號碼，教練=C",8,"start");txt(4,H-6,"助理教練=AC　訓練員=T　管理=M",8,"start");
+region("notes",sw,YB,nw,83);rect(sw,YB,75,16);txt(sw+37.5,YB+8,"記事欄",10);for(var i=0;i<5;i++){var y=YB+16+i*13.4;line(sw,y+13.4,qx,y+13.4);field("note."+i,sw+3,y+1,nw-6,11.4)}
+var py=YB+83;region("proof",sw,py,nw,H-py);txt(sw+nw/2,py+9,"證明",12);var pr=[sw,sw+105,sw+335,sw+410,qx];["裁判員","姓名","編號","簽名"].forEach(function(v,i){rect(pr[i],py+18,pr[i+1]-pr[i],15);txt((pr[i]+pr[i+1])/2,py+25.5,v,9)});["1st","2nd","記錄員","助理記錄員"].forEach(function(v,i){var y=py+33+i*18;for(var j=0;j<4;j++)rect(pr[j],y,pr[j+1]-pr[j],18);txt((pr[0]+pr[1])/2,y+9,v,9);field("proof."+i+".name",pr[1]+2,y+1,pr[2]-pr[1]-4,16);field("proof."+i+".number",pr[2]+1,y+1,pr[3]-pr[2]-2,16)});var ly=py+105;rect(sw,ly,nw,30);txt(sw+25,ly+15,"司線員",9);[1,2,3,4].forEach(function(v,i){var x=sw+55+i%2*(nw-55)/2,y=ly+Math.floor(i/2)*15;txt(x+7,y+7.5,v,9);field("linejudge."+v,x+16,y+1,(nw-55)/2-18,13)});line(sw+nw/2,ly+30,sw+nw/2,H);txt(sw+10,H-9,"A 隊長簽名",9,"start");txt(sw+nw/2+10,H-9,"B 隊長簽名",9,"start");
+region("results",qx,YB,qw,bh);txt(qx+qw/2,YB+10,"比賽成績",12);txt(qx+13,YB+28,"隊伍",8);circ(qx+qw/2-10,YB+28,8,"A");circ(qx+qw/2+10,YB+28,8,"B");txt(qx+qw-13,YB+28,"隊伍",8);field("result.A.team",qx+27,YB+19,qw/2-48,18);field("result.B.team",qx+qw/2+20,YB+19,qw/2-48,18);
+var widths=[27,27,27,30,72,30,27,27,27],cx=[qx];widths.forEach(function(w){cx.push(cx[cx.length-1]+w)});var yh=YB+40;["暫停","替補","勝負","得分","每局時間","得分","勝負","替補","暫停"].forEach(function(v,i){rect(cx[i],yh,cx[i+1]-cx[i],18);txt((cx[i]+cx[i+1])/2,yh+9,v,8)});for(var i=0;i<6;i++){var y=yh+18+i*18;for(var j=0;j<9;j++){rect(cx[j],y,cx[j+1]-cx[j],18);if(j===4){txt(cx[j]+(i<5?8:16),y+9,i<5?i+1:"各局合計",i<5?9:7);txt(cx[j]+33,y+9,"（",8);txt(cx[j+1]-6,y+9,"）",8);field("result."+i+".minutes",cx[j]+38,y+1,cx[j+1]-cx[j]-47,16)}else field("result."+i+"."+j,cx[j]+1,y+1,cx[j+1]-cx[j]-2,16)}}
+var tt=yh+126;["比賽開始","比賽結束","比賽歷時"].forEach(function(v,i){var x=qx+i*qw/3,w=qw/3;rect(x,tt,w,36);txt(x+w/2,tt+8,v,9);txt(x+w*.42,tt+25,"h",8);txt(x+w*.88,tt+25,"mn",8);field("result.clock."+i+".hour",x+2,tt+18,w*.31,16);field("result.clock."+i+".minute",x+w*.48,tt+18,w*.28,16)});rect(qx,tt+36,qw,H-tt-36);txt(qx+20,(H+tt+36)/2,"勝隊",10);txt(qx+qw-45,(H+tt+36)/2,"3：",11);field("result.winner.name",qx+38,tt+37,qw-100,H-tt-38);field("result.winner.losses",qx+qw-29,tt+37,25,H-tt-38);
+return {width:W,height:H,regions:r,fields:f,svg:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" font-family="Arial, Noto Sans TC, Microsoft JhengHei, sans-serif"><rect width="'+W+'" height="'+H+'" fill="#fff"/><g id="uvl-printed">'+a.join("")+'</g></svg>'}
+}
+function render(t,values){var out=[],warnings=[];Object.keys(values||{}).forEach(function(id){var f=t.fields[id],v=values[id];if(v==null||v==="")return;if(!f){warnings.push("unknown field: "+id);return}var x=f.x,y=f.y,w=f.w,h=f.h,c=x+w/2,d=y+h/2;
+function line(a,b,C,D){out.push('<line x1="'+n(a)+'" y1="'+n(b)+'" x2="'+n(C)+'" y2="'+n(D)+'" stroke="'+INK+'" stroke-width="1.2"/>')}
+if(f.kind==="x"){if(v!==true){warnings.push("invalid X: "+id);return}line(x,y,x+w,y+h);line(x+w,y,x,y+h);return}
+if(f.kind==="point"){if(v!==true&&v!=="circle"){warnings.push("invalid point: "+id);return}line(c-3,d+3,c+3,d-3);if(v==="circle")out.push('<circle cx="'+n(c)+'" cy="'+n(d)+'" r="4" fill="none" stroke="'+INK+'"/>');return}
+if(f.kind==="round"&&v==="X"){line(x,y,x+w,y+h);line(x+w,y,x,y+h);return}
+if(typeof v!=="string"&&typeof v!=="number"){warnings.push("invalid text: "+id);return}
+var s=String(v),fs=Math.min(12,h*.65,(w-2)/Math.max(1,s.length));if(fs<5)warnings.push("small text: "+id);out.push('<text x="'+n(c)+'" y="'+n(d)+'" font-size="'+n(Math.max(1,fs))+'" fill="'+INK+'" text-anchor="middle" dominant-baseline="central">'+e(s)+'</text>')});return {svg:t.svg.replace("</svg>",'<g id="uvl-filled">'+out.join("")+'</g></svg>'),warnings:warnings}}
+root.UVLPaper=Object.freeze({build:build,render:render});
+})(typeof globalThis!=="undefined"?globalThis:this);
+</script>
 <script>
 (function(){
 'use strict';
@@ -3392,7 +3458,7 @@ resetUi();
 /* 比賽進行中重新開啟時直接回到比賽，其他情況回主畫面 */
 (function(){var m=current();if(!m)return;var s=safeReduce(m);if(!s){db.currentId=null;return}if(s.sets[1].started&&!matchOver(s)){view='setup';ui.page=firstPage(s)}})();
 /* 個人偏好：外觀、是否隱藏安裝提示，不屬於比賽資料 */
-var BUILD='測試版 2026.12.13.11';
+var BUILD='測試版 2026.12.13.12';
 var PREF='volleyball-prefs',prefs={};
 try{prefs=JSON.parse(localStorage.getItem(PREF))||{}}catch(e){}
 function diagText(){
@@ -6727,6 +6793,10 @@ function bo5Todo(w,h){var f=Math.max(9,Math.min(w,h)/14);return '<svg xmlns="htt
 /* 12/13 大專聯賽記錄表：把比賽狀態投影成 ChatGPT 紙本模組（design/ui-kit-1212/uvl，UVLPaper.render）的欄位值。
    只讀既有 helper，不另外算比分；沒開打的局、換場前的右段、沒結束的比賽一律不給值（留白）。
    欄位 id 照 uvl-fields.json（2268618）：s{n}.L／R（第 5 局 L、M、R）、result、sanction、roster、proof、note… */
+/* 12/13 ChatGPT 新版大專聯賽記錄表（草稿）：私人版在存檔分享頁切換，只存在記憶體（重開回到目前版）；出錯就用目前版 */
+var UVL_NEW=false,UVL_T=null,uvlErr='';
+function uvlNewOk(){return VB_PRIVATE&&typeof UVLPaper!=='undefined'&&!!UVLPaper.build}
+function uvlGptSvg(s){try{if(!UVL_T)UVL_T=UVLPaper.build();var r=UVLPaper.render(UVL_T,uvlValues(s).values);return r&&/^<svg/.test(r.svg)?r.svg:null}catch(e){uvlErr=String(e&&e.message||e);return null}}
 function uvlValues(s){
   var v={},I=s.info,T1=sheetTeams(s,1),A=T1.A,B=other(A),mo=matchOver(s),warn=[];
   function put(id,x){if(x!=null&&x!=='')v[id]=x}
@@ -6883,7 +6953,7 @@ function uvlSvg(s,blank){
   return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+W+' '+(H+16)+'" width="'+W+'" height="'+(H+16)+'" font-family="'+F+'"><rect width="'+W+'" height="'+(H+16)+'" fill="#fff"/>'+o+stamp+'</svg>';
 }
 function ctSvg(s,cr,blank,extra){
-  if(bestOf(s)===5)return cr?bo5Todo(cr[2],cr[3]):uvlSvg(s,blank); // 12/13 整張改用大專聯賽記錄表
+  if(bestOf(s)===5){if(!cr&&!blank&&UVL_NEW&&uvlNewOk()){var g=uvlGptSvg(s);if(g)return g}return cr?bo5Todo(cr[2],cr[3]):uvlSvg(s,blank)} // 12/13 整張改用大專聯賽記錄表；私人版可切到 ChatGPT 新版草稿
   var W=CT3.W,H=CT3.H,body=ctTpl()+'<g font-family="'+XP_FONT.replace(/'/g,'&apos;')+'">'+ctHead(s,blank)+(blank?'':ctSets(s)+ctSan(s))+ctNotes(s)+ctProof(s)+(blank?'':ctRes(s))+ctRoster(s,blank)+'</g>'+(extra||'');
   if(!cr)body+='<text x="1162" y="834.5" font-size="5.5" fill="#888" text-anchor="end" dominant-baseline="central" font-family="'+XP_FONT.replace(/'/g,'&apos;')+'">排球電子記錄表 © 2026 Ken Chen　'+esc(new Date().toLocaleString('zh-TW',{hour12:false}))+'</text>';
   var w=cr?cr[2]:W,h=cr?cr[3]:H;
@@ -7143,7 +7213,7 @@ function xpSheet(s,x){
   if(x.type==='export'){
     var it=function(v,t,sub,dis,cl){return '<button class="mbtn'+(cl?' '+cl:'')+'" data-act="xpitem" data-v="'+v+'"'+(dis?' disabled':'')+'><strong>'+t+'</strong>'+(sub?'<small class="muted">'+sub+'</small>':'')+'</button>'};
     return '<div class="shd"><h2>存檔／分享</h2><button data-act="close">關閉</button></div><p class="xphd">圖片／PDF</p>'+
-      (bestOf(s)===5?it('all','整張記錄表','大專校院排球聯賽記錄表（五局制），A3 一張',false,'primary'):it('all','整張記錄表','協會三局制記錄表的格式，A3 一張',false,'primary'))+
+      (bestOf(s)===5?it('all','整張記錄表','大專校院排球聯賽記錄表（五局制），A3 一張',false,'primary')+(uvlNewOk()?'<div class="seg uvlnew" role="group" aria-label="大專記錄表樣式"><button data-act="uvlnew" data-v="0" aria-pressed="'+!UVL_NEW+'">目前版</button><button data-act="uvlnew" data-v="1" aria-pressed="'+UVL_NEW+'">新版草稿</button></div>':''):it('all','整張記錄表','協會三局制記錄表的格式，A3 一張',false,'primary'))+
       '<div class="mgrid">'+setNos(s).map(function(n){return it(String(n),'第 '+n+' 局','',!s.sets[n].started)}).join('')+'</div>'+
       '<div class="mgrid two">'+it('res','比賽結果','')+it('r6','R6 自由球員','')+'</div>'+
       '<p class="xphd">其他</p><div class="mgrid two"><button class="mbtn" data-act="rpcsv"><strong>存成試算表</strong><small class="muted">CSV，可以用 Excel 打開</small></button><button class="mbtn" data-act="rpjson"><strong>存備份</strong><small class="muted">換手機時可以還原</small></button></div>';
@@ -8374,6 +8444,7 @@ app.addEventListener('click',function(e){
       var gp=rankPools(gc,gi.division).list.filter(function(g){return g.ids.indexOf(gi.t1)>=0})[0];
       cupView={id:gc.id,div:gi.division,grp:'',from:'',tab:'rank',pool:gp?gp.name:''};ui.cupSheet=null;ui.sheet=null;view='cup'; break;
     case 'bookfill': var bfl=bookFill(m,s);bfl.forEach(function(q){dispatch('PLAYER_NAME_SET',{team:q.team,no:q.no,name:q.name})});ui.toast={t:bfl.length?'已從名冊補上 '+bfl.length+' 位的姓名':'沒有可以補的姓名',until:Date.now()+3000}; break;
+    case 'uvlnew': UVL_NEW=b.getAttribute('data-v')==='1'; break;
     case 'xpitem': ui.sheet={type:'export2',item:b.getAttribute('data-v'),back:ui.sheet}; break;
     case 'xpsave': xpDo(s,ui.sheet.item,b.getAttribute('data-v')); return;
     case 'xpready': if(ui.xpReady)xpSaveBlob(ui.xpReady.name,ui.xpReady.blob); return;
