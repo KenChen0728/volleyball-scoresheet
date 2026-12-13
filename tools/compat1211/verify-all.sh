@@ -21,7 +21,7 @@ run(){ # 名稱 預期 指令...
   local name=$1 want=$2; shift 2
   local log="$OUT/$name.log"
   timeout 900 "$@" >"$log" 2>&1
-  local last; last=$(grep -E "^(compat1211|import-|env-check|label-shots|hooks-selftest|check-|interval-|home-kit-|mg-history-|mg-folder-|pf-|bo5-|uvl-)" "$log" | tail -1)
+  local last; last=$(grep -E "^(compat1211|import-|env-check|label-shots|hooks-selftest|check-|interval-|home-kit-|mg-history-|mg-folder-|pf-|bo5-|uvl-|ui-)" "$log" | tail -1)
   [ -z "$last" ] && last=$(tail -1 "$log")
   local mark=OK; echo "$last" | grep -qF "$want" || mark=DIFF
   printf '%-5s %-22s %-34s 預期：%s\n' "$mark" "$name" "$last" "$want" | tee -a "$OUT/summary.txt"
@@ -49,6 +49,7 @@ run pf-1213             "25 ok 0 fail"    node $C/pf-1213.js "$OUT/private-hook.
 run bo5-1213            "42 ok 0 fail"    node $C/bo5-1213.js "$OUT/hook.html" "$OUT/backup.json" "$OUT/bo5"
 run bo5-regress-1213    "15 ok 0 fail"    node $C/bo5-regress-1213.js "$OUT/hook.html" "$OUT/backup.json" "$OUT/bo5reg"
 run uvl-new-1213        "10 ok 0 fail"     node $C/uvl-new-1213.js "$OUT/private-hook.html" "$OUT/backup.json" "$OUT/uvlnew"
+run ui-bo5-1213         "20 ok 0 fail"    node $C/ui-bo5-1213.js "$OUT/private-hook.html" "$OUT/uibo5"
 
 if [ "${LEGACY:-0}" = 1 ]; then
   # 舊連線測試：用本機 http 伺服器提供測試副本；預期是 12/12 分類後的數字（兩版相同），不是「全過」
