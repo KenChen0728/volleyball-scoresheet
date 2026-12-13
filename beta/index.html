@@ -3023,7 +3023,7 @@ function dispatch(type,data,match){
 function newMatchIn(cid){
   var c=db.cups.filter(function(x){return x.id===cid})[0],inf=defaultInfo();
   if(c){inf.name=c.name;var prev=db.matches.filter(function(q){return q.cup===c.id}).map(function(q){return safeReduce(q)}).filter(function(q){return q&&!q.info.sample})[0];
-    ['division','group','place','court','city'].forEach(function(f){inf[f]=prev?(prev.info[f]||''):''})}
+    ['division','group','place','court','city','bestOf','homeSchool','level'].forEach(function(f){inf[f]=prev?(prev.info[f]||''):''})} // 12/13 賽制、主場學校、級別也照同資料夾上一場
   var nm=createMatch(inf);if(c){nm.cup=c.id;save()}
   db.currentId=nm.id;save();resetUi();view='setup';
 }
@@ -3392,7 +3392,7 @@ resetUi();
 /* 比賽進行中重新開啟時直接回到比賽，其他情況回主畫面 */
 (function(){var m=current();if(!m)return;var s=safeReduce(m);if(!s){db.currentId=null;return}if(s.sets[1].started&&!matchOver(s)){view='setup';ui.page=firstPage(s)}})();
 /* 個人偏好：外觀、是否隱藏安裝提示，不屬於比賽資料 */
-var BUILD='測試版 2026.12.13.9';
+var BUILD='測試版 2026.12.13.10';
 var PREF='volleyball-prefs',prefs={};
 try{prefs=JSON.parse(localStorage.getItem(PREF))||{}}catch(e){}
 function diagText(){
@@ -3551,7 +3551,12 @@ function applyColors(s){
 if(window.matchMedia){try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(){syncBar();render()})}catch(e){}}
 var ROMAN=['I','II','III','IV','V','VI'];
 var STAFF=[['execCoach','執行教練'],['coach','教練'],['leader','領隊'],['manager','管理']]; // 11/7 使用者：照協會記錄表
-function staffOf(t){var a=STAFF.slice();if(t&&t.staff&&t.staff.teacher)a.push(['teacher','隨隊教師（舊）']);return a} // 舊比賽填過的隨隊教師照樣看得到
+/* 12/13 大專聯賽格式（五局制）：職員照大專表「教練、助理教練、訓練員、管理」。助理教練、訓練員是新增的欄位（asstCoach、trainer），
+   原本的執行教練、領隊不改名、不搬家（使用者 12/13 09:15 同意）；有填過的照樣列出來。判罰按鈕的代號 C、AC、T、M 和大專表的代號說明一樣，只換按鈕上的名稱 */
+var STAFF_UVL=[['coach','教練'],['asstCoach','助理教練'],['trainer','訓練員'],['manager','管理']],STAFF_ALL=STAFF.concat(STAFF_UVL.slice(1,3),[['teacher','隨隊教師']]),UVL_WHO={C:'教練',AC:'助理教練','領隊':'訓練員','管理':'管理'};
+function staffOf(t,s){var u=s==='ct'?false:s?bestOf(s)===5:uvlCur(),a=(u?STAFF_UVL:STAFF).map(function(f){return f.slice()});
+  STAFF_ALL.forEach(function(f){if(t&&t.staff&&t.staff[f[0]]&&!a.some(function(q){return q[0]===f[0]}))a.push([f[0],f[0]==='teacher'?'隨隊教師（舊）':f[1]])});return a} // 另一種格式填過的、舊比賽的隨隊教師照樣看得到
+function uvlCur(){var m=current(),v='';if(!m)return false;m.events.forEach(function(e){if(e.type==='INFO_SET'&&e.data&&e.data.field==='bestOf')v=e.data.value});return v==='5'}
 /* 裁判（11/7 使用者：多一頁，可以不填；印在記錄表的證明欄） */
 var REFS=[['ref1','第一裁判員'],['ref2','第二裁判員'],['scorer','記錄員'],['ascorer','助理記錄員'],['lj1','司線員 1'],['lj2','司線員 2']]; // 裁判委員不用輸入，記錄表上那格留空給委員自己寫（11/7 使用者）
 var REF_SHORT={ref1:'第一裁判',ref2:'第二裁判',scorer:'記錄員',ascorer:'助理記錄',lj1:'司線員 1',lj2:'司線員 2'};
@@ -5023,7 +5028,7 @@ function bookTableHtml(id){var ct=id&&cupView?(theCup().teams||[]).filter(functi
   var ps=(ct.team.players||[]).slice().sort(function(a,b){return (a.no==null)-(b.no==null)||(a.no||0)-(b.no||0)});
   return '<div class="bktab"><p><b>名冊</b>　'+ps.length+' 人'+(ct.auto?'<small>（比賽記過的背號會自動加進來）</small>':'')+'</p>'+(ps.length?'<table><thead><tr><th>號碼</th><th>姓名</th></tr></thead><tbody>'+ps.map(function(p){return '<tr><td>'+(p.no==null?'—':p.no)+'</td><td>'+(p.name?esc(p.name):'<span class="muted">（沒填）</span>')+(p.note?' <span class="bknote">'+esc(p.note)+'</span>':'')+'</td></tr>'}).join('')+'</tbody></table>':'<p class="muted">還沒有名單。比完一場，這一場的背號會自動加進來。</p>')+'</div>'}
 function teamText(t){
-  var a=[];staffOf(t).forEach(function(x){if(t.staff&&t.staff[x[0]])a.push(x[1]+'：'+t.staff[x[0]])});
+  var a=[];staffOf(t,'ct').forEach(function(x){if(t.staff&&t.staff[x[0]])a.push(x[1]+'：'+t.staff[x[0]])});
   t.players.forEach(function(p){a.push(p.no==null?(p.name||''):p.no+' '+(p.name||'')+(p.note?'（'+p.note+'）':'')+(t.liberos.indexOf(p.no)>=0?' L':'')+(t.captain===p.no?' 隊長':''))});
   return a.join('\n');
 }
@@ -5056,7 +5061,7 @@ function parseRoster(text,div,name){
     var hd=line.match(/^(男|女)(子組|生組|排)?.*名單$/);if(hd){div=hd[1]+'子組';cur=null;return}
     var c=line.split(/\t|,|，/).map(function(x){return x.trim()});
     if(c.length<2)c=line.split(/[\s:：]+/).filter(Boolean);
-    var stf=STAFF.concat([['teacher','隨隊教師']]).some(function(x){return x[1]===c[0]});
+    var stf=STAFF_ALL.some(function(x){return x[1]===c[0]});
     if(c.length===1){var g1=c[0].match(/^(\d{1,2})(\D.*)$/),g2=c[0].match(/^(\D+?)(\d{1,2})$/);if(g1)c=[g1[1],g1[2].trim()];else if(g2)c=[g2[2],g2[1].trim()]}
     else if(!/^\d{1,2}$/.test(c[0])&&/^\d{1,2}$/.test(c[1])&&!stf&&c[0]!=='隊名'&&!/^(男|女)(子組|排|生組)?$/.test(c[0])){var sw=c[0];c[0]=c[1];c[1]=sw}
     var one1=name&&cur&&cur.team.name===name; // 一隊一隊輸入（隊名有填）
@@ -5065,7 +5070,7 @@ function parseRoster(text,div,name){
     if(c.length===1&&!/\d/.test(c[0])&&!stf){if(one1&&!/^(男|女)(子組|排|生組)?$/.test(c[0])){nonum(cur,c[0]);return}cur=get(div,c[0]);if(!made[div+'|'+c[0]])made[div+'|'+c[0]]=i+1;return}
     var tm=cur,dm=c[0].match(/^(男|女)(子組|排|生組)?$/);
     if(dm&&c.length>=4){tm=cur=get(dm[1]+'子組',c[1]);c=c.slice(2)}
-    var st=STAFF.concat([['teacher','隨隊教師']]).filter(function(x){return x[1]===c[0]})[0];
+    var st=STAFF_ALL.filter(function(x){return x[1]===c[0]})[0];
     if(st){if(!tm)tm=cur=get(div,name||'');tm.team.staff[st[0]]=c.slice(1).filter(Boolean).join(' ');return}
     if(c[0]==='隊名'&&c[1]){cur=get(div,c[1]);return}
     if(c[0]===''&&c[1]&&!/\d/.test(c[1])){if(!tm)tm=cur=get(div,name||'');nonum(tm,c[1]);return} // 背號欄空著
@@ -5190,7 +5195,7 @@ function impFields(a,b,s){
   function add(path,label,book){var u=impGet(a,path),v=impGet(b,path),bl=book?function(z){return z==null||Array.isArray(z)&&!z.length}:impBlank,val=book?Array.isArray:function(z){return typeof z==='string'};
     if(bl(u)&&bl(v))return;if((!bl(u)&&!val(u))||(!bl(v)&&!val(v)))return;if(impCanon(u)===impCanon(v)||!ok&&(bl(u)||bl(v)))return;
     f.push({id:a.id,path:path,label:label,base:u,other:v,mode:bl(u)?'fill':bl(v)?'otherMissing':'different'})}
-  var STN={coach:'教練',execCoach:'執行教練',teacher:'隨隊教師',leader:'領隊',manager:'管理'},INN={};REFS.forEach(function(x){INN[x[0]]=x[1]});INN.remarks='記事';
+  var STN={coach:'教練',execCoach:'執行教練',teacher:'隨隊教師',leader:'領隊',manager:'管理',asstCoach:'助理教練',trainer:'訓練員'},INN={};REFS.forEach(function(x){INN[x[0]]=x[1]});INN.remarks='記事';
   if(a.type==='PLAYER_NAME_SET')add(['data','name'],tn+d.no+' 號姓名');
   else if(a.type==='STAFF_SET')add(['data','value'],tn+(STN[d.field]||d.field));
   else if(a.type==='INFO_SET'){if(SYNC_HIDE.indexOf(d.field)>=0)add(['data','value'],INN[d.field]||d.field)}
@@ -6092,6 +6097,10 @@ function earlyPm(hm){var m=String(hm||'').match(/^(\d\d):(\d\d)$/);return m&&+m[
 function timeFieldHtml(i,lk){var hm=String(i.time||''),pm=earlyPm(hm);
   return '<label for="i-time">時間<button type="button" id="i-time" class="tmbtn" data-act="itopen"'+(lk?' disabled':'')+'>'+(hm?'<b>'+esc(hm)+'</b>':'<span class="muted">點這裡打時間</span>')+'</button></label>'+
     (pm&&!lk?'<div class="wide earlyw" role="alert"><span>時間是 <b>'+esc(hm)+'</b>，是凌晨嗎？</span><button data-act="itpm">改成下午 '+pm+'</button></div>':'')}
+/* 12/13 大專聯賽記錄表要的欄位（五局制才出現）：主場學校、級別、賽別。再按一次同一個選項就取消 */
+var UVL_LEVEL=['公開組第一級','公開組第二級','一般組'],UVL_STAGE=['預賽','複賽','決賽'];
+function uvlInfoHtml(i,lk){function seg(f,arr,lab){return '<div class="wide"><span class="muted">'+lab+'</span><div class="seg" role="group" aria-label="'+lab+'" style="grid-template-columns:repeat(3,minmax(0,1fr));display:grid">'+arr.map(function(x){return '<button data-act="infoseg" data-f="'+f+'" data-v="'+x+'" aria-pressed="'+(i[f]===x)+'"'+(lk?' disabled':'')+'>'+x.replace('組第','')+'</button>'}).join('')+'</div></div>'} // 按鈕寫短一點（公開一級），存完整名稱
+  return '<p class="wide note">大專聯賽記錄表的欄位</p>'+field('i-home','主場學校',i.homeSchool||'',lk,{wide:true,field:'homeSchool',kind:'info'})+seg('level',UVL_LEVEL,'級別')+seg('stage',UVL_STAGE,'賽別')}
 function infoHtml(s){
   var i=s.info,lk=s.sets[1].started,going=lk&&!matchOver(s);
   var div=['男子組','女子組'].map(function(x){return '<button data-act="div" data-v="'+x+'" aria-pressed="'+(i.division===x)+'"'+(lk?' disabled':'')+'>'+x+'</button>'}).join('');
@@ -6100,7 +6109,8 @@ function infoHtml(s){
   return (lk?'<p class="note">已開局，比賽資料不能再修改。</p>':'<p class="stephint">這一頁都可以空著，不確定就直接按下一步。</p>')+'<div class="fields">'+
     fold+field('i-name','比賽名稱',i.name,lk,{wide:true,field:'name',kind:'info',ph:'例如：校際盃'})+
     '<div class="wide seg">'+div+'</div>'+
-    (XP_ON?field('i-group','組別',i.group||'',lk,{field:'group',kind:'info',ph:'例如：國中甲組',list:'grp-list'})+groupDatalist():'')+ // 協會記錄表要的（學校版沒有）
+    (XP_ON||bestOf(s)===5?field('i-group','組別',i.group||'',lk,{field:'group',kind:'info',ph:bestOf(s)===5?'例如：B':'例如：國中甲組',list:'grp-list'})+groupDatalist():'')+ // 協會記錄表要的（學校版沒有）
+    (bestOf(s)===5?uvlInfoHtml(i,lk):'')+
     field('i-game','場次',i.game,lk,{field:'game',kind:'info'})+
     field('i-court','場地',i.court,lk,{field:'court',kind:'info'})+
     field('i-date','日期',i.date,lk,{field:'date',kind:'info',type:'date'})+
@@ -6737,12 +6747,12 @@ function uvlSvg(s,blank){
   /* 表頭 */
   o+=box(0,0,W,H0,2.4)+svL(1190,0,1190,H0,2);
   o+=t(14,22,'比賽名稱：大專校院排球聯賽',19,'start',700); // 比賽名稱預印，不重複填（ChatGPT 12/13 把關）
-  o+=t(14,54,'主場學校：',17,'start',700)+box(104,41,420,26); // 主場學校：App 沒有這個欄位，比賽地點不一定是學校，先留白手寫
+  o+=t(14,54,'主場學校：',17,'start',700)+box(104,41,420,26)+fit(110,518,55,I.homeSchool,15,'start'); // 主場學校（比賽資料頁的大專欄位）
   var dv=I.division;o+=t(600,54,'男',17)+box(614,42,24,24)+t(668,54,'女',17)+box(682,42,24,24);
   if(dv==='男子組')o+=svL(614,42,638,66,1.6,INK)+svL(638,42,614,66,1.6,INK);if(dv==='女子組')o+=svL(682,42,706,66,1.6,INK)+svL(706,42,682,66,1.6,INK);
   o+=t(14,86,'級別：公開組第一級',16,'start')+box(166,75,22,22)+t(300,86,'公開組第二級',16)+box(350,75,22,22)+t(470,86,'一般組',16)+box(500,75,22,22);
   o+=t(14,116,'組別：',16,'start')+box(62,104,90,24)+fit(66,148,116,I.group,14)+t(156,116,'組　賽別：預賽',16,'start')+box(272,105,22,22)+t(322,116,'複賽',16)+box(344,105,22,22)+t(394,116,'決賽',16)+box(416,105,22,22)+t(480,116,'場次：',16)+box(506,104,100,24)+fit(510,602,116,I.game,14);
-  /* 級別、賽別：App 沒有這兩個欄位，先留白手寫 */
+  [[UVL_LEVEL[0],166,75],[UVL_LEVEL[1],350,75],[UVL_LEVEL[2],500,75],[UVL_STAGE[0],272,105],[UVL_STAGE[1],344,105],[UVL_STAGE[2],416,105]].forEach(function(q){if(I.level===q[0]||I.stage===q[0])o+=svL(q[1],q[2],q[1]+22,q[2]+22,1.6,INK)+svL(q[1]+22,q[2],q[1],q[2]+22,1.6,INK)}); // 級別、賽別打藍 X
   var d=String(I.date||'').split('-');o+=svL(740,0,740,H0,1.4)+t(752,34,'日期',18,'start',700)+box(796,18,190,32)+(d.length===3?fit(800,856,34,Number(d[0])-1911,16)+fit(870,920,34,d[1],16)+fit(930,980,34,d[2],16):'')+t(828,58,'年',10)+t(895,58,'月',10)+t(955,58,'日',10);
   o+=t(1000,34,'時間',18,'start',700)+box(1044,18,130,32)+fit(1048,1170,34,I.time,16);
   o+=t(756,86,'A',9)+t(756,96,'or',8)+t(756,106,'B',9)+abC(782,96,'t1',12)+box(798,80,140,32)+fit(802,934,96,s.teams.t1.name,16)+t(956,96,'隊伍',14)+t(975,106,'vs',9)+t(994,96,'隊伍',14)+box(1012,80,140,32)+fit(1016,1148,96,s.teams.t2.name,16)+abC(1168,96,'t2',12)+t(1182,86,'A',9)+t(1182,96,'or',8)+t(1182,106,'B',9);
@@ -6766,7 +6776,7 @@ function uvlSvg(s,blank){
     if(j===1)ry=y});
   o+=box(W-CK,Y3,CK,ckY-Y3,2)+vert(W-CK/2,Y3+10,Y3+(ckY-Y3)*.55,'控制委員',24)+vert(W-CK/2,ckY-(ckY-Y3)*.3,ckY-10,'簽章',24);
   o+=box(RX,ry,RW,rh)+t(RX+RW/2,ry+rh/2,'職　員',14,'middle',700);ry+=rh;
-  var lw=90,lx=RX+cw-lw/2;[['coach','教練'],['','助理教練'],['','訓練員'],['manager','管理']].forEach(function(f){o+=box(RX,ry,cw-lw/2,rh,.6)+box(lx,ry,lw,rh,.6)+box(lx+lw,ry,RW-cw-lw/2,rh,.6)+t(lx+lw/2,ry+rh/2,f[1],13)+fit(RX+6,lx-6,ry+rh/2+1,f[0]&&s.teams.t1.staff&&s.teams.t1.staff[f[0]],14)+fit(lx+lw+6,RX+RW-6,ry+rh/2+1,f[0]&&s.teams.t2.staff&&s.teams.t2.staff[f[0]],14);ry+=rh});
+  var lw=90,lx=RX+cw-lw/2;STAFF_UVL.forEach(function(f){o+=box(RX,ry,cw-lw/2,rh,.6)+box(lx,ry,lw,rh,.6)+box(lx+lw,ry,RW-cw-lw/2,rh,.6)+t(lx+lw/2,ry+rh/2,f[1],13)+fit(RX+6,lx-6,ry+rh/2+1,f[0]&&s.teams.t1.staff&&s.teams.t1.staff[f[0]],14)+fit(lx+lw+6,RX+RW-6,ry+rh/2+1,f[0]&&s.teams.t2.staff&&s.teams.t2.staff[f[0]],14);ry+=rh});
   o+=box(RX,ry,RW,rh)+t(RX+RW/2,ry+rh/2,'簽　名',14,'middle',700);ry+=rh;
   var sh=(H-ry)/2;['隊長','教練'].forEach(function(l){o+=box(RX,ry,60,sh,.8)+box(RX+60,ry,cw-60,sh,.8)+box(RX+cw,ry,60,sh,.8)+box(RX+cw+60,ry,cw-60,sh,.8)+t(RX+30,ry+sh/2,l,13)+t(RX+cw+30,ry+sh/2,l,13);ry+=sh});
   /* 下方：制裁 */
@@ -7472,7 +7482,7 @@ function penHtml(s){
   }else if(p.kind){
     var gone=function(w){var g=sanGone(s,k,w);return g==='D'||(g==='E'&&p.kind!=='D')?g:''},gtx={D:'已出場',E:'已出局'};
     var pl=t.players.map(function(q){var g=gone(q.no);return '<button class="chip '+k+(g?' off':'')+'" data-act="penwho" data-team="'+k+'" data-no="'+q.no+'"'+(g?' disabled':'')+'><b>'+q.no+'</b>'+(g?'<small>'+gtx[g]+'</small>':'')+'</button>'}).join('');
-    var st=STAFFWHO.map(function(x){var g=gone(x[0]);return '<button data-act="penwho" data-team="'+k+'" data-v="'+x[0]+'"'+(g?' disabled':'')+'>'+staffBtn(x,g?gtx[g]:'')+'</button>'}).join('');
+    var u5=bestOf(s)===5,st=STAFFWHO.map(function(x){var g=gone(x[0]);return '<button data-act="penwho" data-team="'+k+'" data-v="'+x[0]+'"'+(g?' disabled':'')+'>'+staffBtn(u5?[x[0],UVL_WHO[x[0]],x[2]]:x,g?gtx[g]:'')+'</button>'}).join('');
     sb='<button class="sheetback" data-act="penback">‹ 返回</button>';
     h='<h2>'+esc(tName(s,k))+' '+PERSON[p.kind]+'：選對象</h2><div class="bench"><div class="benchrow">'+pl+'</div></div><div class="stf">'+st+'</div><button data-act="penclose">關閉</button>';
   }else{
@@ -7551,7 +7561,7 @@ function reportHtml(s,m){
     for(var j=0;j<12;j++)rows+=line(regs[j]);
     rows+='<tr><th colspan="2">自由球員 L</th></tr>'+line(libs[0])+line(libs[1]);
     return '<table class="ro"><tr><th colspan="2">'+(k===A?'A ':'B ')+esc(tName(s,k))+'</th></tr><tr><th>號碼</th><th>姓名</th></tr>'+rows+
-      staffOf(t).map(function(f){return '<tr><th>'+f[1]+'</th><td>'+esc(t.staff[f[0]])+'</td></tr>'}).join('')+'<tr><th>隊長簽名</th><td class="sg"></td></tr><tr><th>教練簽名</th><td class="sg"></td></tr></table>';
+      staffOf(t,s).map(function(f){return '<tr><th>'+f[1]+'</th><td>'+esc(t.staff[f[0]])+'</td></tr>'}).join('')+'<tr><th>隊長簽名</th><td class="sg"></td></tr><tr><th>教練簽名</th><td class="sg"></td></tr></table>';
   }
   var sum={};['A','B'].forEach(function(x){sum[x]={to:0,su:0,w:0,pt:0}});
   var res=setNos(s).filter(function(n){return s.sets[n].ended}).map(function(n){var c=s.sets[n];
@@ -8271,6 +8281,7 @@ app.addEventListener('click',function(e){
       db.currentId=sm.id; save(); resetUi(); ui.page=firstPage(reduce(sm.events)); view='setup'; break;
     case 'page': if(b.getAttribute('aria-disabled')==='true'){ui.toast={t:b.getAttribute('data-why')||'這一步還不能用',until:Date.now()+3000};break} // 11/13 還不能按的步驟點了說原因
       ui.late=null; ui.page=b.getAttribute('data-v'); ui.sheet=null; ui.liveSheet=false; ui.rtab=null; ui.sel=null; ui.luTeam=null; ui.slot={t1:null,t2:null}; ui.entry={t1:'',t2:''}; ui.msg={t1:'',t2:''}; break;
+    case 'infoseg': if(!s.sets[1].started){var f0=b.getAttribute('data-f');if(f0==='level'||f0==='stage')dispatch('INFO_SET',{field:f0,value:s.info[f0]===b.getAttribute('data-v')?'':b.getAttribute('data-v')})} break;
     case 'div': dispatch('INFO_SET',{field:'division',value:s.info.division===b.getAttribute('data-v')?'':b.getAttribute('data-v')}); break;
     case 'key':
       ui.msg[k]='';

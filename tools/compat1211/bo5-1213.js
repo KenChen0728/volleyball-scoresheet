@@ -17,6 +17,7 @@ const W=ms=>new Promise(r=>setTimeout(r,ms));
  let x=await J("var s=reduce(current().events);JSON.stringify({bo:bestOf(s),t:setNos(s).map(function(n){return target(s,n)}),need:winNeed(s)})");
  ok('B1 沒選賽制：三局兩勝，25、25、15，2 勝結束',x.bo===3&&x.t.join()==='25,25,15'&&x.need===2,x);
  ok('B1 比賽資料頁寫「三局兩勝」',/三局兩勝\s*25、25、15/.test(await p.locator('.ptsum').innerText()));
+ ok('B15 三局制：比賽資料頁沒有大專欄位',await p.locator('[data-act=infoseg]').count()===0&&await p.locator('#i-home').count()===0);
  // B2 選五局三勝
  await p.click('[data-act=sheet][data-v=points]');await W(250);await p.click('.sheet [data-act=bestof][data-v="5"]');await W(250);
  x=await J("var s=reduce(current().events),e=current().events[current().events.length-1];JSON.stringify({bo:bestOf(s),t:setNos(s).map(function(n){return target(s,n)}),need:winNeed(s),ev:[e.type,e.data.field,e.data.value]})");
@@ -26,6 +27,16 @@ const W=ms=>new Promise(r=>setTimeout(r,ms));
  await p.screenshot({path:path.join(OUT,'B2-points.png')});
  await p.click('.sheet [data-act=close]');await W(200);
  ok('B2 比賽資料頁寫「五局三勝」',/五局三勝\s*25、25、25、25、15/.test(await p.locator('.ptsum').innerText()));
+ ok('B15 五局制：比賽資料頁出現主場學校、級別、賽別',await p.locator('#i-home').count()===1&&await p.locator('[data-act=infoseg][data-f=level]').count()===3&&await p.locator('[data-act=infoseg][data-f=stage]').count()===3);
+ await p.fill('#i-home','虛構大學');await p.locator('#i-home').blur();await W(200);
+ await p.click('[data-act=infoseg][data-f=level][data-v="公開組第二級"]');await W(150);await p.click('[data-act=infoseg][data-f=stage][data-v="複賽"]');await W(150);
+ await p.click('[data-act=infoseg][data-f=stage][data-v="決賽"]');await W(150);
+ x=await J("var s=reduce(current().events);JSON.stringify({h:s.info.homeSchool,l:s.info.level,st:s.info.stage})");
+ ok('B15 填主場學校、級別；賽別單選（改選決賽就取代複賽）',x.h==='虛構大學'&&x.l==='公開組第二級'&&x.st==='決賽',x);
+ await p.screenshot({path:path.join(OUT,'B15-info.png'),fullPage:true});
+ x=await J("var t=current()&&reduce(current().events).teams.t1;JSON.stringify({u:staffOf(t).map(function(f){return f[1]}),c:staffOf(t,'ct').map(function(f){return f[1]})})");
+ ok('B15 職員：大專格式顯示「教練、助理教練、訓練員、管理」（新增兩欄），協會格式不變',x.u.join()==='教練,助理教練,訓練員,管理'&&x.c.join()==='執行教練,教練,領隊,管理',x);
+ await T("dispatch('STAFF_SET',{team:'t1',field:'asstCoach',value:'虛構甲'});dispatch('STAFF_SET',{team:'t1',field:'trainer',value:'虛構乙'});dispatch('STAFF_SET',{team:'t1',field:'leader',value:'虛構丙'});''");
  // 開打：A 隊（第 1 局左邊）拿第 1、3 局，B 隊拿第 2、4 局，第 5 局 A 隊 15 分
  const play=`function d(t,x){dispatch(t,x)}function pl(n,win){var g=0;while(!setWinner(reduce(current().events))&&g++<90){d('SERVE',{set:n});d('POINT',{set:n,team:win})}}
   function fin(n,win){d('INFO_SET',{field:'en'+n,value:['19:24','19:52','20:21','20:50','21:08'][n-1]});d('SET_ENDED',{set:n,winner:win})}`;
@@ -88,6 +99,10 @@ const W=ms=>new Promise(r=>setTimeout(r,ms));
  ok('B14 填寫的 A/B 和輸的局數是藍字、勝隊「3」是預印黑字',x.abBlue&&x.three&&x.lose,x);
  ok('B14 沒超出格數時不顯示提醒',!x.over,x);
  ok('B14 R6 每局各一個標題（第 1～5 局）',x.r6t.join()==='1,1,1,1,1',x);
+ x=await J(`var v=uvlSvg(reduce(current().events)),I='#1616c8';JSON.stringify({h:v.indexOf('>虛構大學<')>=0,st:(v.match(/stroke="#1616c8" stroke-width="1.6"/g)||[]).length,ec:v.indexOf('>虛構甲<')>=0,ld:v.indexOf('>虛構乙<')>=0})`);
+ ok('B15 整張表填入主場學校、級別和賽別打 X、助理教練與訓練員',x.h&&x.ec&&x.ld&&x.st>=4,x);
+ x=await J("var t=reduce(current().events).teams.t1;JSON.stringify({u:staffOf(t).map(function(f){return f[1]}),txt:teamText(t)})");
+ ok('B15 協會欄位填過的領隊仍列出；名單文字寫助理教練、訓練員、領隊（讀回不會對錯欄）',x.u.indexOf('領隊')>=0&&/助理教練：虛構甲/.test(x.txt)&&/訓練員：虛構乙/.test(x.txt)&&/領隊：虛構丙/.test(x.txt),x);
  fs.writeFileSync(path.join(OUT,'uvl-all.svg'),await T(`xpItemSvg0(reduce(db.matches[0].events),'all')`));
  for(const n of [1,5]){const v=await T(`xpItemSvg0(reduce(db.matches[0].events),'${n}')`);fs.writeFileSync(path.join(OUT,'set'+n+'.svg'),v)}
  errs.forEach(e=>console.log("PAGEERR",e));ok("無頁面錯誤",errs.length===0,errs);
