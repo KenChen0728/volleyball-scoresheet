@@ -67,7 +67,7 @@ const W=ms=>new Promise(r=>setTimeout(r,ms));
  x=await J("var s=reduce(current().events);JSON.stringify({rows:wtSetRows(s,'t1','t2').split('<th>第 ').length-1})");
  ok('B11 觀看端列出 5 局比分',x.rows===5,x);
  // 紙本：每局記錄表、R6、整張先顯示說明
- x=await J("var s=reduce(current().events);JSON.stringify({sv:[1,2,3,4,5].map(function(n){var v=setSvg(s,n);return /<svg/.test(v)&&v.length>2000}),r6:(function(){var v=r6Svg(s);var m=/viewBox=\"0 0 ([\\d.]+)/.exec(v);return m?Number(m[1]):0})(),all:(function(v){return /大專校院排球聯賽記錄表/.test(v)&&!/製作中/.test(v)&&(v.match(/第 [1-5] 局記錄表/g)||[]).length===5&&/勝隊/.test(v)&&/比賽成績/.test(v)})(xpItemSvg0(s,'all')),it5:/^<svg/.test(xpItemSvg0(s,'5'))})");
+ x=await J("var s=reduce(current().events);JSON.stringify({sv:[1,2,3,4,5].map(function(n){var v=setSvg(s,n);return /<svg/.test(v)&&v.length>2000}),r6:(function(){var v=r6Svg(s);var m=/viewBox=\"0 0 ([\\d.]+)/.exec(v);return m?Number(m[1]):0})(),all:(function(v){return /大專校院排球聯賽記錄表/.test(v)&&!/製作中/.test(v)&&(v.match(/第 [1-5] 局記錄表/g)||[]).length===5&&/勝隊/.test(v)&&/比 ?賽 ?成 ?績/.test(v)&&(v.match(/發 球 次 序/g)||[]).length===3})(xpItemSvg0(s,'all')),it5:/^<svg/.test(xpItemSvg0(s,'5'))})");
  ok('B12 紙本第 1～5 局記錄表都畫得出來',x.sv.every(Boolean),x);
  ok('B12 R6 自由球員表 11 塊（寬 180×11＋6）',x.r6===180*11+6,x);
  ok('B12 整張改用大專校院排球聯賽記錄表：5 局格子、比賽成績、勝隊都在',x.all&&x.it5,x);
