@@ -67,16 +67,17 @@ const W=ms=>new Promise(r=>setTimeout(r,ms));
  x=await J("var s=reduce(current().events);JSON.stringify({rows:wtSetRows(s,'t1','t2').split('<th>第 ').length-1})");
  ok('B11 觀看端列出 5 局比分',x.rows===5,x);
  // 紙本：每局記錄表、R6、整張先顯示說明
- x=await J("var s=reduce(current().events);JSON.stringify({sv:[1,2,3,4,5].map(function(n){var v=setSvg(s,n);return /<svg/.test(v)&&v.length>2000}),r6:(function(){var v=r6Svg(s);var m=/viewBox=\"0 0 ([\\d.]+)/.exec(v);return m?Number(m[1]):0})(),all:/製作中/.test(xpItemSvg0(s,'all')),it5:/^<svg/.test(xpItemSvg0(s,'5'))})");
+ x=await J("var s=reduce(current().events);JSON.stringify({sv:[1,2,3,4,5].map(function(n){var v=setSvg(s,n);return /<svg/.test(v)&&v.length>2000}),r6:(function(){var v=r6Svg(s);var m=/viewBox=\"0 0 ([\\d.]+)/.exec(v);return m?Number(m[1]):0})(),all:(function(v){return /大專校院排球聯賽記錄表/.test(v)&&!/製作中/.test(v)&&(v.match(/第 [1-5] 局記錄表/g)||[]).length===5&&/勝隊/.test(v)&&/比賽成績/.test(v)})(xpItemSvg0(s,'all')),it5:/^<svg/.test(xpItemSvg0(s,'5'))})");
  ok('B12 紙本第 1～5 局記錄表都畫得出來',x.sv.every(Boolean),x);
  ok('B12 R6 自由球員表 11 塊（寬 180×11＋6）',x.r6===180*11+6,x);
- ok('B12 協會整張記錄表（三局制格式）先顯示「製作中」，不會印錯',x.all&&x.it5,x);
+ ok('B12 整張改用大專校院排球聯賽記錄表：5 局格子、比賽成績、勝隊都在',x.all&&x.it5,x);
  await T("ui.sheet={type:'export'};render();''");await W(200);
  ok('B12 存檔分享列出第 1～5 局',await p.locator('.sheet [data-act=xpitem][data-v="5"]').count()===1);
- ok('B12 五局制「整張記錄表」先停用（格式製作中）',await p.locator('.sheet [data-act=xpitem][data-v=all][disabled]').count()===1);
+ ok('B12 五局制「整張記錄表」可以選（大專聯賽記錄表）',await p.locator('.sheet [data-act=xpitem][data-v=all]:not([disabled])').count()===1&&/大專校院排球聯賽/.test(await p.locator('.sheet [data-act=xpitem][data-v=all]').innerText()));
  await p.screenshot({path:path.join(OUT,'B12-export.png')});
  await T("ui.sheet=null;view='setup';ui.page='play';ui.liveSheet=true;ui.rtab='s5';render();''");await W(300);
  await p.screenshot({path:path.join(OUT,'B12-set5.png')});
+ fs.writeFileSync(path.join(OUT,'uvl-all.svg'),await T(`xpItemSvg0(reduce(db.matches[0].events),'all')`));
  for(const n of [1,5]){const v=await T(`xpItemSvg0(reduce(db.matches[0].events),'${n}')`);fs.writeFileSync(path.join(OUT,'set'+n+'.svg'),v)}
  errs.forEach(e=>console.log("PAGEERR",e));ok("無頁面錯誤",errs.length===0,errs);
  console.log('bo5-1213',pass,'ok',fail,'fail');await b.close();process.exitCode=fail?1:0})().catch(e=>{console.log('ERR',e.message.slice(0,400));process.exit(1)});
