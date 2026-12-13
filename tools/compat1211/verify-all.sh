@@ -46,7 +46,7 @@ run home-kit-1213       "35 ok 0 fail"    node $C/home-kit-1213.js "$OUT/private
 run mg-history-1213     "28 ok 0 fail"    node $C/mg-history-1213.js "$OUT/private-hook.html" "$OUT/hook.html" "$OUT/backup.json" "$OUT/mghist"
 run mg-folder-1213      "43 ok 0 fail"    node $C/mg-folder-1213.js "$OUT/private-hook.html" "$OUT/hook.html" "$OUT/backup.json" "$OUT/mgfold"
 run pf-1213             "25 ok 0 fail"    node $C/pf-1213.js "$OUT/private-hook.html" "$OUT/hook.html" "$OUT/backup.json" "$OUT/pf"
-run bo5-1213            "25 ok 0 fail"    node $C/bo5-1213.js "$OUT/hook.html" "$OUT/backup.json" "$OUT/bo5"
+run bo5-1213            "32 ok 0 fail"    node $C/bo5-1213.js "$OUT/hook.html" "$OUT/backup.json" "$OUT/bo5"
 
 if [ "${LEGACY:-0}" = 1 ]; then
   # 舊連線測試：用本機 http 伺服器提供測試副本；預期是 12/12 分類後的數字（兩版相同），不是「全過」
