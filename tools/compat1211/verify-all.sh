@@ -47,7 +47,7 @@ run mg-history-1213     "28 ok 0 fail"    node $C/mg-history-1213.js "$OUT/priva
 run mg-folder-1213      "43 ok 0 fail"    node $C/mg-folder-1213.js "$OUT/private-hook.html" "$OUT/hook.html" "$OUT/backup.json" "$OUT/mgfold"
 run pf-1213             "25 ok 0 fail"    node $C/pf-1213.js "$OUT/private-hook.html" "$OUT/hook.html" "$OUT/backup.json" "$OUT/pf"
 run bo5-1213            "42 ok 0 fail"    node $C/bo5-1213.js "$OUT/hook.html" "$OUT/backup.json" "$OUT/bo5"
-run bo5-regress-1213    "13 ok 0 fail"    node $C/bo5-regress-1213.js "$OUT/hook.html" "$OUT/backup.json" "$OUT/bo5reg"
+run bo5-regress-1213    "15 ok 0 fail"    node $C/bo5-regress-1213.js "$OUT/hook.html" "$OUT/backup.json" "$OUT/bo5reg"
 run uvl-new-1213        "10 ok 0 fail"     node $C/uvl-new-1213.js "$OUT/private-hook.html" "$OUT/backup.json" "$OUT/uvlnew"
 
 if [ "${LEGACY:-0}" = 1 ]; then
