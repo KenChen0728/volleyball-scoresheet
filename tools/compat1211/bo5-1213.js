@@ -109,6 +109,9 @@ const W=ms=>new Promise(r=>setTimeout(r,ms));
  ok('B15 協會欄位填過的領隊仍列出；名單文字寫助理教練、訓練員、領隊（讀回不會對錯欄）',x.u.indexOf('領隊')>=0&&/助理教練：虛構甲/.test(x.txt)&&/訓練員：虛構乙/.test(x.txt)&&/領隊：虛構丙/.test(x.txt),x);
  x=await J(`var s=reduce(current().events),r=uvlValues(s),v=r.values;JSON.stringify({n:Object.keys(v).length,w:r.warnings,s5c:v['s5.R.change'],s5L:Object.keys(v).filter(function(k){return /^s5\.L\.point\./.test(k)}).length,res:[v['result.5.3'],v['result.5.5'],v['result.winner.losses']],st:v['s1.L.time.hour']+':'+v['s1.L.time.minute'],rem:Object.keys(v).some(function(k){return /^note\./.test(k)&&/虛構手動記事/.test(v[k])})})`);
  ok('B16 紙本欄位投影：第 5 局換邊分數 8、左段 8 分、總分與勝隊輸 2 局、第 1 局 19:00、手動記事',x.s5c===8&&x.s5L===8&&x.res[2]===2&&x.st==='19:00'&&x.rem&&x.w.length===0,x);
+ x=await J("var m=uvlValues(reduce(current().events)).marks;JSON.stringify({f1:[m['s1.L'].final,m['s1.R'].final].filter(Boolean).length,r1:[m['s1.L'].rest,m['s1.R'].rest],l1:[m['s1.L'].last,m['s1.R'].last],t:m['s1.L'].ticks.length>0,pre:m['s5.R'].pre,cur:m['s1.L'].cur})");
+ ok('B17 記號：第 1 局有一個局末圈、輸隊剩下分數到 48 打 X、最後一分粗線、發球格打勾；第 5 局右段換場前直線到 8',x.f1===1&&x.r1.every(function(r){return r&&r[1]===48})&&x.l1.indexOf(25)>=0&&x.t&&x.pre===8&&x.cur===null,x);
+ fs.writeFileSync(path.join(OUT,'uvl-marks.json'),await T("JSON.stringify(uvlValues(reduce(current().events)).marks)"));
  fs.writeFileSync(path.join(OUT,'uvl-values.json'),await T("JSON.stringify(uvlValues(reduce(current().events)).values)"));
  fs.writeFileSync(path.join(OUT,'uvl-all.svg'),await T(`xpItemSvg0(reduce(db.matches[0].events),'all')`));
  for(const n of [1,5]){const v=await T(`xpItemSvg0(reduce(db.matches[0].events),'${n}')`);fs.writeFileSync(path.join(OUT,'set'+n+'.svg'),v)}

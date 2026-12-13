@@ -31,6 +31,10 @@ const W=ms=>new Promise(r=>setTimeout(r,ms));
  x=await J("var s=reduce(current().events),v=xpItemSvg0(s,'all');JSON.stringify({n:UVL_NEW,p:/uvl-printed/.test(v),f:(v.match(/<g id=\"uvl-filled\">/g)||[]).length,len:v.length,err:uvlErr})");
  ok('N3 切到新版：整張表用新版底稿，有填寫層',x.n&&x.p&&x.f===1&&!x.err,x);
  fs.writeFileSync(path.join(OUT,'uvl-new.svg'),await T("xpItemSvg0(reduce(current().events),'all')"));
+ async function pdf(){await T("ui.xpReady=null;xpDo(reduce(current().events),'all','pdf');''");for(let i=0;i<60&&!(await T("!!ui.xpReady"));i++)await W(500);
+  return J("var r=ui.xpReady;r?r.blob.slice(0,5).text().then(function(h){return JSON.stringify({n:r.name,t:r.blob.type,sz:r.blob.size,h:h})}):'null'")}
+ x=await pdf();ok('N6 新版草稿：整張存成 PDF 做得出來',x&&x.h==='%PDF-'&&x.sz>50000,x);
+ await T("UVL_NEW=false;''");x=await pdf();ok('N6 目前版：整張存成 PDF 做得出來',x&&x.h==='%PDF-'&&x.sz>50000,x);await T("UVL_NEW=true;''");
  x=await J("var b=UVLPaper.render;UVLPaper=Object.assign({},UVLPaper,{render:function(){throw new Error('模擬壞掉')}});UVL_T=null;var v=xpItemSvg0(reduce(current().events),'all');JSON.stringify({old:/大專校院排球聯賽記錄表/.test(v)&&!/uvl-printed/.test(v),err:uvlErr})");
  ok('N4 新版出錯：自動退回目前版，記下錯誤',x.old&&/模擬壞掉/.test(x.err),x);
  await p.reload();await W(500);

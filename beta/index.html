@@ -6798,7 +6798,7 @@ var UVL_NEW=false,UVL_T=null,uvlErr='';
 function uvlNewOk(){return VB_PRIVATE&&typeof UVLPaper!=='undefined'&&!!UVLPaper.build}
 function uvlGptSvg(s){try{if(!UVL_T)UVL_T=UVLPaper.build();var r=UVLPaper.render(UVL_T,uvlValues(s).values);return r&&/^<svg/.test(r.svg)?r.svg:null}catch(e){uvlErr=String(e&&e.message||e);return null}}
 function uvlValues(s){
-  var v={},I=s.info,T1=sheetTeams(s,1),A=T1.A,B=other(A),mo=matchOver(s),warn=[];
+  var v={},mk={},I=s.info,T1=sheetTeams(s,1),A=T1.A,B=other(A),mo=matchOver(s),warn=[]; // mk：記號（✓、局末圈、剩下分數 X、最後一分粗線、換場前直線），欄位 id 等 ChatGPT 定，先用結構給
   function put(id,x){if(x!=null&&x!=='')v[id]=x}
   function hm(id,t){var p=String(t||'').split(':');if(p.length===2){put(id+'.hour',p[0]);put(id+'.minute',p[1])}}
   var ab=function(k){return k===A?'A':'B'},tossed=!!s.sets[1].left;
@@ -6812,21 +6812,24 @@ function uvlValues(s){
   put('header.team1.name',s.teams.t1.name);put('header.team2.name',s.teams.t2.name);
   if(tossed){put('header.team1.letter',ab('t1'));put('header.team2.letter',ab('t2'))}
   /* 每一局的一塊 */
-  function blk(n,pre,k,o){var c=s.sets[n],dd=o.data||c,i,j;
+  function blk(n,pre,k,o){var c=s.sets[n],dd=o.data||c,i,j,M=mk[pre]={ticks:[],cur:null,final:null,last:null,rest:null,pre:null};o.rots=o.rots||(n<lastSet(s)?4:3);
     if(o.time)hm(pre+'.time',o.time==='end'?setEndHM(s,n):setStartHM(s,n));
     if(o.name)put(pre+'.team',tName(s,k));if(o.letter)put(pre+'.letter',ab(k));
     if(o.serve){if(c.serve===k)v[pre+'.serve.0']=true;else if(c.serve)v[pre+'.serve.1']=true}
     for(i=0;i<6;i++){if(!o.noLu)put(pre+'.'+i+'.starter',c.lineups[k][i]);
       var sr=dd.subRows[k][i]||[],a=sr[0],b=sr[1];if(a){put(pre+'.'+i+'.sub',a.in+(a.exc?'*':''));put(pre+'.'+i+'.subScore1',a.score)}if(b)put(pre+'.'+i+'.subScore2',b.score);
-      svEntries(c,k,i,dd).forEach(function(x,r){put(pre+'.'+i+'.round.'+r,x)})}
+      var es=svEntries(c,k,i,dd);es.forEach(function(x,r){put(pre+'.'+i+'.round.'+r,x);if(x!=='X')M.ticks.push([i,r]);if(c.ended&&dd===c&&c.serving===k&&i===c.rot[k]&&r===es.length-1&&x===c.score[k])M.final=[i,r]})
+      if(dd===c&&c.started&&!c.ended&&c.serving===k&&i===c.rot[k]&&es.length<o.rots*2)M.cur=[i,es.length]}
+    if(o.m&&c.ended&&o.last){M.last=o.m[1]>=o.m[0]?o.m[1]:null;M.rest=[Math.max(o.m[1],o.m[0]-1)+1,o.max]}
+    if(o.pre)M.pre=o.pre;
     if(o.m)for(j=o.m[0];j<=o.m[1];j++)v[pre+'.point.'+j]=c.penPts[k].indexOf(j)>=0?'circle':true;
     (dd.toRows[k]||[]).forEach(function(x,q){if(q<2)put(pre+'.timeout.'+q,x)})}
   setNos(s).forEach(function(n){var c=s.sets[n],T=sheetTeams(s,n);if(!c.started)return;
-    if(n<lastSet(s)){blk(n,'s'+n+'.L',T.L,{time:'start',name:1,serve:1,m:[1,c.score[T.L]]});blk(n,'s'+n+'.R',T.R,{time:'end',name:1,serve:1,m:[1,c.score[T.R]]});return} // 第 1～4 局的 A、B 是原表預印，只填隊名
+    if(n<lastSet(s)){blk(n,'s'+n+'.L',T.L,{time:'start',name:1,serve:1,m:[1,c.score[T.L]],last:1,max:48});blk(n,'s'+n+'.R',T.R,{time:'end',name:1,serve:1,m:[1,c.score[T.R]],last:1,max:48});return} // 第 1～4 局的 A、B 是原表預印，只填隊名
     var sw=c.swapSnap,La=T.L,Mb=T.R;
     blk(n,'s'+n+'.L',La,{time:'start',name:1,letter:1,serve:1,data:sw?{rounds:sw.rounds,subRows:sw.subRows,toRows:sw.toRows}:c,m:[1,sw?sw.score[La]:c.score[La]]});
-    blk(n,'s'+n+'.M',Mb,{time:'end',name:1,letter:1,serve:1,m:[1,c.score[Mb]]});
-    if(sw){put('s'+n+'.R.change',sw.score[La]);put('s'+n+'.R.letter',ab(La));blk(n,'s'+n+'.R',La,{m:[sw.score[La]+1,c.score[La]]})}});
+    blk(n,'s'+n+'.M',Mb,{time:'end',name:1,letter:1,serve:1,m:[1,c.score[Mb]],last:1,max:30});
+    if(sw){put('s'+n+'.R.change',sw.score[La]);put('s'+n+'.R.letter',ab(La));blk(n,'s'+n+'.R',La,{m:[sw.score[La]+1,c.score[La]],last:1,max:30,pre:sw.score[La]})}});
   /* 比賽成績（A 左、B 右） */
   put('result.A.team',tName(s,A));put('result.B.team',tName(s,B));
   var sum={},mins=0,anyM=false,last=null;[A,B].forEach(function(k){sum[k]=[0,0,0,0]});
@@ -6855,7 +6858,7 @@ function uvlValues(s){
   [1,2,3,4].forEach(function(i){put('linejudge.'+i,I['lj'+i])});
   var nts=ctNotesLines(s).join('；'),nl=nts?xpWrapLines(nts,50):[];if(nl.length>5){nl=nl.slice(0,5);nl[4]=nl[4].slice(0,-6)+'…（下略）';warn.push('記事超過 5 行')}
   nl.forEach(function(l,i){put('note.'+i,l)});
-  return {values:v,warnings:warn};
+  return {values:v,warnings:warn,marks:mk};
 }
 /* ===== 12/13 大專校院排球聯賽記錄表（五局制，UVL）：照使用者 12/13 傳的照片排版（08:07 使用者說位置不對，改成照片的區塊位置）。
    左邊一欄「球隊陣容／發球次序／先發／替補／當時比分／發球輪轉」每列一個；第 1、2 局一列，第 3、4 局一列，第 5 局（含第 8 分換場地）一列，右邊名冊；
