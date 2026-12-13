@@ -28,10 +28,12 @@ const W=ms=>new Promise(r=>setTimeout(r,ms));
  ok('R1 3:0：紙本第 4、5 局和成績第 4、5 列全部留白，勝隊輸 0 局、總分 75',x.s45===0&&x.r34===0&&x.los===0&&x.tot===75,x);
  x=await J("var s=reduce(current().events),v=uvlSvg(s);JSON.stringify({ok:/<svg/.test(v)&&v.length>10000,set:[4,5].map(function(n){return /<svg/.test(setSvg(s,n))})})");
  ok('R1 3:0：整張表、沒打的第 4、5 局記錄表都畫得出來',x.ok&&x.set.every(Boolean),x);
+ fs.writeFileSync(path.join(OUT,'uvl-values-3to0.json'),await T("JSON.stringify(uvlValues(reduce(current().events)))"));
  // R2 3:1
  t=await play('r31','ABAA');
  x=await J(`var s=reduce(current().events),v=uvlValues(s).values;JSON.stringify({over:matchOver(s),s5:Object.keys(v).filter(function(k){return /^s5\\./.test(k)}).length,s4:Object.keys(v).filter(function(k){return /^s4\\./.test(k)}).length,los:v['result.winner.losses']})`);
  ok('R2 3:1：第 4 局結束比賽；第 5 局留白、勝隊輸 1 局',x.over&&x.s5===0&&x.s4>30&&x.los===1,x);
+ fs.writeFileSync(path.join(OUT,'uvl-values-3to1.json'),await T("JSON.stringify(uvlValues(reduce(current().events)))"));
  // R3 第 5 局換場前後撤銷
  t=await play('r32','ABAB');
  await T(`${H};nx5('${t.A}');for(var i=0;i<8;i++){d('SERVE',{set:5});d('POINT',{set:5,team:'${t.A}'})};''`);
