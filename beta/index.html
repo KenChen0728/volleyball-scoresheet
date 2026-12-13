@@ -2764,6 +2764,64 @@ function renderConfirmation(s,html,refsEnabled){
 g.VBUIPreflight=Object.freeze({stage:stage,renderPage:renderPage,renderNav:renderNav,renderConfirmation:renderConfirmation});
 })(typeof globalThis!=="undefined"?globalThis:this);
 </script>
+<script type="text/plain" id="vbui-tile-css">/* 12/13 ChatGPT 球員格 player-tile.css 409f8fe（逐字複製）；私人版開頁時加在所有樣式最後面 */
+/* Player tile layout 1.0 — append after host styles. No events or team colors changed. */
+@supports (container-type: size) and (font-size: 1cqh) {
+  .pcourt .pc {
+    container-type: size;
+    display: grid;
+    grid-template: 24% 52% 24% / repeat(3,minmax(0,1fr));
+    align-items: center;
+    justify-items: center;
+    padding: 2px;
+    min-width: 0;
+    min-height: 0;
+    box-sizing: border-box;
+  }
+  .pcourt .pc > .pos {
+    position: static; grid-area: 1 / 1; justify-self: start;
+    font-size: min(17cqh,23cqw,18px); line-height: 1;
+    margin-left: 2px; opacity: .9;
+  }
+  .pcourt .pc > b, .pcourt .pc > b.circ,
+  .wmid .pcourt .pc > b, .wmid .pcourt .pc > b.circ {
+    grid-area: 2 / 1 / 3 / 4; place-self: center;
+    font-size: min(35cqh,38cqw,48px); line-height: 1;
+    margin: 0; width: auto; height: auto; border: 0;
+    font-variant-numeric: tabular-nums;
+  }
+  .pcourt .pc > b.circ::after {
+    width: 1.42em; height: 1.42em;
+    border-width: min(3px,4cqh);
+  }
+  .pcourt .pc > .lmk, .pcourt .pc > .stmk {
+    position: static; grid-area: 1 / 3; justify-self: end;
+    width: min(27cqw,24cqh,28px); height: min(22cqh,25px);
+    font-size: min(16cqh,19cqw,17px); line-height: 1;
+    border-radius: 3px; transform: none; margin-right: 1px;
+  }
+  .pcourt .pc.sel::after, .pcourt .pc.isl.sel::after, .pcourt .pc.ist.sel::after {
+    position: static; grid-area: 1 / 2; place-self: center;
+    width: min(19cqh,24cqw,20px); height: min(19cqh,24cqw,20px);
+    font-size: min(14cqh,18cqw,13px); line-height: min(19cqh,24cqw,20px);
+    box-shadow: none;
+  }
+  .pcourt .pc > .cdm {
+    position: static; grid-area: 3 / 1 / 4 / 3; justify-self: start;
+    align-items: center; gap: min(6cqw,5px); margin-left: 2px; transform: none;
+  }
+  .pcourt .pc > .cdm > .cd {
+    width: min(13cqw,14cqh,15px); height: min(20cqh,21px);
+    border-radius: 1px; box-shadow: 0 0 0 1px #111,0 0 0 2px #fff;
+  }
+  .pcourt .pc > .cdm > .cd + .cd { margin-left: 0; }
+  .pcourt .pc > .ball, .watch .wview .pcourt .pc > .ball {
+    position: static; grid-area: 3 / 3; justify-self: end;
+    width: min(26cqw,22cqh,28px); height: min(26cqw,22cqh,28px);
+    max-width: none; transform: none; margin-right: 1px;
+  }
+}
+</script>
 <script id="vbui-uvl-js">/* 12/13 ChatGPT 大專聯賽記錄表 uvl-paper.js v0.3.1 3a0171a（逐字複製）。獨立 script；私人版才可切換，預設目前版 */
 /* UVL v0.3.1: optional cancelled/regained point marks, same field contract; paper only. */
 (function(root){"use strict";
@@ -3222,6 +3280,7 @@ var licLink=null;
    分享、觀看、接手、授權全部從這裡拿設定；資料格式（m/代碼、lic）和存檔 key 都不變 */
 var VB_TESTHOOK=false; // 12/12：__VB_FB、__VB_LICDB、__VB_ENVNAME 一律不理；只有 tools/mkhook.py 做的測試副本會改成 true
 var VB_PRIVATE=false; // 私人預覽的產物由 tools/build-private.py 改成 true（並拿掉正式設定）；公開版永遠是 false
+if(VB_PRIVATE)try{var tcs=document.getElementById('vbui-tile-css');if(tcs){var tst=document.createElement('style');tst.id='vbui-tile';tst.textContent=tcs.textContent;document.head.appendChild(tst)}}catch(e){} /* 12/13 球員格新樣式（只有私人版；舊瀏覽器不支援 container units 就維持原樣） */
 function privTag(cls){return VB_PRIVATE?'<span class="private-label'+(cls?' '+cls:'')+'">私人測試版</span>':''} // 靜態小標籤，不能按
 if(VB_PRIVATE)document.title='排球電子記錄表｜私人測試版';
 var VB_TEST_HOSTS=['volleyball-scoresheet-preview-deplo.vercel.app']; // 私人預覽網站（Vercel 正式網域，12/12 使用者確認）；每次部署的長網址不算，不會連線
@@ -3490,7 +3549,7 @@ resetUi();
 /* 比賽進行中重新開啟時直接回到比賽，其他情況回主畫面 */
 (function(){var m=current();if(!m)return;var s=safeReduce(m);if(!s){db.currentId=null;return}if(s.sets[1].started&&!matchOver(s)){view='setup';ui.page=firstPage(s)}})();
 /* 個人偏好：外觀、是否隱藏安裝提示，不屬於比賽資料 */
-var BUILD='測試版 2026.12.13.16';
+var BUILD='測試版 2026.12.13.17';
 var PREF='volleyball-prefs',prefs={};
 try{prefs=JSON.parse(localStorage.getItem(PREF))||{}}catch(e){}
 function diagText(){
@@ -6828,6 +6887,7 @@ function bo5Todo(w,h){var f=Math.max(9,Math.min(w,h)/14);return '<svg xmlns="htt
 /* 12/13 ChatGPT 新版大專聯賽記錄表（草稿）：私人版在存檔分享頁切換，只存在記憶體（重開回到目前版）；出錯就用目前版 */
 var UVL_NEW=false,UVL_T=null,uvlErr='',uvlWarn=[];
 function uvlNewOk(){return VB_PRIVATE&&typeof UVLPaper!=='undefined'&&!!UVLPaper.build}
+function uvlOverHtml(s){if(!UVL_NEW)return '';var w=[];try{w=uvlValues(s).warnings}catch(e){}return w.length?'<p class="warn uvlover" role="status">紙本格子不夠：'+esc(w.join('、'))+'。完整內容在 App 的記錄裡，紙本請手寫補在記事欄。</p>':''} // 12/13 超格提醒（判罰超過 11 列、名單超過 14＋2、記事超過 5 行）
 function uvlGptSvg(s){try{if(!UVL_T)UVL_T=UVLPaper.build();var u=uvlValues(s),r=UVLPaper.render(UVL_T,u.values,u.marks);uvlWarn=u.warnings.concat(r&&r.warnings||[]);return r&&/^<svg/.test(r.svg)?r.svg:null}catch(e){uvlErr=String(e&&e.message||e);return null}}
 function uvlValues(s){
   var v={},mk={},I=s.info,T1=sheetTeams(s,1),A=T1.A,B=other(A),mo=matchOver(s),warn=[]; // mk：記號（✓、局末圈、剩下分數 X、最後一分粗線、換場前直線），欄位 id 等 ChatGPT 定，先用結構給
@@ -6854,14 +6914,18 @@ function uvlValues(s){
       if(dd===c&&c.started&&!c.ended&&c.serving===k&&i===c.rot[k]&&es.length<o.rots*2)M.cur=[i,es.length]}
     if(o.m&&c.ended&&o.last){M.last=o.m[1]>=o.m[0]?o.m[1]:null;M.rest=[Math.max(o.m[1],o.m[0]-1)+1,o.max]}
     if(o.pre)M.pre=o.pre;
+    /* 12/13 v0.3.1：輪轉錯誤取消的分數（原本的斜線留著）cancelled，取消後再得到同一分 repeated（加反方向一條變成叉）；和協會表 ctSets 同一套 ptCnt */
+    var pcn=(c.ptCnt||{})[k]||{},own=o.own||[1,o.max||48],can=[],rep=[];
+    for(var v2=Math.max(1,own[0]);v2<=own[1];v2++){var nv=pcn[v2]||0;if(!nv)continue;if(!(o.m&&v2>=o.m[0]&&v2<=o.m[1]))can.push(v2);if(nv>1)rep.push(v2)}
+    if(can.length)M.cancelled=can;if(rep.length)M.repeated=rep;
     if(o.m)for(j=o.m[0];j<=o.m[1];j++)v[pre+'.point.'+j]=c.penPts[k].indexOf(j)>=0?'circle':true;
     (dd.toRows[k]||[]).forEach(function(x,q){if(q<2)put(pre+'.timeout.'+q,x)})}
   setNos(s).forEach(function(n){var c=s.sets[n],T=sheetTeams(s,n);if(!c.started)return;
     if(n<lastSet(s)){blk(n,'s'+n+'.L',T.L,{time:'start',name:1,serve:1,m:[1,c.score[T.L]],last:1,max:48});blk(n,'s'+n+'.R',T.R,{time:'end',name:1,serve:1,m:[1,c.score[T.R]],last:1,max:48});return} // 第 1～4 局的 A、B 是原表預印，只填隊名
     var sw=c.swapSnap,La=T.L,Mb=T.R;
-    blk(n,'s'+n+'.L',La,{time:'start',name:1,letter:1,serve:1,data:sw?{rounds:sw.rounds,subRows:sw.subRows,toRows:sw.toRows}:c,m:[1,sw?sw.score[La]:c.score[La]]});
-    blk(n,'s'+n+'.M',Mb,{time:'end',name:1,letter:1,serve:1,m:[1,c.score[Mb]],last:1,max:30});
-    if(sw){put('s'+n+'.R.change',sw.score[La]);put('s'+n+'.R.letter',ab(La));blk(n,'s'+n+'.R',La,{m:[sw.score[La]+1,c.score[La]],last:1,max:30,pre:sw.score[La]})}});
+    blk(n,'s'+n+'.L',La,{time:'start',name:1,letter:1,serve:1,data:sw?{rounds:sw.rounds,subRows:sw.subRows,toRows:sw.toRows}:c,m:[1,sw?sw.score[La]:c.score[La]],own:[1,Math.ceil(target(s,n)/2)]});
+    blk(n,'s'+n+'.M',Mb,{time:'end',name:1,letter:1,serve:1,m:[1,c.score[Mb]],last:1,max:30,own:[1,30]});
+    if(sw){put('s'+n+'.R.change',sw.score[La]);put('s'+n+'.R.letter',ab(La));blk(n,'s'+n+'.R',La,{m:[sw.score[La]+1,c.score[La]],last:1,max:30,pre:sw.score[La],own:[sw.score[La]+1,30]})}});
   /* 比賽成績（A 左、B 右） */
   put('result.A.team',tName(s,A));put('result.B.team',tName(s,B));
   var sum={},mins=0,anyM=false,last=null;[A,B].forEach(function(k){sum[k]=[0,0,0,0]});
@@ -7250,7 +7314,7 @@ function xpSheet(s,x){
   if(x.type==='export'){
     var it=function(v,t,sub,dis,cl){return '<button class="mbtn'+(cl?' '+cl:'')+'" data-act="xpitem" data-v="'+v+'"'+(dis?' disabled':'')+'><strong>'+t+'</strong>'+(sub?'<small class="muted">'+sub+'</small>':'')+'</button>'};
     return '<div class="shd"><h2>存檔／分享</h2><button data-act="close">關閉</button></div><p class="xphd">圖片／PDF</p>'+
-      (bestOf(s)===5?it('all','整張記錄表','大專校院排球聯賽記錄表（五局制），A3 一張',false,'primary')+(uvlNewOk()?'<div class="seg uvlnew" role="group" aria-label="大專記錄表樣式"><button data-act="uvlnew" data-v="0" aria-pressed="'+!UVL_NEW+'">目前版</button><button data-act="uvlnew" data-v="1" aria-pressed="'+UVL_NEW+'">新版草稿</button></div>':''):it('all','整張記錄表','協會三局制記錄表的格式，A3 一張',false,'primary'))+
+      (bestOf(s)===5?it('all','整張記錄表','大專校院排球聯賽記錄表（五局制），A3 一張',false,'primary')+(uvlNewOk()?'<div class="seg uvlnew" role="group" aria-label="大專記錄表樣式"><button data-act="uvlnew" data-v="0" aria-pressed="'+!UVL_NEW+'">目前版</button><button data-act="uvlnew" data-v="1" aria-pressed="'+UVL_NEW+'">新版草稿</button></div>'+uvlOverHtml(s):''):it('all','整張記錄表','協會三局制記錄表的格式，A3 一張',false,'primary'))+
       '<div class="mgrid">'+setNos(s).map(function(n){return it(String(n),'第 '+n+' 局','',!s.sets[n].started)}).join('')+'</div>'+
       '<div class="mgrid two">'+it('res','比賽結果','')+it('r6','R6 自由球員','')+'</div>'+
       '<p class="xphd">其他</p><div class="mgrid two"><button class="mbtn" data-act="rpcsv"><strong>存成試算表</strong><small class="muted">CSV，可以用 Excel 打開</small></button><button class="mbtn" data-act="rpjson"><strong>存備份</strong><small class="muted">換手機時可以還原</small></button></div>';
