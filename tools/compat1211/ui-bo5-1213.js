@@ -15,7 +15,7 @@ const W=ms=>new Promise(r=>setTimeout(r,ms));
  step='新比賽';await T("newMatchIn(null);render();''");await W(300);await shot('01-info');
  ok('U1 開新比賽到比賽資料頁',await p.locator('#i-name').count()===1);
  await p.fill('#i-name','虛構大專盃');await p.locator('#i-name').blur();
- step='五局制';await p.click('[data-act=sheet][data-v=points]');await W(200);await p.click('.sheet [data-act=bestof][data-v="5"]');await W(200);await p.click('.sheet [data-act=close]');await W(200);
+ step='五局制';ok('U2 比賽資料頁直接有賽制選擇（三局兩勝／五局三勝）',await p.locator('.vb5-format [data-act=bestof]').count()===2);await p.click('.vb5-format [data-act=bestof][data-v="5"]');await W(250);ok('U2 選了五局三勝後，按鈕亮起、出現大專欄位',(await p.locator('.vb5-format [data-v="5"]').getAttribute('aria-pressed'))==='true'&&await p.locator('#i-home').count()===1);
  ok('U2 選五局三勝',/五局三勝/.test(await p.locator('.ptsum').innerText()));
  await p.fill('#i-home','虛構大學');await p.locator('#i-home').blur();await p.click('[data-act=infoseg][data-f=level][data-v="公開組第一級"]');await p.click('[data-act=infoseg][data-f=stage][data-v="預賽"]');await W(150);
  await shot('02-info-uvl');

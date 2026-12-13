@@ -2764,6 +2764,64 @@ function renderConfirmation(s,html,refsEnabled){
 g.VBUIPreflight=Object.freeze({stage:stage,renderPage:renderPage,renderNav:renderNav,renderConfirmation:renderConfirmation});
 })(typeof globalThis!=="undefined"?globalThis:this);
 </script>
+<script id="vbui-five-js">/* 12/13 ChatGPT 五局制賽制選擇 five-set.js 6f790ed（逐字複製；獨立 script） */
+/* Five-set adapter: host helpers/reduce are the only score source. */
+(function(g){
+"use strict";
+function E(x){return String(x).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;")}
+function count(x){return typeof x==="number"&&isFinite(x)&&x>=0&&Math.floor(x)===x}
+function fmt(s,h){if(!s||!s.sets||!s.sets[1]||typeof s.sets[1].started!=="boolean"||!h||typeof h.bestOf!=="function")return null;var n=h.bestOf(s);return n===3||n===5?n:null}
+function renderFormat(s,html,h,canEdit){
+ if(typeof html!=="string"||typeof canEdit!=="boolean")return html;
+ var n=fmt(s,h),a='<div class="wide ptsum">',i=html.indexOf(a);
+ if(!n||i<0||html.indexOf(a,i+a.length)>=0||html.indexOf('data-act="bestof"')>=0||html.indexOf('data-v="points"')<0)return html;
+ var d=s.sets[1].started||!canEdit;
+ function b(v,t){return '<button type="button" class="vb5-option" data-act="bestof" data-v="'+v+'" aria-pressed="'+(n===v)+'"'+(d?' disabled':'')+'><strong>'+t+'</strong><small>最多 '+v+' 局</small></button>'}
+ return html.slice(0,i)+'<section class="wide vb5-format" aria-label="比賽賽制"><h3>賽制</h3><div class="vb5-options">'+b(3,"三局兩勝")+b(5,"五局三勝")+'</div><p class="vb5-hint">'+(d?(s.sets[1].started?'已開賽，不能更改賽制。':'目前不可更改賽制。'):'各局分數與搶分設定沿用下方原功能。')+'</p></section>'+html.slice(i);
+}
+function scoreModel(s,h,order){
+ if(fmt(s,h)!==5||!Array.isArray(order)||order.length!==2||order[0]===order[1]||order.some(function(k){return k!=="t1"&&k!=="t2"})||typeof h.setNos!=="function"||typeof h.setsWon!=="function"||typeof h.matchOver!=="function")return null;
+ var ns=h.setNos(s);if(!Array.isArray(ns)||ns.join(",")!=="1,2,3,4,5")return null;
+ var A=s.sets[1].left;if(A!=="t1"&&A!=="t2")return null;
+ var rows=[];
+ for(var i=0;i<ns.length;i++){
+  var n=ns[i],c=s.sets[n];if(!c||typeof c.started!=="boolean"||typeof c.ended!=="boolean"||!c.score||!count(c.score.t1)||!count(c.score.t2))return null;
+  var present=c.started||c.ended;
+  rows.push({n:n,status:c.ended?"ended":c.started?"live":"blank",a:present?c.score[order[0]]:null,b:present?c.score[order[1]]:null,winner:c.ended&&(c.winner===order[0]||c.winner===order[1])?c.winner:null});
+ }
+ var w=h.setsWon(s),over=h.matchOver(s);if(!w||!count(w.t1)||!count(w.t2)||typeof over!=="boolean")return null;
+ rows.forEach(function(r){r.current=!over&&s.setNo===r.n});
+ return {order:order.slice(),letters:order.map(function(k){return k===A?"A":"B"}),wins:order.map(function(k){return w[k]}),rows:rows,over:over};
+}
+function renderScores(s,h,order,labels){
+ var m=scoreModel(s,h,order);if(!m||!Array.isArray(labels)||labels.length!==2||labels.some(function(x){return typeof x!=="string"}))return null;
+ function line(i){return '<span class="vb5-scoreline" role="row"><span class="vb5-team vb5-'+m.letters[i].toLowerCase()+'" role="rowheader" title="'+E(labels[i])+'">'+m.letters[i]+' <span>'+E(labels[i])+'</span></span>'+m.rows.map(function(r){var n=i===0?r.a:r.b;return '<span role="cell" class="vb5-num'+(r.winner===m.order[i]?' vb5-won':'')+(r.current?' vb5-current':'')+'" aria-label="'+(n===null?'未進行':E(n)+(r.status==="live"?'，本局尚未結束':''))+'">'+(n===null?'—':E(n))+'</span>'}).join("")+'</span>'}
+ return '<span class="vb5-scores" role="table" aria-label="五局三勝，各局比分，局數 '+m.wins[0]+' 比 '+m.wins[1]+'"><span class="vb5-scoreline vb5-head" role="row"><span role="columnheader">局數 '+m.wins[0]+' : '+m.wins[1]+'</span>'+m.rows.map(function(r){return '<span role="columnheader" class="'+(r.current?'vb5-current':'')+'">第'+r.n+'局</span>'}).join("")+'</span>'+line(0)+line(1)+'</span>';
+}
+g.VBUIFiveSet=Object.freeze({renderFormat:renderFormat,scoreModel:scoreModel,renderScores:renderScores});
+})(typeof globalThis!=="undefined"?globalThis:this);
+</script>
+<script type="text/plain" id="vbui-five-css">/* five-set.css 6f790ed（逐字） */
+/* V2.9.7 mist colors; host theme variables take priority. */
+.vb5-format,.vb5-scores{box-sizing:border-box;min-width:0;color:var(--ink,#333d42)}
+.vb5-format{border:1px solid var(--border,var(--line,#c7ced0));background:var(--surface,var(--panel,#fff));border-radius:12px;padding:10px;display:grid;gap:7px}
+.vb5-format h3,.vb5-hint{margin:0}.vb5-format h3{font-size:15px}
+.vb5-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.vb5-format .vb5-option{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;min-height:56px;padding:6px 3px;border:1px solid var(--border,var(--line,#9ba8ad));border-radius:9px;background:var(--surface,var(--panel,#fff));color:var(--ink,#333d42);font:inherit;line-height:1.35}
+.vb5-format .vb5-option[aria-pressed=true]{background:var(--primary,var(--accent,#52788b));color:var(--on-primary,var(--accent-ink,#fff));border-color:transparent;outline:2px solid var(--ink,#333d42);outline-offset:-2px}
+.vb5-option small,.vb5-hint{font-size:12px}.vb5-hint{color:var(--muted,#53616a)}
+.vb5-scores{display:grid;gap:3px;width:100%;max-width:100%;text-align:center;font-size:12px;line-height:1.25;font-variant-numeric:tabular-nums;white-space:normal}
+.vb5-scoreline{display:grid;grid-template-columns:minmax(62px,1.5fr) repeat(5,minmax(0,1fr));gap:3px;align-items:stretch;min-width:0}
+.vb5-scoreline>span{box-sizing:border-box;display:flex;min-width:0;align-items:center;justify-content:center;border-radius:5px;padding:3px 1px;overflow-wrap:anywhere}
+.vb5-head{font-size:10px;color:var(--muted,#53616a)}
+.vb5-team{font-weight:700;gap:4px}.vb5-team>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.vb5-team.vb5-a{background:var(--team-a,#52788b);color:var(--on-a,#fff)}
+.vb5-team.vb5-b{background:var(--team-b,#925e43);color:var(--on-b,#fff)}
+.vb5-num{font-size:14px;font-weight:500;background:var(--inset,var(--soft,#e8ecee));color:var(--ink,#333d42)}
+.vb5-num.vb5-won{font-weight:800;text-decoration:underline;text-underline-offset:2px}.vb5-current{outline:1px solid currentColor;outline-offset:-1px}
+@media(max-width:359px){.vb5-scoreline{grid-template-columns:minmax(52px,1.1fr) repeat(5,minmax(0,1fr));gap:2px}.vb5-head{font-size:9px}.vb5-num{font-size:13px}}
+@media(max-height:480px){.vb5-scoreline>span{padding-block:1px}}
+</script>
 <script id="vbui-libero-js">/* 12/13 ChatGPT 自由球員狀態手勢 libero-status.js 6f790ed（V2.9.7 原圖，逐字複製；獨立 script，舊瀏覽器不支援就不顯示） */
 /* V2.9.7 original approved artwork, embedded unchanged. Presentation only. Source 0519645 root assets. No event writes. Integration: place script before host; insert VBUILiberoStatus.render(s, function(k){return tName(s,k)}) into timeout and switch notice; use css below once. Do not replace timer or confirmation behavior. Use current reduce state, c.left and c.cur. No fake data. Verify CSP permits data: image, real page/mobile, dark mode and switch timing. */
 (function(g){"use strict";
@@ -3290,7 +3348,7 @@ var licLink=null;
    分享、觀看、接手、授權全部從這裡拿設定；資料格式（m/代碼、lic）和存檔 key 都不變 */
 var VB_TESTHOOK=false; // 12/12：__VB_FB、__VB_LICDB、__VB_ENVNAME 一律不理；只有 tools/mkhook.py 做的測試副本會改成 true
 var VB_PRIVATE=false; // 私人預覽的產物由 tools/build-private.py 改成 true（並拿掉正式設定）；公開版永遠是 false
-if(VB_PRIVATE)try{if(typeof VBUILiberoStatus!=='undefined'){var lst=document.createElement('style');lst.id='vbui-libero';lst.textContent=VBUILiberoStatus.css+'.tbar+.vb-libero-status{padding:2px 0;gap:2px}.tbar+.vb-libero-status .vb-libero-title{display:none}.tbar+.vb-libero-status .vb-libero-teams{font-size:.8em}.tbar+.vb-libero-status .vb-libero-gesture{max-height:70px}';document.head.appendChild(lst)}var tcs=document.getElementById('vbui-tile-css');if(tcs){var tst=document.createElement('style');tst.id='vbui-tile';tst.textContent=tcs.textContent;document.head.appendChild(tst)}}catch(e){} /* 12/13 球員格新樣式（只有私人版；舊瀏覽器不支援 container units 就維持原樣） */
+if(VB_PRIVATE)try{if(typeof VBUILiberoStatus!=='undefined'){var lst=document.createElement('style');lst.id='vbui-libero';lst.textContent=VBUILiberoStatus.css+'.tbar+.vb-libero-status{padding:2px 0;gap:2px}.tbar+.vb-libero-status .vb-libero-title{display:none}.tbar+.vb-libero-status .vb-libero-teams{font-size:.8em}.tbar+.vb-libero-status .vb-libero-gesture{max-height:70px}';document.head.appendChild(lst)}var fcs=document.getElementById('vbui-five-css');if(fcs){var fst=document.createElement('style');fst.id='vbui-five';fst.textContent=fcs.textContent;document.head.appendChild(fst)}var tcs=document.getElementById('vbui-tile-css');if(tcs){var tst=document.createElement('style');tst.id='vbui-tile';tst.textContent=tcs.textContent;document.head.appendChild(tst)}}catch(e){} /* 12/13 球員格新樣式（只有私人版；舊瀏覽器不支援 container units 就維持原樣） */
 function privTag(cls){return VB_PRIVATE?'<span class="private-label'+(cls?' '+cls:'')+'">私人測試版</span>':''} // 靜態小標籤，不能按
 if(VB_PRIVATE)document.title='排球電子記錄表｜私人測試版';
 var VB_TEST_HOSTS=['volleyball-scoresheet-preview-deplo.vercel.app']; // 私人預覽網站（Vercel 正式網域，12/12 使用者確認）；每次部署的長網址不算，不會連線
@@ -3559,7 +3617,7 @@ resetUi();
 /* 比賽進行中重新開啟時直接回到比賽，其他情況回主畫面 */
 (function(){var m=current();if(!m)return;var s=safeReduce(m);if(!s){db.currentId=null;return}if(s.sets[1].started&&!matchOver(s)){view='setup';ui.page=firstPage(s)}})();
 /* 個人偏好：外觀、是否隱藏安裝提示，不屬於比賽資料 */
-var BUILD='測試版 2026.12.13.18';
+var BUILD='測試版 2026.12.13.19';
 var PREF='volleyball-prefs',prefs={};
 try{prefs=JSON.parse(localStorage.getItem(PREF))||{}}catch(e){}
 function diagText(){
@@ -6273,7 +6331,7 @@ function infoHtml(s){
   var div=['男子組','女子組'].map(function(x){return '<button data-act="div" data-v="'+x+'" aria-pressed="'+(i.division===x)+'"'+(lk?' disabled':'')+'>'+x+'</button>'}).join('');
   var mm=current(),cf=cupOf(mm),sug=!cf&&String(i.name||'').trim()?db.cups.filter(function(c){return c.name.trim()===String(i.name).trim()})[0]:null;
   var fold=db.cups.length?'<div class="wide folderrow"><span>資料夾</span><button data-act="sheet" data-v="folder">'+(cf?esc(cf.name):'不屬於任何盃賽')+' ›</button></div>'+(sug?'<div class="wide note">比賽名稱和資料夾「'+esc(sug.name)+'」一樣，要放進去嗎？<button class="linkbtn" data-act="setcup" data-id="'+esc(sug.id)+'">放進「'+esc(sug.name)+'」</button></div>':''):'';
-  return (lk?'<p class="note">已開局，比賽資料不能再修改。</p>':'<p class="stephint">這一頁都可以空著，不確定就直接按下一步。</p>')+'<div class="fields">'+
+  var ih=(lk?'<p class="note">已開局，比賽資料不能再修改。</p>':'<p class="stephint">這一頁都可以空著，不確定就直接按下一步。</p>')+'<div class="fields">'+
     fold+field('i-name','比賽名稱',i.name,lk,{wide:true,field:'name',kind:'info',ph:'例如：校際盃'})+
     '<div class="wide seg">'+div+'</div>'+
     (XP_ON||bestOf(s)===5?field('i-group','組別',i.group||'',lk,{field:'group',kind:'info',ph:bestOf(s)===5?'例如：B':'例如：國中甲組',list:'grp-list'})+groupDatalist():'')+ // 協會記錄表要的（學校版沒有）
@@ -6286,7 +6344,9 @@ function infoHtml(s){
     field('i-place','地點',i.place,lk,{wide:true,field:'place',kind:'info'})+
     '<div class="wide ptsum"><strong>'+(bestOf(s)===5?'五局三勝　':'三局兩勝　')+setNos(s).map(function(n){return target(s,n)}).join('、')+'</strong><span class="muted">'+capText(s)+'</span></div>'+
     '<button class="wide" data-act="sheet" data-v="points">每局分數設定</button>'+
-    '</div>'+(lk?'':XP_ON?'<button class="primary full" data-act="page" data-v="refs">下一步：裁判</button>':'<button class="primary full" data-act="page" data-v="roster">下一步：填名單</button>')+(going?'<button class="full" data-act="sheet" data-v="leave">離開這場比賽</button>':'');
+    '</div>'+(lk?'':XP_ON?'<button class="primary full" data-act="page" data-v="refs">下一步：裁判</button>':'<button class="primary full" data-act="page" data-v="roster">下一步：填名單</button>')+(going?'<button class="full" data-act="sheet" data-v="leave">離開這場比賽</button>':'');;
+  if(VB_PRIVATE&&typeof VBUIFiveSet!=='undefined')try{ih=VBUIFiveSet.renderFormat(s,ih,{bestOf:bestOf,setNos:setNos,setsWon:setsWon,matchOver:matchOver},!lk&&kitSafe())}catch(e){} /* 12/13 私人版：比賽資料頁直接選賽制（ChatGPT five-set.js），按鈕沿用 data-act=bestof */
+  return ih;
 }
 function autoSlot(t){
   var reg=regularCount(t);
