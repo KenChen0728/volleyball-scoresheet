@@ -2764,9 +2764,8 @@ function renderConfirmation(s,html,refsEnabled){
 g.VBUIPreflight=Object.freeze({stage:stage,renderPage:renderPage,renderNav:renderNav,renderConfirmation:renderConfirmation});
 })(typeof globalThis!=="undefined"?globalThis:this);
 </script>
-<script id="vbui-uvl-js">/* 12/13 ChatGPT 大專聯賽記錄表 uvl-paper.js 2268618 ＋ Claude 12:10 patch（使用者「先修」；patch 在私人 integration/uvl-paper-claude-patch-1213.diff，ChatGPT 交新版時以它的為準逐字換上）。獨立 script；私人版才可切換，預設目前版 */
-/* UVL geometry candidate, provisional audit-ledger coordinates; no scoring logic.
-   12/13 12:10 Claude patch（使用者「先修」，ChatGPT 原檔 2268618 不動）：第 1～4 局右塊與第 5 局中段表頭順序照原表、左側直排「球隊陣容」與「當時比分」合併、時間格放大（h、mn 移到框下）、記事靠左、記號（✓、局末圈、剩下分數 X、最後一分粗線、換場前直線）。 */
+<script id="vbui-uvl-js">/* 12/13 ChatGPT 大專聯賽記錄表 uvl-paper.js 325fb6a（已採用 Claude 12:10 patch，逐字複製）。獨立 script；私人版才可切換，預設目前版 */
+/* UVL v0.2: adopt Claude verified 1a70e2f patch; paper-only renderer, no scoring logic. */
 (function(root){"use strict";
 var W=1400,H=1000,INK="#1616c8";
 function e(v){return String(v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&apos;")}
@@ -2828,14 +2827,32 @@ if(f.kind==="x"){if(v!==true){warnings.push("invalid X: "+id);return}line(x,y,x+
 if(f.kind==="point"){if(v!==true&&v!=="circle"){warnings.push("invalid point: "+id);return}line(c-3,d+3,c+3,d-3);if(v==="circle")out.push('<circle cx="'+n(c)+'" cy="'+n(d)+'" r="4" fill="none" stroke="'+INK+'"/>');return}
 if(f.kind==="round"&&v==="X"){line(x,y,x+w,y+h);line(x+w,y,x,y+h);return}
 if(typeof v!=="string"&&typeof v!=="number"){warnings.push("invalid text: "+id);return}
-var s=String(v),fs=Math.min(12,h*.65,(w-2)/Math.max(1,s.length));if(fs<5)warnings.push("small text: "+id);var ln=f.kind==="line";if(ln)fs=Math.min(h*.85,(w-2)/Math.max(1,s.length));out.push('<text x="'+n(ln?x+1:c)+'" y="'+n(d)+'" font-size="'+n(Math.max(1,fs))+'" fill="'+INK+'" text-anchor="'+(ln?"start":"middle")+'" dominant-baseline="central">'+e(s)+'</text>')});Object.keys(marks||{}).forEach(function(b){var M=marks[b],F=t.fields;function g(id){return F[b+"."+id]}
-function ln(a,b2,C,D,w){out.push('<line x1="'+n(a)+'" y1="'+n(b2)+'" x2="'+n(C)+'" y2="'+n(D)+'" stroke="'+INK+'" stroke-width="'+(w||1.1)+'"/>')}
-function tick(f){var X=f.x+f.w-1,Y=f.y+1;ln(X-5,Y+2.5,X-3.5,Y+4.5,.9);ln(X-3.5,Y+4.5,X,Y,.9)}
-(M.ticks||[]).forEach(function(q){var f=g(q[0]+".round."+q[1]);if(f)tick(f)});if(M.cur){var fc=g(M.cur[0]+".round."+M.cur[1]);if(fc)tick(fc)}
-if(M.final){var ff=g(M.final[0]+".round."+M.final[1]);if(ff)out.push('<circle cx="'+n(ff.x+ff.w/2)+'" cy="'+n(ff.y+ff.h/2)+'" r="'+n(Math.min(ff.w,ff.h)/2)+'" fill="none" stroke="'+INK+'" stroke-width="1"/>')}
-if(M.last){var fl=g("point."+M.last);if(fl)ln(fl.x+.5,fl.y+fl.h,fl.x+fl.w-.5,fl.y+fl.h,1.8)}
-if(M.rest){var cols={};for(var v=M.rest[0];v<=M.rest[1];v++){var fp=g("point."+v);if(!fp)continue;var k=n(fp.x);if(!cols[k])cols[k]={x:fp.x,w:fp.w,y0:fp.y,y1:fp.y+fp.h};else cols[k].y1=fp.y+fp.h}Object.keys(cols).forEach(function(k){var q=cols[k];ln(q.x,q.y0,q.x+q.w,q.y1,1);ln(q.x+q.w,q.y0,q.x,q.y1,1)})}
-if(M.pre){var f1=g("point.1"),f2=g("point."+M.pre);if(f1&&f2)ln(f1.x+f1.w/2,f1.y+1,f2.x+f2.w/2,f2.y+f2.h-1,1.2)}});
+var s=String(v),left=f.kind==="line";
+function textAt(a,b,sz,anchor,val){if(sz<5)warnings.push("small text: "+id);out.push('<text data-uvl-field="'+e(id)+'" x="'+n(a)+'" y="'+n(b)+'" font-size="'+n(Math.max(1,sz))+'" fill="'+INK+'" text-anchor="'+anchor+'" dominant-baseline="central">'+e(val)+'</text>')}
+if(/\.(subScore[12]|timeout\.\d+)$/.test(id)||/^sanction\.\d+\.6$/.test(id)){
+ var pair=/^(\d+):(\d+)$/.exec(s);if(pair){var half=(w-6)/2;[pair[1],pair[2]].forEach(function(q,i){textAt(c+(i?1:-1)*(half/2+3),d,Math.min(12,h*.65,half/Math.max(1,q.length)),"middle",q)});return}
+ warnings.push("invalid score: "+id);return;
+}
+var fs=Math.min(12,h*(left ? .85 : .65),(w-2)/Math.max(1,s.length));textAt(left?x+1:c,d,fs,left?"start":"middle",s)});Object.keys(marks||{}).forEach(function(b){
+ var M=marks[b],F=t.fields;if(!M||typeof M!=="object"){warnings.push("invalid marks: "+b);return}
+ function ln(a,b2,C,D,w,kind){out.push('<line data-uvl-mark="'+kind+'" x1="'+n(a)+'" y1="'+n(b2)+'" x2="'+n(C)+'" y2="'+n(D)+'" stroke="'+INK+'" stroke-width="'+(w||1.1)+'"/>')}
+ function circle(f,kind){out.push('<circle data-uvl-mark="'+kind+'" cx="'+n(f.x+f.w/2)+'" cy="'+n(f.y+f.h/2)+'" r="'+n(Math.min(f.w,f.h)/2)+'" fill="none" stroke="'+INK+'" stroke-width="1"/>')}
+ if(b==="roster"){if(Array.isArray(M.circles))M.circles.forEach(function(id){if(/^roster\.[01]\.(player|libero)\.\d+\.no$/.test(id)&&F[id]&&values&&values[id]!=null)circle(F[id],"captain");else warnings.push("invalid captain circle: "+id)});return}
+ if(!/^s[1-5]\.(L|M|R)$/.test(b)||!t.regions[b]){warnings.push("unknown mark block: "+b);return}
+ function g(id){return F[b+"."+id]}
+ function index(v){return typeof v==="number"&&isFinite(v)&&Math.floor(v)===v&&v>=0}
+ function round(q,kind){if(!Array.isArray(q)||q.length!==2||!index(q[0])||!index(q[1])){warnings.push("invalid "+kind+": "+b);return null}var f=g(q[0]+".round."+q[1]);if(!f)warnings.push("out of range "+kind+": "+b);return f}
+ function tick(f){var X=f.x+f.w-1,Y=f.y+1;ln(X-5,Y+2.5,X-3.5,Y+4.5,.9,"tick");ln(X-3.5,Y+4.5,X,Y,.9,"tick")}
+ var seen={};function addTick(q){var f=round(q,"tick");if(f&&!seen[q.join(".")]){seen[q.join(".")]=true;tick(f)}}
+ if(Array.isArray(M.ticks))M.ticks.forEach(addTick);if(M.cur!=null)addTick(M.cur);
+ if(M.final!=null){var ff=round(M.final,"final");if(ff)circle(ff,"final")}
+ if(M.last!=null){var fl=index(M.last)&&g("point."+M.last);if(fl)ln(fl.x+.5,fl.y+fl.h,fl.x+fl.w-.5,fl.y+fl.h,1.8,"last");else warnings.push("out of range last: "+b)}
+ var cap=b==="s5.L"?8:b.indexOf("s5.")===0?30:48;
+ function columns(from,to,kind){var cols={};for(var v=from;v<=to;v++){var fp=g("point."+v);if(!fp)continue;var k=n(fp.x);if(!cols[k])cols[k]={x:fp.x,w:fp.w,y0:fp.y,y1:fp.y+fp.h};else cols[k].y1=fp.y+fp.h}Object.keys(cols).forEach(function(k){var q=cols[k];if(kind==="rest"){ln(q.x,q.y0,q.x+q.w,q.y1,1,kind);ln(q.x+q.w,q.y0,q.x,q.y1,1,kind)}else ln(q.x+q.w/2,q.y0+1,q.x+q.w/2,q.y1-1,1.2,kind)})}
+ if(M.rest!=null){var rr=M.rest;if(!Array.isArray(rr)||rr.length!==2||!index(rr[0])||!index(rr[1])||rr[0]<1||rr[1]>cap||rr[0]>cap+1)warnings.push("out of range rest: "+b);else if(rr[0]<=rr[1])columns(rr[0],rr[1],"rest")}
+ if(M.pre!=null&&M.pre!==0){if(b!=="s5.R"||!index(M.pre)||M.pre>cap)warnings.push("out of range pre: "+b);else columns(1,M.pre,"pre")}
+ if(Array.isArray(M.returned))M.returned.forEach(function(i){var id=b+"."+i+".sub",f=index(i)&&F[id];if(f&&values&&values[id]!=null)circle(f,"returned");else warnings.push("invalid returned sub: "+b+"."+i)})
+ });
 return {svg:t.svg.replace("</svg>",'<g id="uvl-filled">'+out.join("")+'</g></svg>'),warnings:warnings}}
 root.UVLPaper=Object.freeze({build:build,render:render});
 })(typeof globalThis!=="undefined"?globalThis:this);
@@ -3468,7 +3485,7 @@ resetUi();
 /* 比賽進行中重新開啟時直接回到比賽，其他情況回主畫面 */
 (function(){var m=current();if(!m)return;var s=safeReduce(m);if(!s){db.currentId=null;return}if(s.sets[1].started&&!matchOver(s)){view='setup';ui.page=firstPage(s)}})();
 /* 個人偏好：外觀、是否隱藏安裝提示，不屬於比賽資料 */
-var BUILD='測試版 2026.12.13.13';
+var BUILD='測試版 2026.12.13.14';
 var PREF='volleyball-prefs',prefs={};
 try{prefs=JSON.parse(localStorage.getItem(PREF))||{}}catch(e){}
 function diagText(){
@@ -6804,9 +6821,9 @@ function bo5Todo(w,h){var f=Math.max(9,Math.min(w,h)/14);return '<svg xmlns="htt
    只讀既有 helper，不另外算比分；沒開打的局、換場前的右段、沒結束的比賽一律不給值（留白）。
    欄位 id 照 uvl-fields.json（2268618）：s{n}.L／R（第 5 局 L、M、R）、result、sanction、roster、proof、note… */
 /* 12/13 ChatGPT 新版大專聯賽記錄表（草稿）：私人版在存檔分享頁切換，只存在記憶體（重開回到目前版）；出錯就用目前版 */
-var UVL_NEW=false,UVL_T=null,uvlErr='';
+var UVL_NEW=false,UVL_T=null,uvlErr='',uvlWarn=[];
 function uvlNewOk(){return VB_PRIVATE&&typeof UVLPaper!=='undefined'&&!!UVLPaper.build}
-function uvlGptSvg(s){try{if(!UVL_T)UVL_T=UVLPaper.build();var u=uvlValues(s),r=UVLPaper.render(UVL_T,u.values,u.marks);return r&&/^<svg/.test(r.svg)?r.svg:null}catch(e){uvlErr=String(e&&e.message||e);return null}}
+function uvlGptSvg(s){try{if(!UVL_T)UVL_T=UVLPaper.build();var u=uvlValues(s),r=UVLPaper.render(UVL_T,u.values,u.marks);uvlWarn=u.warnings.concat(r&&r.warnings||[]);return r&&/^<svg/.test(r.svg)?r.svg:null}catch(e){uvlErr=String(e&&e.message||e);return null}}
 function uvlValues(s){
   var v={},mk={},I=s.info,T1=sheetTeams(s,1),A=T1.A,B=other(A),mo=matchOver(s),warn=[]; // mk：記號（✓、局末圈、剩下分數 X、最後一分粗線、換場前直線），欄位 id 等 ChatGPT 定，先用結構給
   function put(id,x){if(x!=null&&x!=='')v[id]=x}
@@ -6822,12 +6839,12 @@ function uvlValues(s){
   put('header.team1.name',s.teams.t1.name);put('header.team2.name',s.teams.t2.name);
   if(tossed){put('header.team1.letter',ab('t1'));put('header.team2.letter',ab('t2'))}
   /* 每一局的一塊 */
-  function blk(n,pre,k,o){var c=s.sets[n],dd=o.data||c,i,j,M=mk[pre]={ticks:[],cur:null,final:null,last:null,rest:null,pre:null};o.rots=o.rots||(n<lastSet(s)?4:3);
+  function blk(n,pre,k,o){var c=s.sets[n],dd=o.data||c,i,j,M=mk[pre]={ticks:[],cur:null,final:null,last:null,rest:null,pre:null,returned:[]};o.rots=o.rots||(n<lastSet(s)?4:3);
     if(o.time)hm(pre+'.time',o.time==='end'?setEndHM(s,n):setStartHM(s,n));
     if(o.name)put(pre+'.team',tName(s,k));if(o.letter)put(pre+'.letter',ab(k));
     if(o.serve){if(c.serve===k)v[pre+'.serve.0']=true;else if(c.serve)v[pre+'.serve.1']=true}
     for(i=0;i<6;i++){if(!o.noLu)put(pre+'.'+i+'.starter',c.lineups[k][i]);
-      var sr=dd.subRows[k][i]||[],a=sr[0],b=sr[1];if(a){put(pre+'.'+i+'.sub',a.in+(a.exc?'*':''));put(pre+'.'+i+'.subScore1',a.score)}if(b)put(pre+'.'+i+'.subScore2',b.score);
+      var sr=dd.subRows[k][i]||[],a=sr[0],b=sr[1];if(a){put(pre+'.'+i+'.sub',a.in+(a.exc?'*':''));put(pre+'.'+i+'.subScore1',a.score)}if(b)put(pre+'.'+i+'.subScore2',b.score);if(a&&b&&!o.noLu&&b.in===c.lineups[k][i])M.returned.push(i); // 先發換回來：圈替補背號（和協會表一樣）
       var es=svEntries(c,k,i,dd);es.forEach(function(x,r){put(pre+'.'+i+'.round.'+r,x);if(x!=='X')M.ticks.push([i,r]);if(c.ended&&dd===c&&c.serving===k&&i===c.rot[k]&&r===es.length-1&&x===c.score[k])M.final=[i,r]})
       if(dd===c&&c.started&&!c.ended&&c.serving===k&&i===c.rot[k]&&es.length<o.rots*2)M.cur=[i,es.length]}
     if(o.m&&c.ended&&o.last){M.last=o.m[1]>=o.m[0]?o.m[1]:null;M.rest=[Math.max(o.m[1],o.m[0]-1)+1,o.max]}
@@ -6857,10 +6874,11 @@ function uvlValues(s){
     put('sanction.'+r+'.'+col,who);put('sanction.'+r+'.4',ab(x.team));put('sanction.'+r+'.5',x.set);put('sanction.'+r+'.6',x.score)});
   if(list.length>11)warn.push('判罰 '+list.length+' 筆，紙本只有 11 列');
   /* 名冊（t1 左、t2 右） */
+  mk.roster={circles:[]};var cap=mk.roster.circles; // 隊長背號圈
   ['t1','t2'].forEach(function(k,j){var t=s.teams[k],libs=sheetLibs(t),regs=entryOf(t).filter(function(p){return libs.indexOf(p.no)<0}),lp=entryOf(t).filter(function(p){return libs.indexOf(p.no)>=0}),pre='roster.'+j;
     put(pre+'.team',t.name);if(tossed)put(pre+'.letter',ab(k));
-    regs.forEach(function(p,i){if(i<14){put(pre+'.player.'+i+'.no',p.no);put(pre+'.player.'+i+'.name',pnm(p))}});
-    lp.forEach(function(p,i){if(i<2){put(pre+'.libero.'+i+'.no',p.no);put(pre+'.libero.'+i+'.name',pnm(p))}});
+    regs.forEach(function(p,i){if(i<14){put(pre+'.player.'+i+'.no',p.no);put(pre+'.player.'+i+'.name',pnm(p));if(t.captain===p.no&&p.no!=null)cap.push(pre+'.player.'+i+'.no')}});
+    lp.forEach(function(p,i){if(i<2){put(pre+'.libero.'+i+'.no',p.no);put(pre+'.libero.'+i+'.name',pnm(p));if(t.captain===p.no&&p.no!=null)cap.push(pre+'.libero.'+i+'.no')}});
     if(regs.length>14||lp.length>2)warn.push((t.name||k)+' 名單超過紙本格數');
     STAFF_UVL.forEach(function(f,i){put(pre+'.staff.'+i,t.staff&&t.staff[f[0]])})});
   /* 證明、司線員、記事 */

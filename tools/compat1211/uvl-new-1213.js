@@ -32,6 +32,8 @@ const W=ms=>new Promise(r=>setTimeout(r,ms));
  ok('N3 切到新版：整張表用新版底稿，有填寫層',x.n&&x.p&&x.f===1&&!x.err,x);
  x=await J("var v=xpItemSvg0(reduce(current().events),'all'),f=v.slice(v.indexOf('uvl-filled'));JSON.stringify({c:(f.match(/<circle/g)||[]).length,l:(f.match(/<line/g)||[]).length,end:(function(){var a=v.indexOf('>隊伍<',v.indexOf('結束')-400),b=v.indexOf('>結束<');return a>0&&b>a})()})");
  ok('N3 新版有記號（局末圈、✓、剩下分數 X）；右塊表頭「隊伍」在「結束」前',x.c>=4&&x.l>50&&x.end,x);
+ x=await J("xpItemSvg0(reduce(current().events),'all');var m=uvlValues(reduce(current().events)).marks;JSON.stringify({w:uvlWarn,cap:m.roster.circles.length})");
+ ok('N3 新版 325fb6a：投影＋畫圖沒有任何警告；隊長背號圈有給',x.w.length===0&&x.cap>=1,x);
  fs.writeFileSync(path.join(OUT,'uvl-new.svg'),await T("xpItemSvg0(reduce(current().events),'all')"));
  async function pdf(){await T("ui.xpReady=null;xpDo(reduce(current().events),'all','pdf');''");for(let i=0;i<60&&!(await T("!!ui.xpReady"));i++)await W(500);
   return J("var r=ui.xpReady;r?r.blob.slice(0,5).text().then(function(h){return JSON.stringify({n:r.name,t:r.blob.type,sz:r.blob.size,h:h})}):'null'")}
