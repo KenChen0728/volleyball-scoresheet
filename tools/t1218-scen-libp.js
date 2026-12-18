@@ -8,8 +8,8 @@ module.exports=async({R,V,pt,ok,W,shot,KEY})=>{
   const before=await V.evaluate(()=>[...document.querySelectorAll('[data-act=wpcell][data-team=t1][data-pos="5"] b')].map(e=>e.textContent).join(''));
   await cell.click();await W(300);await shot('libp-menu');
   const opts=await V.evaluate(()=>[...document.querySelectorAll('.sheet.wmenu button')].map(b=>b.textContent));
-  ok('選單：自由球員換上、標舉球員、取消',opts.some(t=>/自由球員 \d+ 號換上/.test(t))&&opts.some(t=>/舉球員/.test(t))&&opts.includes('取消'),opts);
-  await V.click('.sheet.wmenu [data-act=wlibp]');await W(900);
+  ok('選單：換自由、設為舉球員、取消',opts.includes('換自由')&&opts.includes('設為舉球員')&&opts.includes('取消'),opts);
+  await V.click('.sheet.wmenu [data-act=wmlib]');await W(900);
   const pend=async()=>V.evaluate(()=>(document.querySelector('.wpend')||{}).textContent||'');
   ok('觀看端顯示已送出、等記錄台確認、有取消',/等記錄台確認/.test(await pend())&&await V.locator('.wpend [data-act=wpcancel]').count()===1,await pend());
   // 2. 記錄台出現提案
@@ -39,5 +39,18 @@ module.exports=async({R,V,pt,ok,W,shot,KEY})=>{
   }else ok('觀看端找得到場上自由球員格',false);
   // 4. 前排號碼照舊直接標舉球員（沒有選單）
   await V.click('[data-act=wpcell][data-team=t2][data-pos="2"]');await W(300);
-  ok('前排直接標舉球員',await V.locator('.sheet.wmenu').count()===0&&/舉球員/.test(await vt()),await vt());
+  const fr=await V.evaluate(()=>{const b=document.querySelector('.sheet.wmenu [data-act=wmlib]');return b?{dis:b.disabled,t:b.textContent}:null});
+  ok('前排：換自由變灰寫原因',fr&&fr.dis&&/前排/.test(fr.t),fr);
+  await V.click('.sheet.wmenu [data-act=wmset]');await W(300);
+  ok('設為舉球員（本機）',await V.locator('.sheet.wmenu').count()===0&&/舉球員/.test(await vt()),await vt());
+  await W(1500);const sl=await rLock();ok('記錄台跳「標 N 號為舉球員」',/標 \d+ 號為舉球員/.test(sl),sl);
+  await R.click('.lockline.wprop [data-act=propok]');await W(600);ok('記入記成 SETTER_SET',await last()==='SETTER_SET',await last());
+  await W(1000);ok('觀看端跳記錄台已記入（舉球員）',/記錄台已記入/.test(await vt()),await vt());
+  // 先點橘隊自由球員格 → 後排格子閃、前排不能點 → 點後排 → 記錄台提案
+  const lcb=V.locator('.strips [data-act=wlcell][data-team=t2]').first();ok('觀看端自由球員格可以點',await lcb.count()===1);
+  await lcb.click();await W(400);await shot('libp-flash');
+  const fl=await V.evaluate(()=>({pk:document.querySelectorAll('.pc.t2.pk').length,dis:document.querySelectorAll('.pc.t2[disabled]').length}));
+  ok('可以換的後排格子閃（3 格以內）、其他不能點',fl.pk>=1&&fl.pk<=3&&fl.dis>=3,fl);
+  await V.locator('.pc.t2.pk').first().click();await W(1500);ok('點閃的格子送出，記錄台有提案',/自由球員 \d+ 號換上/.test(await rLock()),await rLock());
+  await R.click('.lockline.wprop [data-act=propok]');await W(600);ok('記入（橘隊）',await last()==='LIBERO_IN',await last());
 };
