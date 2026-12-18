@@ -15,8 +15,9 @@ one(""".watch .wpend span{flex:1;min-width:0}""",""".watch .wpend span{flex:1;mi
 .watch .wview .wtslot:empty{min-height:0;display:none}
 .sheet.wmenu .wlibpick{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:10px;margin:4px 0 8px}
 .sheet.wmenu .wlibpick button{min-height:64px;font-size:24px;font-family:var(--num)}
-.watch .wview .pc.pk{box-shadow:inset 0 0 0 5px #FFD21F,0 0 0 3px #12324F;animation:wpk 1s ease-in-out infinite alternate}
+.watch .wview .pc.pk{position:relative;z-index:1;box-shadow:0 0 0 2px #12324F;animation:wpk 1s ease-in-out infinite alternate,wpkline .9s step-end infinite}
 @keyframes wpk{from{filter:brightness(1)}to{filter:brightness(1.25)}}
+@keyframes wpkline{0%{box-shadow:0 0 0 5px #FFD21F,inset 0 0 0 3px #FFD21F}50%{box-shadow:0 0 0 2px #12324F}} /* 12/18 Ken：格子呼吸保留，外框像記錄台一樣閃 */
 @media (prefers-reduced-motion:reduce){.watch .wview .pc.pk{animation:none}}""")
 # 自由球員格不要 disabled（點了寫原因）
 one("""  h=h.replace(/data-act="libcell"/g,'data-act="wlcell"')""","""  h=h.replace(/(data-act="libcell"[^>]*?) disabled/g,'$1').replace(/(data-act="libback"[^>]*?) disabled/g,'$1');
