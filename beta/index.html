@@ -535,6 +535,10 @@ button.chip.blank{cursor:pointer}
 .teampick .t1{background:var(--t1-j);color:var(--t1-jt)}
 .teampick .t2{background:var(--t2-j);color:var(--t2-jt)}
 .cf small .csno{font-size:1.35em;font-family:var(--num)}
+/* 12/18 觀看端送來的自由球員 */
+.lockline.wprop{display:flex;align-items:center;gap:8px;height:auto;min-height:48px;padding:4px 6px 4px 10px;white-space:normal;line-height:1.25;background:#E8F0F7;color:#12324F;border-radius:10px;font-weight:700}
+.lockline.wprop span{flex:1;min-width:0;text-align:left}.lockline.wprop button{flex:none;min-height:44px;min-width:64px;padding:0 12px}
+.watch .sheet.wmenu button{min-height:52px;font-size:17px}
 .teampick.picked button{opacity:1;filter:saturate(.2)} /* 12/7 不要淡到看不清楚 */
 .teampick.picked button[aria-pressed="true"]{filter:none}
 .teampick.picked button[aria-pressed="true"]{opacity:1;border-color:var(--ink);box-shadow:0 0 0 2px var(--bg) inset}
@@ -2410,21 +2414,6 @@ button:disabled,button.dim,.nav button:disabled,.nav button.dim{opacity:.55}
 .rld{width:100%;min-height:40px;font-size:14px;padding:4px 6px;line-height:1.25}
 .rld.on{background:var(--accent);color:var(--accent-ink,#1a1a1a);font-weight:700}
 .rld.sm{min-height:34px;font-size:13px}
-/* 11/29 授權碼、分享這個程式 */
-.hero .lichome{display:inline-flex;align-items:center;width:auto!important;max-width:100%;min-height:34px;margin:8px 0 0;padding:4px 14px;font-size:14px;font-weight:700;border-radius:99px;background:rgba(127,127,127,.14);color:var(--ink);border:1px solid var(--line)!important;box-shadow:none;position:relative;z-index:1}
-.hero .lichome.bad{background:#B3261E;color:#fff;border-color:#B3261E!important}
-.licrow{display:flex;gap:8px;margin-top:6px}.licrow input{flex:1;min-width:0;font-size:15px}.licrow button{flex:none;width:auto;padding:0 14px}
-.licbad{color:#B3261E;font-weight:700}
-.lpill{flex:none;font-style:normal;font-size:12px;font-weight:700;padding:2px 7px;border-radius:99px;background:#B3261E;color:#fff;margin-right:4px}
-.lprac{display:inline-block;margin-left:12px;font-size:.55em;color:#C00000;border:1.5px solid #C00000;padding:1px 6px;vertical-align:middle}
-.appshare{display:flex;gap:12px;align-items:center;margin-top:4px}.appqr{flex:none;width:120px;height:120px;background:#fff;padding:4px;border-radius:6px}.appqr svg{width:100%;height:100%;display:block}
-.appsb{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}.appsb button{min-height:40px}.appurl{font-size:12px;word-break:break-all;margin:4px 0 0}
-/* 11/29 連結開的網頁：提醒主畫面 App 要另外貼碼 */
-.hero .liclink{position:relative;z-index:1;margin:10px 0 0;padding:12px;border-radius:12px;background:var(--card,#fff);color:var(--ink);border:2px solid var(--ink);text-align:left;font-size:14px;line-height:1.5}
-.hero .liclink p{margin:6px 0;max-width:none;font-size:14px}.hero .liclink .row{display:flex;gap:8px}.hero .liclink .row button{flex:1;min-height:44px}
-/* 11/29 試用模式 */
-.hero .lichome.trial{background:#F2C14E;color:#1a1a1a;border-color:#1a1a1a!important}
-.licro{margin:0 0 12px;padding:10px 12px;border-radius:10px;border:1.5px solid var(--ink);background:var(--card);font-size:14px;line-height:1.5}
 /* 11/30 備註、挑自由球員、時間鍵、deuce 上限 */
 .rr{grid-template-columns:42px minmax(0,1fr) 3.4em}
 /* 11/30 健檢 */
@@ -2794,85 +2783,6 @@ function setCourtRefs(c,key,label,names){
 }
 /* 比賽結束時，這場的裁判自動加進該場地的名單（只做一次；之後在資料夾刪掉的不會再被同一場加回來） */
 /* 11/29 名冊是空的隊伍：比完自動把背號加進資料夾名冊（ct.auto 記下來，之後的新號碼也加）。原本有的不動、不刪；沒姓名的補上這場填的姓名 */
-
-/* 11/29 試用授權碼（實驗）。總開關、停用名單在 Firebase /lic/cfg（作者簽章），碼和快取另外存在 KEY+'-lic'，不動比賽資料 */
-var licLink=null;
-var LIC_PUB={"kty":"EC","crv":"P-256","x":"HUuQlxPdwa7uSMreOcJX32XLKOfRohLH5bAqh5_2zXA","y":"l6GVFaPxbeMF6KS4YWX6EbUZcjeI1zSI1Yc7MXwsDn8"},LKEY=KEY+'-lic',licInfo=null,licBusy=false;
-var lic=(function(){try{return JSON.parse(localStorage.getItem(LKEY))||{}}catch(e){return {}}})();
-function licSave(){try{localStorage.setItem(LKEY,JSON.stringify(lic))}catch(e){}}
-function licDB(){return window.__VB_LICDB||FB_CFG.databaseURL}
-function b64uDec(t){t=String(t).replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';var b=atob(t),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
-var licKeyP=null;
-function licKey(){return licKeyP||(licKeyP=crypto.subtle.importKey('jwk',LIC_PUB,{name:'ECDSA',namedCurve:'P-256'},false,['verify']))}
-function licCheck(body,sig){try{return licKey().then(function(k){return crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},k,b64uDec(sig),b64uDec(body))}).then(function(ok){return ok?JSON.parse(new TextDecoder().decode(b64uDec(body))):null}).catch(function(){return null})}catch(e){return Promise.resolve(null)}}
-/* 授權碼：VB1.內容.簽章（貼上時多的空白、換行不管）→ {i,n,e} 或 null */
-function licVerify(code){var p=String(code||'').replace(/\s+/g,'').split('.');if(p.length!==3||p[0]!=='VB1')return Promise.resolve(null);
-  return licCheck(p[1],p[2]).then(function(o){return o&&/^[a-z0-9]{8}$/.test(o.i)?{i:o.i,n:String(o.n||''),e:/^\d{4}-\d\d-\d\d$/.test(o.e)?o.e:''}:null})}
-function licNow(){var n=Date.now();if(n>(lic.seen||0)+60000){lic.seen=n;licSave()}return Math.max(n,lic.seen||0)}
-function licEnd(e){return e?Date.parse(e+'T23:59:59+08:00'):Infinity}
-function licDate(e){var p=String(e||'').split('-');return p.length===3?Number(p[0])+'/'+Number(p[1])+'/'+Number(p[2]):'不限期'}
-function licOn(){return !!(lic.cfg&&lic.cfg.on)}
-/* 回報用的裝置標籤：只有種類和版本，不含姓名、比賽內容 */
-function licTag(){var u=navigator.userAgent||'',os=/iPhone|iPod/.test(u)?'iPhone':/iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/Android/.test(u)?(/Mobile/.test(u)?'Android 手機':'Android 平板'):'電腦';
-  var br=/\bLine\//i.test(u)?'LINE':/FBAN|FBAV/.test(u)?'Facebook':/EdgA?\/|EdgiOS/.test(u)?'Edge':/CriOS|Chrome\//.test(u)?'Chrome':/Safari\//.test(u)?'Safari':'瀏覽器';
-  return [os,br,isStandalone()?'主畫面 App':'網頁',/beta/.test(KEY)?'測試版':/-v1$/.test(KEY)?'正式版':'其他版'].join('・')}
-function licStatus(){if(!licInfo)return {ok:false,why:lic.code?'這組碼不正確':''};
-  var rev=lic.cfg&&(lic.cfg.rev||[]).indexOf(licInfo.i)>=0,exp=licNow()>licEnd(licInfo.e),dv=!rev&&lic.cfg&&lic.dev&&(lic.cfg.dv||[]).indexOf(licInfo.i+'/'+lic.dev)>=0;
-  return {ok:!rev&&!exp&&!dv,why:rev?'已停用':dv?'這台已停用':exp?'已過期':'',n:licInfo.n,e:licInfo.e}}
-/* 要不要擋：總開關開著、這場還沒開始第 1 局、不是範例練習、不是接手的、還沒選過（正式或練習）、手上沒有有效的碼 */
-function licNeed(m,s){if(!licOn()||!m||m.lic)return false;s=s||reduce(m.events);if(s.info.sample||s.sets[1].started)return false;
-  if(share&&share.take&&share.mid===m.id)return false;return !licStatus().ok}
-/* 試用模式：總開關開著、手上沒有有效的碼 */
-var LIC_ICO={"hist": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2.2h8.4A1.5 1.5 0 0 1 21 8.7v9.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z\" fill=\"currentColor\"/></svg>", "help": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm.1 14.2a1.2 1.2 0 1 1 0-2.4 1.2 1.2 0 0 1 0 2.4zm1.4-5.1c-.7.5-.9.8-.9 1.6h-2c0-1.5.5-2.2 1.6-3 .7-.5 1-.8 1-1.4 0-.6-.5-1-1.2-1-.8 0-1.3.5-1.4 1.3H8.6c.1-1.9 1.4-3.1 3.5-3.1 2 0 3.3 1.1 3.3 2.7 0 1.2-.6 1.9-1.9 2.9z\" fill=\"currentColor\"/></svg>", "watch": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 5c-5 0-9 4.6-10 7 1 2.4 5 7 10 7s9-4.6 10-7c-1-2.4-5-7-10-7zm0 11.5a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9zm0-2.3a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4z\" fill=\"currentColor\"/></svg>", "play": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z\" fill=\"currentColor\"/></svg>"};
-function licLocked(){return licOn()&&!licStatus().ok}
-var LIC_RO={};('new newgo newpick scgo scnew scedit scsave1 scdel scdel2 sctime scdate scday sccal scclr scdiv scfix scpick scstage sctbd sctk sctkdel sctnone scwpick scwstep scref '+
-  'cupadd cupaddm cupcourt cupcourtdel cupcourtdel2 cupcourtf cupcourtsave cupcreate cupdel cupdel2 cupdiv cupgrp cupnamesave cuprename cupsave cupstart cupteamsave cupteamdel cupteamdel2 cuptpl cupmore ctdiv '+
-  'rkgadv rkgdiv rkgnone rkgsave rkgset rkmove rkpool rkpts rkreset rkrule rktie rkdclear rkdpick rkdraw rkdsave seldel seldelyes selmove selmoveto trashback trashdel trashall setcup').split(' ').forEach(function(a){LIC_RO[a]=1});
-var LIC_ROSTER={};('rm cap lib capmode fill bookfill bookadd bookset bookpick ldgo import-pick import-yes ipkok ipkname mteam swap lateok').split(' ').forEach(function(a){LIC_ROSTER[a]=1});
-/* 試用模式要擋的動作 → 回傳提示字；不擋回傳空字串 */
-function licRO(act,b,m,s){if(!licLocked())return '';
-  if(act==='del-ask'||act==='del-yes'){var dm=db.matches.filter(function(x){return x.id===b.getAttribute('data-id')})[0],ds=dm&&safeReduce(dm);return ds&&ds.info.sample?'':'試用模式不能刪除比賽'}
-  if(LIC_RO[act])return '試用模式只能看、印、匯出；要修改請先到「關於」輸入授權碼';
-  if(m&&s&&!s.sets[1].started&&(LIC_ROSTER[act]||(act==='sheet'&&b.getAttribute('data-v')==='import')))return s.info.sample?'範例比賽的隊伍和球員是固定的':'試用模式不能改名單；要正式記錄請先輸入授權碼';
-  return ''}
-function licRoBar(){return licLocked()?'<p class="licro" role="status">試用模式：只能看、印記錄表、匯出備份；要修改請先到「關於」輸入授權碼。</p>':''}
-function licTrialBtns(){var rec=db.matches.some(function(x){var q=safeReduce(x);return q&&!q.info.sample})||db.cups.some(function(c){return !c.del});
-  return '<button class="primary herocta" data-act="licopen">輸入授權碼</button><div class="herobtns"><button data-act="sample">'+LIC_ICO.play+'試玩範例比賽</button><button data-act="helpopen">'+LIC_ICO.help+'使用教學</button>'+
-    '<button class="herosub" data-act="watchopen">'+LIC_ICO.watch+'觀看比賽<small data-wsm>輸入代碼或掃描 QR code，觀看其他記錄台</small></button>'+
-    (rec?'<button class="herosub" data-act="history">'+LIC_ICO.hist+'賽事與紀錄<small>只能看、印、匯出</small></button>':'')+'</div>'}
-function licPrac(m){return !!(m&&m.lic&&m.lic.p)}
-function licMark(m){if(!licOn()||!m||m.lic)return;var st=licStatus();if(st.ok){m.lic={i:licInfo.i,n:licInfo.n};save()}}
-function licApply(code,p){lic.code=String(code).replace(/\s+/g,'');licInfo=p;licSave();licSync()}
-/* 連網：讀總開關（簽章對才算，比快取舊的不要）；有碼就回報這台在用，順便拿伺服器時間 */
-function licSync(){if(typeof fetch!=='function'||navigator.onLine===false)return;var db0=licDB();
-  fetch(db0+'/lic/cfg.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(c){if(!c||!c.d||!c.s)return null;return licCheck(c.d,c.s)}).then(function(o){
-    if(!o||typeof o.at!=='number')return;if(lic.cfg&&(lic.cfg.at||0)>o.at)return;
-    var was=JSON.stringify(lic.cfg||null);lic.cfg={on:!!o.on,rev:Array.isArray(o.rev)?o.rev.filter(function(x){return typeof x==='string'}):[],dv:Array.isArray(o.dv)?o.dv.filter(function(x){return typeof x==='string'}):[],at:o.at};licSave();
-    if(was!==JSON.stringify(lic.cfg)&&view==='home'&&!ui.about)render()}).catch(function(){});
-  if(!licInfo)return;
-  if(!/^[a-z0-9]{12}$/.test(lic.dev||'')){lic.dev='';for(var i=0;i<12;i++)lic.dev+='abcdefghijkmnpqrstuvwxyz23456789'[Math.floor(Math.random()*32)];licSave()}
-  fetch(db0+'/lic/u/'+licInfo.i+'/'+lic.dev+'.json',{method:'PUT',body:JSON.stringify({t:{'.sv':'timestamp'},k:licTag()})}).then(function(r){return r.ok?r.json():null}).then(function(o){var t=o&&typeof o==='object'?o.t:o;
-    if(typeof t!=='number')return;if((lic.seen||0)>t+864e5)lic.seen=t;else lic.seen=Math.max(lic.seen||0,t);licSave()}).catch(function(){})}
-function licInit(){
-  var q=null;try{q=new URLSearchParams(location.search).get('lic')}catch(e){}
-  if(q){try{var u=new URL(location.href);u.searchParams.delete('lic');u.searchParams.delete('openExternalBrowser');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash)}catch(e){}
-    licVerify(q).then(function(p){if(p){licApply(q,p);if(!isStandalone())licLink=q;else homeNote={t:'已輸入授權碼：'+p.n+'，可以用到 '+licDate(p.e),until:Date.now()+6000}}else homeNote={t:'連結裡的授權碼不正確，請跟發碼的人再拿一次',until:Date.now()+6000};render()})}
-  if(lic.code){var lc0=lic.code;licVerify(lc0).then(function(p){if(lic.code!==lc0)return;licInfo=p;if(p)licSync();if(view==='home')render()})}
-  licSync();window.addEventListener('online',licSync);
-}
-function licHomeHtml(){var st=licStatus();
-  if(licLink&&licInfo)return '<div class="liclink" role="status"><b>這個網頁已輸入授權碼：'+esc(licInfo.n)+'</b><p>平常用<b>主畫面的 App</b> 的，App 和這個網頁是分開的：按下面複製碼，再打開 App 的「關於 → 授權碼」貼上。</p><div class="row"><button class="primary" data-act="liccopy">複製授權碼</button><button data-act="liclinkok">知道了</button></div><p id="liccmsg" class="muted" role="status"></p></div>';
-  if(licInfo&&(st.ok||!licOn()))return '<button class="lichome'+(st.ok?'':' bad')+'" data-act="about">授權：'+esc(licInfo.n)+'・'+(st.ok?(licInfo.e?'可以用到 '+licDate(licInfo.e):'不限期'):st.why)+'</button>';
-  if(licInfo)return '<button class="lichome trial" data-act="licopen">試用模式・授權碼（'+esc(licInfo.n)+'）'+st.why+'</button>';
-  return licOn()?'<button class="lichome trial" data-act="licopen">試用模式・正式記錄需要授權碼</button>':''}
-function licAboutHtml(){var st=licStatus();
-  var cur=licInfo?'<p><b>'+esc(licInfo.n)+'</b>　'+(licInfo.e?'可以用到 '+licDate(licInfo.e):'不限期')+(st.ok?'':'　<b class="licbad">'+st.why+'</b>')+'</p>':'<p class="muted">'+(lic.code?'這組碼不正確。':'還沒有授權碼。')+(licOn()?'正式記錄需要授權碼；沒有的話可以當作練習記錄。':'目前不需要授權碼，可以直接使用。')+'</p>';
-  return cur+'<div class="licrow"><input id="lic-in" placeholder="'+(licInfo?'換一組：貼上授權碼':'貼上授權碼')+'" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="授權碼"><button data-act="licset">確定</button></div><p id="licmsg" class="muted" role="status"></p>'}
-function appUrl(){return /^https?:$/.test(location.protocol)?location.origin+location.pathname.replace(/index\.html$/,''):'https://kenchen0728.github.io/volleyball-scoresheet/'}
-function appShareUrl(){return appUrl()+'?openExternalBrowser=1'}
-function appShareHtml(){return '<div class="appshare"><div class="appqr" aria-label="這個程式網址的 QR code">'+qrSvg(appUrl())+'</div><div class="appsb"><button data-act="appshare">分享…</button><button data-act="appcopy">複製網址</button><p id="appmsg" class="muted" role="status"></p></div></div><p class="muted appurl">'+esc(appUrl())+'</p>'}
-/* 練習的比賽：匯出的協會記錄表右上角加紅字 */
-function licWm(svg,m){if(!licPrac(m||current()))return svg;var v=xpVB(svg);return svg.replace(/<\/svg>\s*$/,'<text x="'+(v.w*.985)+'" y="'+(v.h*.045)+'" text-anchor="end" font-size="'+Math.round(v.h*.03)+'" font-weight="700" fill="#C00000">練習（未授權，不能當正式紀錄）</text></svg>')}
 function addMatchBook(m,s,force){
   if(!m||!m.cup||!s||s.info.sample||!matchOver(s))return false;
   var c=db.cups.filter(function(x){return x.id===m.cup})[0];if(!c)return false;
@@ -3045,7 +2955,7 @@ resetUi();
 /* 比賽進行中重新開啟時直接回到比賽，其他情況回主畫面 */
 (function(){var m=current();if(!m)return;var s=safeReduce(m);if(!s){db.currentId=null;return}if(s.sets[1].started&&!matchOver(s)){view='setup';ui.page=firstPage(s)}})();
 /* 個人偏好：外觀、是否隱藏安裝提示，不屬於比賽資料 */
-var BUILD='測試版 2026.12.09.4';
+var BUILD='測試版 2026.12.18.2';
 var PREF='volleyball-prefs',prefs={};
 try{prefs=JSON.parse(localStorage.getItem(PREF))||{}}catch(e){}
 function diagText(){
@@ -3489,7 +3399,7 @@ function syncOwner(){
   syncOwnerOff();var code=share.code;sy.oCode=code;
   var a=fb.on('m/'+code+'/o',function(o){if(share&&share.code===code&&o&&o!==fb.uid)syncLost()},function(){}),
     b=fb.on('m/'+code+'/on',function(on){if(share&&share.code===code&&!share.lost&&sy.conn&&on===false)fb.update('m/'+code,{on:true}).catch(function(){})},function(){}),
-    c=fb.on('m/'+code+'/w',function(v){if(share&&share.code===code){sy.vw=v&&typeof v==='object'?v:{};vwPaint()}},function(){}),
+    c=fb.on('m/'+code+'/w',function(v){if(share&&share.code===code){sy.vw=v&&typeof v==='object'?v:{};vwPaint();if(view==='setup'&&ui.page==='play'&&!typingNow())render()}},function(){}),
     d=fb.on('m/'+code+'/b',function(v){if(share&&share.code===code){sy.vb=v&&typeof v==='object'?v:{};vwPaint()}},function(){});
   sy.vw={};sy.vb={};
   sy.oOff=function(){[a,b,c,d].forEach(function(f){try{f()}catch(e){}})};
@@ -3796,6 +3706,36 @@ function wtSetToggle(k,no){var s=wt&&wt.s;if(!s||!wt.mid)return;var t=s.teams[k]
   var ids=Object.keys(all).sort(function(a,b){return (all[b].at||0)-(all[a].at||0)});ids.slice(30).forEach(function(id){delete all[id]}); // 只留最近 30 場
   try{localStorage.setItem(WSET_KEY,JSON.stringify(all))}catch(er){}
   note((on?'本機標出 ':'本機取消 ')+nm+' '+no+' 號舉球員（記錄台不變）')}
+/* 12/18 觀看端送自由球員 */
+/* 這一格可以送自由球員的選項：{ins:[可換上的自由球員], out:換回的背號} 或 null（照舊直接標舉球員） */
+function wtLibOpts(s,k,pos){var c=s.sets[s.setNo],t=s.teams[k];if(!c||!c.started||c.ended||c.live||!t.liberos.length||matchOver(s)||setWinner(s))return null;
+  var no=courtPlayer(c,k,pos);if(no==null)return null;
+  if(t.liberos.indexOf(no)>=0)return c.libOut[k]?{ins:[],out:c.libOut[k].no}:null;
+  if(c.libOut[k]||[0,4,5].indexOf(pos)<0||(pos===0&&c.serving===k))return null;
+  var ins=t.liberos.filter(function(q){return c.cur[k].indexOf(q)<0&&c.expelled[k].indexOf(q)<0&&s.matchOut[k].indexOf(q)<0});
+  return ins.length?{ins:ins,out:null}:null}
+function wtMenuHtml(s){var m=wt&&wt.menu;if(!m||!s)return '';var nm=tName(s,m.team),t=s.teams[m.team],isLib=t.liberos.indexOf(m.no)>=0,cur=wtSetters(s).setters[m.team]||[];
+  var b=m.o.ins.map(function(q){return '<button class="primary" data-act="wlibp" data-v="in" data-no="'+q+'">自由球員 '+q+' 號換上 '+m.no+' 號</button>'}).join('')+(m.o.out!=null?'<button class="primary" data-act="wlibp" data-v="out" data-no="'+m.no+'">換回 '+m.o.out+' 號</button>':'');
+  return '<div class="scrim" data-act="wmenux"></div><div class="sheet wmenu" role="dialog" aria-modal="true"><h2><span class="tpill '+m.team+'">'+esc(nm)+'</span> '+m.no+' 號</h2><p class="muted">送到記錄台，記錄台按「記入」才會記。</p>'+b+
+    (isLib?'':'<button data-act="wmset">'+(cur.indexOf(m.no)>=0?'取消舉球員':'標成舉球員')+'（只在這支手機）</button>')+'<button class="ghost" data-act="wmenux">取消</button></div>'}
+function wtLibSend(m,kind,no){var s=wt&&wt.s;if(!s||!fb||!sy.conn||!wt.code){wt.note='沒有連線，送不出去';wt.noteUntil=Date.now()+4000;return}
+  var c=s.sets[s.setNo],p={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),k:kind==='out'?'out':'in',team:m.team,set:s.setNo,rally:c.rally,no:kind==='out'?m.o.out:m.no,lib:kind==='out'?m.no:no};
+  fb.update('m/'+wt.code+'/w/'+fb.uid,{p:JSON.stringify(p)}).then(function(){wt.note='已送到記錄台：'+(p.k==='in'?'自由球員 '+p.lib+' 號換上 '+p.no+' 號':'換回 '+p.no+' 號')+'，等記錄台按「記入」';wt.noteUntil=Date.now()+6000;render()},
+    function(){wt.note='送不出去（記錄台的版本可能還不支援），請口頭告訴記錄台';wt.noteUntil=Date.now()+6000;render()});
+  wt.note='送出中…';wt.noteUntil=Date.now()+4000}
+/* 記錄台：還沒處理、而且現在還成立的提案（一次一筆，最舊的先） */
+var PSEEN_KEY=KEY+'-pseen';
+function propSeen(){try{var a=JSON.parse(localStorage.getItem(PSEEN_KEY));return Array.isArray(a)?a:[]}catch(e){return []}}
+function propMark(id){var a=propSeen().filter(function(x){return x!==id});a.push(id);try{localStorage.setItem(PSEEN_KEY,JSON.stringify(a.slice(-60)))}catch(e){}}
+function propNow(s){if(!share||!share.made||share.lost||share.take||!sy.vw)return null;var m=current();if(!m||share.mid!==m.id)return null;
+  var c=s.sets[s.setNo],seen=propSeen(),best=null;if(!c||!c.started||c.ended||c.live||setWinner(s)||matchOver(s))return null;
+  Object.keys(sy.vw).forEach(function(u){var w=sy.vw[u],p=null;try{p=w&&w.p?JSON.parse(w.p):null}catch(e){}
+    if(!p||!p.id||seen.indexOf(p.id)>=0||p.set!==s.setNo||(p.team!=='t1'&&p.team!=='t2'))return;
+    var k=p.team,t=s.teams[k];if(t.liberos.indexOf(p.lib)<0)return;
+    if(p.k==='in'){var ix=c.cur[k].indexOf(p.no);if(c.libOut[k]||ix<0||!canLib(c,k)||c.cur[k].indexOf(p.lib)>=0)return;p.idx=ix}
+    else if(!(c.libOut[k]&&c.libOut[k].no===p.no&&c.cur[k].indexOf(p.lib)>=0&&canLib(c,k)))return;
+    p.who=String(w.n||w.d||'觀看裝置').slice(0,20);if(!best||p.id<best.id)best=p});
+  return best}
 function watchBoard(s){s=wtSetters(s);
   var n=s.setNo,c=s.sets[n],over=matchOver(s),win=!over&&setWinner(s),sw=setsWon(s),r1=wtR1();
   var base=c.left||s.sets[1].left||'t1',L=r1?other(base):base,R=other(L);
@@ -3835,7 +3775,7 @@ function watchHtml(){
     '<p class="subhint">請於死球時與記錄員確認記錄台已無法使用。</p><ul class="takelist"><li>本機僅有背號，可記錄得分、發球、暫停、替補、自由球員與場上隊長。</li><li>代碼不變，其他觀看裝置將顯示本機的紀錄。</li><li>原記錄台恢復連線時，可收回記錄並合併這段紀錄。</li></ul>'+
     (share&&share.code!==wt.code&&!share.take?'<p class="note">本機原有的分享（代碼 '+esc(share.code)+'）將停止。</p>':'')+(wt.take.err?'<p class="warning" role="alert">'+esc(wt.take.err)+'</p>':'')+
     '<button class="primary" data-act="wtakego">接手記錄</button><button class="ghost" data-act="wtakeno">取消</button>')+'</div>':'';
-  return '<div class="watch"><div class="wshell">'+head+trow+note+'<main class="page wpage">'+(s?watchBoard(s):watchMsg())+'</main></div>'+wp+wtRemindHtml(s)+'</div>'+ask+tk;
+  return '<div class="watch"><div class="wshell">'+head+trow+note+'<main class="page wpage">'+(s?watchBoard(s):watchMsg())+'</main></div>'+wp+wtRemindHtml(s)+'</div>'+ask+tk+wtMenuHtml(s);
 }
 function watchAskHtml(){
   if(!ui.watchAsk)return '';var x=ui.watchAsk,rc=watchedList(),cs=qsCan();
@@ -3867,7 +3807,10 @@ function syncAct(act,b){
       if(wt)wt.ask=true; return true;
     case 'wstay': if(wt)wt.ask=false; return true;
     case 'wremok': if(wt)wt.remind=null; return true;
-    case 'wpcell': if(wt&&wt.s){var wc=wt.s.sets[wt.s.setNo],wno=courtPlayer(wc,b.getAttribute('data-team'),Number(b.getAttribute('data-pos')));if(wno!=null)wtSetToggle(b.getAttribute('data-team'),wno)} return true; // 12/7
+    case 'wpcell': if(wt&&wt.s){var wc=wt.s.sets[wt.s.setNo],wk=b.getAttribute('data-team'),wpo=Number(b.getAttribute('data-pos')),wno=courtPlayer(wc,wk,wpo);if(wno!=null){var wo=wtLibOpts(wt.s,wk,wpo);if(wo)wt.menu={team:wk,pos:wpo,no:wno,o:wo};else wtSetToggle(wk,wno)}} return true; // 12/7；12/18 自由球員選單
+    case 'wmenux': if(wt)wt.menu=null; return true;
+    case 'wmset': if(wt&&wt.menu){var wm=wt.menu;wt.menu=null;wtSetToggle(wm.team,wm.no)} return true;
+    case 'wlibp': if(wt&&wt.menu){var wm2=wt.menu;wt.menu=null;wtLibSend(wm2,b.getAttribute('data-v'),Number(b.getAttribute('data-no')))} return true;
     case 'wside': if(b.getAttribute('data-v')==='r1'&&wt)wt.remind=null; prefs.wside=b.getAttribute('data-v')==='r1'?'r1':'';savePrefs();lastRot=null; return true;
     case 'wleave2': watchLeave();ui.watchAsk={v:''}; return true;
     case 'wretry': var oc=wt?wt.code:'';watchLeave();ui.watchAsk={v:oc}; return true;
@@ -4562,7 +4505,7 @@ function barHtml(s){
   var live=ui.page==='play'&&c.started&&!over&&!setWinner(s);
   var undo=live&&!ui.liveSheet?'<button data-act="undo"'+(lastUndoable(current())?'':' disabled')+'>↶ 復原</button>':'';
   var cen=live&&isWide();
-  return '<header class="bar">'+back+(licPrac(current())?'<i class="lpill">練習</i>':'')+(cen?'<h1 class="barmid"><b class="bsets" aria-label="'+esc(tName(s,c.left))+' 贏 '+setsWon(s)[c.left]+' 局">'+setsWon(s)[c.left]+'</b>'+esc(title)+'<small>'+target(s,s.setNo)+' 分'+(capOf(s,s.setNo)?'，搶 '+capOf(s,s.setNo):'')+'</small><b class="bsets" aria-label="'+esc(tName(s,other(c.left)))+' 贏 '+setsWon(s)[other(c.left)]+' 局">'+setsWon(s)[other(c.left)]+'</b></h1>':live?'<h1>'+esc(title)+'<small class="btgt">'+target(s,s.setNo)+' 分'+(capOf(s,s.setNo)?'，搶 '+capOf(s,s.setNo):'')+'</small></h1>':'<h1>'+esc(title)+'</h1>')+(share&&syncState()[0]==='bad'?syncTag():'')+barTime(s)+undo+'<button class="helpbtn" data-act="helpopen" aria-label="這一頁怎麼用">?</button></header>';
+  return '<header class="bar">'+back+(cen?'<h1 class="barmid"><b class="bsets" aria-label="'+esc(tName(s,c.left))+' 贏 '+setsWon(s)[c.left]+' 局">'+setsWon(s)[c.left]+'</b>'+esc(title)+'<small>'+target(s,s.setNo)+' 分'+(capOf(s,s.setNo)?'，搶 '+capOf(s,s.setNo):'')+'</small><b class="bsets" aria-label="'+esc(tName(s,other(c.left)))+' 贏 '+setsWon(s)[other(c.left)]+' 局">'+setsWon(s)[other(c.left)]+'</b></h1>':live?'<h1>'+esc(title)+'<small class="btgt">'+target(s,s.setNo)+' 分'+(capOf(s,s.setNo)?'，搶 '+capOf(s,s.setNo):'')+'</small></h1>':'<h1>'+esc(title)+'</h1>')+(share&&syncState()[0]==='bad'?syncTag():'')+barTime(s)+undo+'<button class="helpbtn" data-act="helpopen" aria-label="這一頁怎麼用">?</button></header>';
 }
 function rosterStat(s){
   var ok=['t1','t2'].every(function(k){return validate(s.teams[k]).every(function(v){return v.ok})});
@@ -4604,7 +4547,7 @@ function resumeRow(m,s){
   if(ui.delMatch===m.id&&sdel)return '<div class="rrow ask"><span>刪除這場練習？之後可以在「使用教學」再開一場練習。</span><div class="row"><button data-act="del-no">取消</button><button data-act="del-yes" data-id="'+esc(m.id)+'">刪除</button></div></div>';
   smp=!!s.info.sample;
   if(ui.delMatch===m.id)return '<div class="rrow ask"><span>'+(smp?'重新開始練習？這場練習會清掉，換成一場新的。':'刪除「'+esc(T[0])+' VS '+esc(T[1])+'」？會移到「賽事與紀錄」最下面的「最近刪除」，'+TRASH_DAYS+' 天內可以救回。'+(backedUp(m)?'':'這場還沒備份。'))+'</span><div class="row"><button data-act="del-no">取消</button><button data-act="'+(smp?'smpnew':'del-yes')+'" data-id="'+esc(m.id)+'">'+(smp?'重新開始':'刪除')+'</button></div></div>';
-  return '<div class="rrow hasdel'+(smp?' smp':'')+'"><button class="rmain" data-act="open" data-id="'+esc(m.id)+'"><strong>'+esc(T[0])+' VS '+esc(T[1])+(s.info.sample||licPrac(m)?' <i class="pill">練習</i>':'')+'</strong><span class="muted">'+(started?'第 '+s.setNo+' 局，局數 '+setsText(s):'還沒開賽，接著準備')+'</span>'+(started&&c.started?'<b class="rscore">'+c.score[T[2]]+':'+c.score[T[3]]+'</b>':'')+'<em>'+(started?'繼續記錄':'繼續準備')+'</em></button>'+(smp?'<span class="rcdels"><button class="rcdel" data-act="del-ask" data-id="'+esc(m.id)+'">'+AGAIN_IC+'重新開始</button><button class="rcdel" data-act="del-ask" data-v="smpdel" data-id="'+esc(m.id)+'">'+TRASH_IC+'刪除</button></span>':'<button class="rcdel" data-act="del-ask" data-id="'+esc(m.id)+'">'+TRASH_IC+'刪除</button>')+'</div>';
+  return '<div class="rrow hasdel'+(smp?' smp':'')+'"><button class="rmain" data-act="open" data-id="'+esc(m.id)+'"><strong>'+esc(T[0])+' VS '+esc(T[1])+(s.info.sample?' <i class="pill">練習</i>':'')+'</strong><span class="muted">'+(started?'第 '+s.setNo+' 局，局數 '+setsText(s):'還沒開賽，接著準備')+'</span>'+(started&&c.started?'<b class="rscore">'+c.score[T[2]]+':'+c.score[T[3]]+'</b>':'')+'<em>'+(started?'繼續記錄':'繼續準備')+'</em></button>'+(smp?'<span class="rcdels"><button class="rcdel" data-act="del-ask" data-id="'+esc(m.id)+'">'+AGAIN_IC+'重新開始</button><button class="rcdel" data-act="del-ask" data-v="smpdel" data-id="'+esc(m.id)+'">'+TRASH_IC+'刪除</button></span>':'<button class="rcdel" data-act="del-ask" data-id="'+esc(m.id)+'">'+TRASH_IC+'刪除</button>')+'</div>';
 }
 function shortTime(ms){var d=new Date(ms);return (d.getMonth()+1)+'/'+d.getDate()+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}
 function backedUp(m){var a=(prefs.bk&&prefs.bk[m.id])||0,b=prefs.lastBackup||0,e=m.events[m.events.length-1],t=e?new Date(e.at).getTime():0;return Math.max(a,b)>=t}
@@ -4612,7 +4555,7 @@ function historyRow(m,s,del){
   var T=matchTitle(s),w=setsWon(s),aw=w[T[2]]>w[T[3]];
   if(del&&ui.delMatch===m.id)return '<div class="rrow ask"><span>刪除「'+esc(T[0])+' VS '+esc(T[1])+'」？記錄表會一起消失。</span><div class="row"><button data-act="del-no">取消</button><button class="danger" data-act="del-yes" data-id="'+esc(m.id)+'">確定刪除</button></div></div>';
   if(del)return historyRow(m,s);
-  return '<button class="hrow card" data-act="open" data-from="history" data-id="'+esc(m.id)+'"><span class="muted">'+esc(s.info.date||'')+(s.info.game?'　第 '+esc(s.info.game)+' 場':'')+(s.info.sample||licPrac(m)?'　練習':'')+'</span><span class="hnames"><span'+(aw?' class="win"':'')+'>'+esc(T[0])+'</span><b>'+setsText(s)+'</b><span'+(aw?'':' class="win"')+'>'+esc(T[1])+'</span></span><span class="hgo" aria-hidden="true">打開 ›</span></button>';
+  return '<button class="hrow card" data-act="open" data-from="history" data-id="'+esc(m.id)+'"><span class="muted">'+esc(s.info.date||'')+(s.info.game?'　第 '+esc(s.info.game)+' 場':'')+(s.info.sample?'　練習':'')+'</span><span class="hnames"><span'+(aw?' class="win"':'')+'>'+esc(T[0])+'</span><b>'+setsText(s)+'</b><span'+(aw?'':' class="win"')+'>'+esc(T[1])+'</span></span><span class="hgo" aria-hidden="true">打開 ›</span></button>';
 }
 function badRow(m){
   if(ui.delMatch===m.id)return '<div class="rrow ask"><span>刪除這場資料有問題的比賽？會移到「賽事與紀錄」最下面的「最近刪除」。</span><div class="row"><button data-act="del-no">取消</button><button data-act="del-yes" data-id="'+esc(m.id)+'">確定刪除</button></div></div>';
@@ -5157,8 +5100,7 @@ function cupHomeHtml(){
   var rows=db.cups.map(function(c){var n=cupRows(c.id).length;return '<button class="hrow cupcard" data-act="cupopen" data-id="'+esc(c.id)+'"><svg class="cupic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2.2h8.4A1.5 1.5 0 0 1 21 8.7v9.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z" fill="currentColor"/></svg><span class="cuptx"><strong>'+esc(c.name)+'</strong><span class="muted">'+liveTeams(c).length+' 隊・'+n+' 場比賽</span></span><span class="cupgo" aria-hidden="true">打開 ›</span></button>'+(liveSched(c).length?cupNav(c):'')}).join('');
   return '<section><div class="shead"><h2>賽事資料夾</h2><button class="linkbtn" data-act="cupcreate">新增資料夾</button></div>'+(rows?'<div class="rlist">'+rows+'</div>':'<p class="muted">同一個盃賽的隊伍名單'+(XP_ON?'、各場地的裁判名單':'')+'和比賽放在一起。開新比賽時選資料夾，就能從名單點選。</p>')+'</section>';
 }
-function cupHtml(){var h=cupHtml0();return view==='cup'?h.replace('<main class="page">','<main class="page">'+licRoBar()):h}
-function cupHtml0(){
+function cupHtml(){
   var c=theCup();if(!c){view='home';return homeHtml()}
   var all=cupRows(c.id),divs=CUP_DIVS.concat(all.some(function(x){return cupDivOf(x.s)==='未分組'})?['未分組']:[]);
   if(divs.indexOf(cupView.div)<0)cupView.div=divs[0];
@@ -5243,9 +5185,7 @@ function aboutHtml(){
     '<dt>系統說明</dt><dd>'+desc+'</dd>'+
     '<dt>著作權</dt><dd>© 2026 Ken Chen</dd>'+
     '<dt>使用授權</dt><dd>本系統免費提供非商業用途使用。散布或修改時，須保留原作者標示及本授權條款（PolyForm Noncommercial 1.0.0）。</dd>'+
-    '<dt>使用範圍</dt><dd>本系統為個人開發的輔助工具，目前只在作者同意的賽事試用，不能取代大會規定的正式記錄；正式紀錄以大會規定為準。</dd>'+
     '<dt>注意事項</dt><dd>比賽資料僅儲存於本裝置，請於賽後自行備份。</dd>'+
-    (intro?'':'<dt>授權碼</dt><dd>'+licAboutHtml()+'</dd><dt>使用回報</dt><dd>輸入授權碼後，有網路時會回報「這台裝置使用中」：隨機編號、裝置種類（例如 iPhone・Safari・主畫面 App）、正式版或測試版和時間，不含比賽內容和姓名。</dd><dt>分享這個程式</dt><dd>'+appShareHtml()+'</dd>')+
     (intro?'':'<dt>版本</dt><dd>'+esc(BUILD)+'</dd><dt>授權全文與原始碼</dt><dd><a href="'+REPO_URL+'" target="_blank" rel="noopener">GitHub：KenChen0728/volleyball-scoresheet</a></dd><dt>問題回報</dt><dd>有問題請截圖傳給 Ken Chen。</dd>')+
     '</dl><button class="primary" data-act="aboutclose">'+(intro?'開始使用':'關閉')+'</button></div>';
 }
@@ -5280,7 +5220,7 @@ function homeHtml(){
   real.forEach(function(x){var t=prefs.bk&&prefs.bk[x.m.id];if(t>lastBk)lastBk=t});
   if(real.length)body+='<div class="bkrow"><span class="muted">'+(nb?'有 '+nb+' 場還沒備份，備份在「賽事與紀錄」。':'都備份過了'+(lastBk?'（上次 '+shortTime(lastBk)+'）':'')+'。')+'</span></div>';
   body+=inst+(offlineReady?'<p class="offok">已可離線使用</p>':'')+updLink()+'<div class="landshare"><button data-act="shareopen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 10.2a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6zM7.8 7.8l1.4 1.4a4 4 0 0 0 0 5.6l-1.4 1.4a6 6 0 0 1 0-8.4zm8.4 0a6 6 0 0 1 0 8.4l-1.4-1.4a4 4 0 0 0 0-5.6zM5 5l1.4 1.4a8 8 0 0 0 0 11.2L5 19A10 10 0 0 1 5 5zm14 0a10 10 0 0 1 0 14l-1.4-1.4a8 8 0 0 0 0-11.2z" fill="currentColor"/></svg>分享比賽<small>'+(share?shareSmall():'本機記錄，其他裝置輸入代碼即可觀看')+'</small></button><button data-act="watchopen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5c-5 0-9 4.6-10 7 1 2.4 5 7 10 7s9-4.6 10-7c-1-2.4-5-7-10-7zm0 11.5a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9zm0-2.3a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4z" fill="currentColor"/></svg>觀看比賽<small data-wsm>輸入代碼或掃描 QR code，觀看其他記錄台</small></button></div><div class="homefoot"><button data-act="settings">'+GEAR+'設定</button><button class="aboutbtn" data-act="about"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm1 14h-2v-6h2v6zm0-8h-2V7h2v2z" fill="currentColor"/></svg>關於這個程式</button></div><button class="verbtn" data-act="ver">版本 '+BUILD+'　© 2026 Ken Chen</button>'+(ui.diag?'<div class="diag">'+esc(diagText())+'</div>':'');
-  return '<div class="home"><section class="hero">'+BIGCOURT+'<div class="heroball">'+BALL+'</div>'+betaNoteHtml()+'<h1>排球<br>記錄表</h1><p>按發球、按得分，記錄表自動寫好。</p>'+licHomeHtml()+(licLocked()?licTrialBtns():'<button class="primary herocta'+(g.live.length?' second':'')+'" data-act="new">開始新比賽</button><div class="herobtns"><button data-act="history"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2.2h8.4A1.5 1.5 0 0 1 21 8.7v9.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z" fill="currentColor"/></svg>賽事與紀錄</button><button data-act="helpopen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm.1 14.2a1.2 1.2 0 1 1 0-2.4 1.2 1.2 0 0 1 0 2.4zm1.4-5.1c-.7.5-.9.8-.9 1.6h-2c0-1.5.5-2.2 1.6-3 .7-.5 1-.8 1-1.4 0-.6-.5-1-1.2-1-.8 0-1.3.5-1.4 1.3H8.6c.1-1.9 1.4-3.1 3.5-3.1 2 0 3.3 1.1 3.3 2.7 0 1.2-.6 1.9-1.9 2.9z" fill="currentColor"/></svg>使用教學</button><button class="herosub" data-act="shareopen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 10.2a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6zM7.8 7.8l1.4 1.4a4 4 0 0 0 0 5.6l-1.4 1.4a6 6 0 0 1 0-8.4zm8.4 0a6 6 0 0 1 0 8.4l-1.4-1.4a4 4 0 0 0 0-5.6zM5 5l1.4 1.4a8 8 0 0 0 0 11.2L5 19A10 10 0 0 1 5 5zm14 0a10 10 0 0 1 0 14l-1.4-1.4a8 8 0 0 0 0-11.2z" fill="currentColor"/></svg>分享比賽<small>'+(share?shareSmall():'本機記錄，其他裝置輸入代碼即可觀看')+'</small></button><button class="herosub" data-act="watchopen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5c-5 0-9 4.6-10 7 1 2.4 5 7 10 7s9-4.6 10-7c-1-2.4-5-7-10-7zm0 11.5a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9zm0-2.3a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4z" fill="currentColor"/></svg>觀看比賽<small data-wsm>輸入代碼或掃描 QR code，觀看其他記錄台</small></button></div>')+'</section><div class="homebody">'+body+'</div></div>';
+  return '<div class="home"><section class="hero">'+BIGCOURT+'<div class="heroball">'+BALL+'</div>'+betaNoteHtml()+'<h1>排球<br>記錄表</h1><p>按發球、按得分，記錄表自動寫好。</p><button class="primary herocta'+(g.live.length?' second':'')+'" data-act="new">開始新比賽</button><div class="herobtns"><button data-act="history"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2.2h8.4A1.5 1.5 0 0 1 21 8.7v9.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z" fill="currentColor"/></svg>賽事與紀錄</button><button data-act="helpopen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm.1 14.2a1.2 1.2 0 1 1 0-2.4 1.2 1.2 0 0 1 0 2.4zm1.4-5.1c-.7.5-.9.8-.9 1.6h-2c0-1.5.5-2.2 1.6-3 .7-.5 1-.8 1-1.4 0-.6-.5-1-1.2-1-.8 0-1.3.5-1.4 1.3H8.6c.1-1.9 1.4-3.1 3.5-3.1 2 0 3.3 1.1 3.3 2.7 0 1.2-.6 1.9-1.9 2.9z" fill="currentColor"/></svg>使用教學</button><button class="herosub" data-act="shareopen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 10.2a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6zM7.8 7.8l1.4 1.4a4 4 0 0 0 0 5.6l-1.4 1.4a6 6 0 0 1 0-8.4zm8.4 0a6 6 0 0 1 0 8.4l-1.4-1.4a4 4 0 0 0 0-5.6zM5 5l1.4 1.4a8 8 0 0 0 0 11.2L5 19A10 10 0 0 1 5 5zm14 0a10 10 0 0 1 0 14l-1.4-1.4a8 8 0 0 0 0-11.2z" fill="currentColor"/></svg>分享比賽<small>'+(share?shareSmall():'本機記錄，其他裝置輸入代碼即可觀看')+'</small></button><button class="herosub" data-act="watchopen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5c-5 0-9 4.6-10 7 1 2.4 5 7 10 7s9-4.6 10-7c-1-2.4-5-7-10-7zm0 11.5a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9zm0-2.3a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4z" fill="currentColor"/></svg>觀看比賽<small data-wsm>輸入代碼或掃描 QR code，觀看其他記錄台</small></button></div></section><div class="homebody">'+body+'</div></div>';
 }
 /* 11/23 測試版和正式版一樣時，提醒改用正式版 */
 var betaNote={on:false,hide:false,asked:false};
@@ -5295,8 +5235,7 @@ function importAskHtml(){
   var lost=a.some(function(im){var x=db.matches.filter(function(q){return q.id===im.id})[0],ids={};im.events.forEach(function(e){ids[e.id]=1});return x&&x.events.some(function(e){return !ids[e.id]})});
   return '<div class="warning">'+(one?'這場比賽的備份比這台裝置新（這台 '+one.events.length+' 筆，備份 '+a[0].events.length+' 筆）。':'有 '+a.length+' 場比賽的備份比這台裝置新。')+'要用備份更新嗎？'+(lost?'這台有幾筆紀錄不在備份裡，更新後會消失。':'')+'<div class="row"><button data-act="impkeep">保留這台的</button><button class="go" data-act="impnew">用備份更新</button></div></div>';
 }
-function historyHtml(){var h=historyHtml0();if(!licLocked())return h;return h.replace('<main class="page">','<main class="page">'+licRoBar()).replace(/<button[^>]*data-act="cupcreate"[^>]*>新增資料夾<\/button>/,'')}
-function historyHtml0(){
+function historyHtml(){
   var g=splitMatches(),head='<header class="bar"><button class="barback" data-act="home">‹ 主畫面</button><h1>賽事與紀錄</h1><button class="helpbtn" data-act="helpopen" aria-label="這一頁怎麼用">?</button></header>';
   if(ui.bkSel)return head+'<main class="page"><div class="narrow">'+bkPickHtml()+'</div></main>';
   var rows=g.done.map(function(x){var c=cupOf(x.m);return historyRow(x.m,x.s,true).replace('<span class="muted">','<span class="muted"><em class="ftag'+(c?'':' none')+'">'+esc(c?c.name:'未分類')+'</em>')}).join(''),can=g.live.length+g.done.length>0;
@@ -5317,7 +5256,7 @@ function bkCups(ms){
 }
 function bkRow(x){
   var m=x.m,s=x.s,c=cupOf(m),T=matchTitle(s),live=!matchOver(s),w=setsWon(s),aw=w[T[2]]>w[T[3]],on=!!ui.bkSel.ids[m.id];
-  var meta='<em class="ftag'+(c?'':' none')+'">'+esc(c?c.name:'未分類')+'</em>'+esc(s.info.date||'')+(s.info.game?'　第 '+esc(s.info.game)+' 場':'')+(s.info.sample||licPrac(m)?'　練習':'')+(live?' <i class="pill">進行中</i>':'')+(backedUp(m)?'':' <i class="pill">還沒備份</i>');
+  var meta='<em class="ftag'+(c?'':' none')+'">'+esc(c?c.name:'未分類')+'</em>'+esc(s.info.date||'')+(s.info.game?'　第 '+esc(s.info.game)+' 場':'')+(s.info.sample?'　練習':'')+(live?' <i class="pill">進行中</i>':'')+(backedUp(m)?'':' <i class="pill">還沒備份</i>');
   return '<button class="hrow bkone" data-act="bkpick" data-id="'+esc(m.id)+'" aria-pressed="'+on+'"><span class="bkbox" aria-hidden="true"></span><span class="bktx"><span class="muted">'+meta+'</span><span class="hnames"><span'+(!live&&aw?' class="win"':'')+'>'+esc(T[0])+'</span><b>'+setsText(s)+'</b><span'+(!live&&!aw?' class="win"':'')+'>'+esc(T[1])+'</span></span></span></button>';
 }
 function bkPickHtml(){
@@ -5438,7 +5377,7 @@ function rldSwap(box,html){var old=box.querySelector('button'),tmp=document.crea
   if(!old||!nb){box.innerHTML=html;return}
   [].slice.call(old.attributes).forEach(function(a){if(!nb.hasAttribute(a.name))old.removeAttribute(a.name)});
   [].slice.call(nb.attributes).forEach(function(a){old.setAttribute(a.name,a.value)});old.innerHTML=nb.innerHTML}
-function loadBtnHtml(m,s,k){var t=s.teams[k];if(t.locked||licLocked())return '';var L=loadMatch(m,s,k);
+function loadBtnHtml(m,s,k){var t=s.teams[k];if(t.locked)return '';var L=loadMatch(m,s,k);
   if(t.players.length)return L.ic.total?'<button class="rld sm" data-act="sheet" data-v="import" data-team="'+k+'">重新載入名單</button>':'';
   if(!L.nm)return L.ic.total?'<button class="rld" data-act="sheet" data-v="import" data-team="'+k+'">選隊伍、載入名單</button>':'';
   var n=L.pick?ipkPool(L.pick.team).length:0;
@@ -5452,7 +5391,7 @@ function rosterHtml(s,m){
     var t=s.teams[k];
     regs[k]=entryOf(t).filter(function(p){return sheetLibs(t).indexOf(p.no)<0});
     libs[k]=entryOf(t).filter(function(p){return sheetLibs(t).indexOf(p.no)>=0});
-    h+='<div class="rh '+k+'">'+(A?'<span class="ab">'+(A===k?'A':'B')+'</span>':'')+'<input id="n-'+k+'" aria-label="隊名" placeholder="輸入隊名" value="'+esc(t.name)+'" data-kind="teamname" data-team="'+k+'"'+(t.locked||licLocked()?' disabled':'')+'></div>';
+    h+='<div class="rh '+k+'">'+(A?'<span class="ab">'+(A===k?'A':'B')+'</span>':'')+'<input id="n-'+k+'" aria-label="隊名" placeholder="輸入隊名" value="'+esc(t.name)+'" data-kind="teamname" data-team="'+k+'"'+(t.locked?' disabled':'')+'></div>';
   });
   if(!a.locked||!b.locked)h+=['t1','t2'].map(function(k){return '<div class="rldc '+k+'" id="rld-'+k+'">'+loadBtnHtml(m,s,k)+'</div>'}).join('');
   h+='<div class="ch t1"><span>號碼</span><span>姓名</span><span>備註</span></div><div class="ch"><span>號碼</span><span>姓名</span><span>備註</span></div>';
@@ -6089,8 +6028,7 @@ function xpUnits(t){var u=0;String(t).split('').forEach(function(ch){u+=ch.charC
 function xpWrapLines(t,max){var out=[],cur='',u=0;String(t).split('').forEach(function(ch){var w=ch.charCodeAt(0)>255?1:.58;if(u+w>max&&cur){out.push(cur);cur='';u=0}cur+=ch;u+=w});if(cur)out.push(cur);return out}
 function xpROC(d){var p=String(d||'').split('-');return p.length===3?(Number(p[0])-1911)+'/'+p[1]+'/'+p[2]:''}
 function xpFit(t,w,max){return Math.min(max,w/Math.max(xpUnits(t),1))}
-function xpItemSvg(s,item){return licWm(xpItemSvg0(s,item))}
-function xpItemSvg0(s,item){
+function xpItemSvg(s,item){
   if(item==='all')return ctSvg(s);                                  // 協會三局制記錄表 A3 一張
   if(item==='res'||item==='1'||item==='2'||item==='3')return ctSvg(s,ctCrop(item)); // 從同一張裁出來
   var h=r6Svg(s),v=xpVB(h);
@@ -6540,6 +6478,8 @@ function playHtml(s){
   var lockT=ui.toast&&Date.now()<ui.toast.until?ui.toast.t:lfr?tName(s,lfr.k)+' 自由球員'+(lfr.sv?'輪到發球':'到前排')+'，點閃的 L 換回 '+lfr.no+' 號':capMiss&&!c.live?tName(s,capMiss)+(s.teams[capMiss].captain===null?' 還沒有隊長，請點紅色「隊長」格指定':' 請點紅色「隊長」格，指定場上隊長'):c.live?'球在進行中，得分後才能暫停和替補':c.replayLock?'公正重發。裁判仍給暫停或替補時照常記錄':n===1&&c.rally===0?'裁判鳴哨發球時按「發球」，打完按得分的隊伍':'';
   var lock='<div class="muted lockline'+(ui.toast&&Date.now()<ui.toast.until?' toast':lfr||(capMiss&&!c.live)?' toast lfr':' hint')+'">'+esc(lockT)+'</div>';
   if(ui.lib)lock='<div class="subhint libhint '+ui.lib.team+'">點後排要換下的球員</div>';
+  var pp=!ui.lib&&!ui.sub&&!lfr?propNow(s):null; /* 12/18 觀看端送來的自由球員：提示列換成提案＋記入／不記 */
+  if(pp)lock='<div class="lockline wprop '+pp.team+'" role="alert"><span><b>'+esc(pp.who)+'</b>：'+esc(tName(s,pp.team))+' '+(pp.k==='in'?'自由球員 '+pp.lib+' 號換上 '+pp.no+' 號':'自由球員 '+pp.lib+' 號換回 '+pp.no+' 號')+'</span><button class="go" data-act="propok" data-v="'+esc(pp.id)+'">記入</button><button data-act="propno" data-v="'+esc(pp.id)+'">不記</button></div>';
   if(false)[L,R].forEach(function(k){if(actingCap(c,s.teams[k],k)===null)warn+='<button class="warnbtn" data-act="gcappick" data-team="'+k+'">'+esc(tName(s,k))+' 請指定場上隊長</button>'});
   if(warn)warn='<div class="warnrow">'+warn+'</div>';
   var foot='<div class="foot">'+main+'</div>';
@@ -6763,7 +6703,7 @@ function reportHtml(s,m){
   var foot='<tr><td>'+sum.A.to+'</td><td>'+sum.A.su+'</td><td>'+sum.A.w+'</td><td>'+sum.A.pt+'</td><td>合計（'+mins+'）</td><td>'+sum.B.pt+'</td><td>'+sum.B.w+'</td><td>'+sum.B.su+'</td><td>'+sum.B.to+'</td></tr>';
   var w=setsWon(s),win=w.t1>w.t2?'t1':'t2',over=matchOver(s),lastEnd=[3,2,1].filter(function(n){return s.sets[n].endAt}).map(function(n){return setEndHM(s,n)})[0];
   var notes=notesList(s,A,B).map(String).concat(remarkItems(s));
-  return '<div class="rv"><div class="rvbar"><button data-act="rpclose">關閉</button><button class="go" data-act="rpprint">列印／存 PDF</button><button data-act="rpcsv">下載 CSV</button><button data-act="rpjson">下載備份</button><button data-act="rpcopy">複製 CSV</button><span id="rvmsg" class="muted"></span></div><div class="rvscroll"><article class="paper"><header class="ph"><h1>排球比賽記錄表'+(licPrac(m)?'<span class="lprac">練習（未授權，不能當正式紀錄）</span>':'')+'</h1><div><span>比賽名稱：'+esc(i.name)+'</span><span>地點：'+esc(i.place)+'</span><span>場地：'+esc(i.court)+'</span><span>組別：'+esc(i.division)+'</span><span>場次：'+esc(i.game)+'</span><span>日期：'+esc(i.date)+'</span><span>表定時間：'+esc(i.time)+'</span></div></header><div class="pm"><div class="pl">'+h+'</div><aside class="pr"><div class="ros">'+rost(A)+rost(B)+'</div><h3>比賽成績</h3>'+statTable(s,res,foot)+'<div class="ts"><span>開始 '+esc(i.actual||'')+'</span><span>結束 '+(lastEnd||'')+'</span><span>勝隊：'+(over?esc(tName(s,win))+' '+w[win]+':'+w[other(win)]:'')+'</span></div><h3>制裁</h3>'+recordsHtml(s)+'<h3>記事欄</h3><div class="nt">'+esc(notes.join('；'))+'</div><h3>證明</h3><table class="sgn"><tr><th>第一裁判</th><td>'+esc(s.info.ref1||'')+'</td><th>第二裁判</th><td>'+esc(s.info.ref2||'')+'</td></tr><tr><th>記錄員</th><td>'+esc(s.info.scorer||'')+'</td><th>助理記錄</th><td>'+esc(s.info.ascorer||'')+'</td></tr><tr><th>隊長 A</th><td></td><th>隊長 B</th><td></td></tr></table></aside></div></article></div></div>';
+  return '<div class="rv"><div class="rvbar"><button data-act="rpclose">關閉</button><button class="go" data-act="rpprint">列印／存 PDF</button><button data-act="rpcsv">下載 CSV</button><button data-act="rpjson">下載備份</button><button data-act="rpcopy">複製 CSV</button><span id="rvmsg" class="muted"></span></div><div class="rvscroll"><article class="paper"><header class="ph"><h1>排球比賽記錄表</h1><div><span>比賽名稱：'+esc(i.name)+'</span><span>地點：'+esc(i.place)+'</span><span>場地：'+esc(i.court)+'</span><span>組別：'+esc(i.division)+'</span><span>場次：'+esc(i.game)+'</span><span>日期：'+esc(i.date)+'</span><span>表定時間：'+esc(i.time)+'</span></div></header><div class="pm"><div class="pl">'+h+'</div><aside class="pr"><div class="ros">'+rost(A)+rost(B)+'</div><h3>比賽成績</h3>'+statTable(s,res,foot)+'<div class="ts"><span>開始 '+esc(i.actual||'')+'</span><span>結束 '+(lastEnd||'')+'</span><span>勝隊：'+(over?esc(tName(s,win))+' '+w[win]+':'+w[other(win)]:'')+'</span></div><h3>制裁</h3>'+recordsHtml(s)+'<h3>記事欄</h3><div class="nt">'+esc(notes.join('；'))+'</div><h3>證明</h3><table class="sgn"><tr><th>第一裁判</th><td>'+esc(s.info.ref1||'')+'</td><th>第二裁判</th><td>'+esc(s.info.ref2||'')+'</td></tr><tr><th>記錄員</th><td>'+esc(s.info.scorer||'')+'</td><th>助理記錄</th><td>'+esc(s.info.ascorer||'')+'</td></tr><tr><th>隊長 A</th><td></td><th>隊長 B</th><td></td></tr></table></aside></div></article></div></div>';
 }
 function csvText(m,s){
   var A=s.sets[1].left||'t1',B=other(A),nm={t1:tName(s,'t1'),t2:tName(s,'t2')},dead={},lines=[];
@@ -7130,12 +7070,6 @@ function sheetHtml(s,m){
     h='<h2>比賽時間</h2><div class="sctin"><div class="sctdisp" role="status" aria-label="打的時間 '+(tb||'還沒打')+'"><b>'+scTkFmt(tb)+'</b><span class="muted">24 小時制，打四個數字：下午 4 點打 1600</span></div><div class="sctkp">'+kk+'</div>'+(x.err?'<p class="cuperr" role="alert">'+esc(x.err)+'</p>':'')+'</div>'+
       (x.ask?'<div class="warning earlyw" role="alert"><b>'+scTkFmt(tb)+' 是凌晨嗎？</b><div class="row"><button class="primary" data-act="itpm">改成下午 '+pmT+'</button><button data-act="itam">是凌晨，沒錯</button></div></div>':'')+
       '<div class="row itbtns"><button data-act="itnone">清除時間</button><button data-act="close">取消</button>'+(x.ask?'':'<button class="primary" data-act="itok">完成</button>')+'</div>';
-  }else if(x.type==='lic'){
-    var lst=licStatus();
-    h='<h2>正式記錄需要授權碼</h2><p class="muted">這個程式目前只在作者同意的賽事試用，正式記錄要有授權碼。請貼在下面；沒有授權碼的話，可以回主畫面「試玩範例比賽」。</p>'+
-      (licInfo&&!lst.ok?'<p class="licbad">目前的授權碼（'+esc(licInfo.n)+'）'+lst.why+'</p>':'')+
-      '<label for="lic-in">授權碼</label><textarea id="lic-in" rows="3" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="貼上 VB1. 開頭的授權碼"></textarea><p id="licmsg" class="muted" role="status"></p>'+
-      '<button class="primary" data-act="licgo">確定</button><button class="ghost" data-act="close">取消</button>';
   }else if(x.type==='imppick'){
     var ip=x.pick,pool=ipkPool(ip.team).concat(x.extra.filter(function(n){return !ipkPool(ip.team).some(function(p){return p.no===n})}).map(function(n){return {no:n,name:'',add:1}})).sort(function(a,b){return a.no-b.no}),nsel=Object.keys(x.sel).length,nlib=Object.keys(x.lib||{}).length;
     h='<h2>選這場出賽的球員</h2><p class="muted">'+esc(ip.name)+'・'+(ip.src==='先前比賽'?'上一場'+(ip.date?'（'+esc(ip.date.slice(5))+'）':''):'名冊')+' '+ipkPool(ip.team).length+' 人。照球隊交的名單點背號，點到的會打勾；自由球員切到「自由球員（L）」再點。隊長之後再指定。</p>'+ipkModeHtml(x,k)+
@@ -7205,7 +7139,7 @@ app.addEventListener('change',function(e){
     if(ptE){render();return}
   }
   if(kind==='info')dispatch('INFO_SET',{field:el.getAttribute('data-field'),value:val});
-  else if(kind==='teamname'){if(!licLocked())dispatch('TEAM_NAME_SET',{team:k,value:val})}
+  else if(kind==='teamname')dispatch('TEAM_NAME_SET',{team:k,value:val});
   else if(kind==='staff')dispatch('STAFF_SET',{team:k,field:el.getAttribute('data-field'),value:val});
   else if(kind==='pname'&&el.getAttribute('data-no')!=='')dispatch('PLAYER_NAME_SET',{team:k,no:Number(el.getAttribute('data-no')),name:val});
   else if(kind==='pnote'&&el.getAttribute('data-no')!=='')dispatch('PLAYER_NOTE_SET',{team:k,no:Number(el.getAttribute('data-no')),note:String(val||'').trim().slice(0,10)});
@@ -7271,7 +7205,6 @@ app.addEventListener('click',function(e){
   var po=(s&&view==='setup'&&ui.page==='play')?pendingOut(s):null;
   var lfb=(s&&view==='setup'&&ui.page==='play'&&!po)?libFront(s):null;
   if(lfb&&['serve','endset'].indexOf(act)>=0){ui.toast={t:'先點閃的 L 換回 '+lfb.no+' 號才能發球',until:Date.now()+3000};render();return}
-  var lro=licRO(act,b,m,s);if(lro){ui.toast={t:lro,until:Date.now()+3500};render();return} // 11/29 試用模式
   if(po&&['serve','replay','point','timeout','toyes','libcell','libback','libout','subopen','subcancel','subclose','swap8','endset','injopen'].indexOf(act)>=0){ui.toast={t:tName(s,po.team)+' '+po.no+' 號要先換下場',until:Date.now()+3000};render();return}
   switch(act){
     case 'new':
@@ -7492,22 +7425,6 @@ app.addEventListener('click',function(e){
     case 'settings': ui.about='settings'; break;
     case 'leavedel': ui.sheet={type:'delmatch',back:ui.sheet}; break;
     case 'aboutclose': ui.about=null; break;
-    case 'licset': var lsi=document.getElementById('lic-in'),lsv=lsi?lsi.value:'',lsm=document.getElementById('licmsg');
-      if(!lsv.trim()){if(lsm)lsm.textContent='請先貼上授權碼';return}
-      if(lsm)lsm.textContent='檢查中…';licVerify(lsv).then(function(p){if(!p){if(lsm)lsm.textContent='這組碼不正確，請確認有沒有貼完整';return}licApply(lsv,p);render();var m2=document.getElementById('licmsg'),st=licStatus();if(m2)m2.textContent=st.ok?'已輸入授權碼：'+p.n:'這組碼'+st.why+'，請跟發碼的人拿新的'});
-      return;
-    case 'licopen': ui.about='about'; setTimeout(function(){var li=document.getElementById('lic-in');if(li){li.scrollIntoView({block:'center'});try{li.focus({preventScroll:true})}catch(e){}}},60); break;
-    case 'liccopy': var lcm=document.getElementById('liccmsg');
-      try{navigator.clipboard.writeText(lic.code).then(function(){if(lcm)lcm.textContent='已複製。打開主畫面的 App →「關於」→ 授權碼，貼上按確定'},function(){if(lcm)lcm.textContent='不能自動複製，請回 LINE 長按那串碼複製'})}catch(e){if(lcm)lcm.textContent='不能自動複製，請回 LINE 長按那串碼複製'}
-      return;
-    case 'liclinkok': licLink=null; break;
-    case 'appshare': var asm=document.getElementById('appmsg');
-      if(navigator.share){navigator.share({title:document.title,text:'排球電子記錄表（用 Safari 或 Chrome 開）',url:appShareUrl()}).catch(function(){})}
-      else{try{navigator.clipboard.writeText(appShareUrl()).then(function(){if(asm)asm.textContent='這台不能直接分享，網址已複製，貼到 LINE 就好'},function(){if(asm)asm.textContent='請長按下面的網址複製'})}catch(e){if(asm)asm.textContent='請長按下面的網址複製'}}
-      return;
-    case 'appcopy': var acm=document.getElementById('appmsg');
-      try{navigator.clipboard.writeText(appShareUrl()).then(function(){if(acm)acm.textContent='網址已複製，貼到 LINE 就好（對方會用外部瀏覽器開）'},function(){if(acm)acm.textContent='請長按下面的網址複製'})}catch(e){if(acm)acm.textContent='請長按下面的網址複製'}
-      return;
     case 'betanotehide': betaNote.hide=true;try{sessionStorage.setItem(KEY+'-betanote','hide')}catch(e){} break;
     case 'helpopen': ui.help={group:helpGroup(s),i:0}; break;
     case 'helpmenu': ui.help={group:null,i:0}; break;
@@ -7637,8 +7554,6 @@ app.addEventListener('click',function(e){
       dispatch('TEAM_IMPORTED',{team:k,snapshot:bookSnap(pick.team),fromName:pick.name});
       ui.sheet=null; ui.pending=null; ui.impAll=false; ui.slot[k]=null; ui.entry[k]=''; ui.msg[k]='';
       break;
-    case 'ldgo': var L=loadMatch(m,s,k),gp=L.pick;if(!gp||t.players.length){ui.sheet={type:'import',team:k};break}
-      ui.pending=null;ui.impAll=false;ui.sheet={type:'imppick',team:k,pick:JSON.parse(JSON.stringify(gp)),sel:{},extra:[]};break;
     case 'itopen': ui.sheet={type:'itime',tbuf:''}; break;
     case 'itk': var xt=ui.sheet;if(xt&&xt.type==='itime'&&scTkOk(xt.tbuf||'',+b.getAttribute('data-v'))){xt.tbuf=(xt.tbuf||'')+b.getAttribute('data-v');xt.err='';xt.ask=false} break;
     case 'itkdel': var xd=ui.sheet;if(xd&&xd.type==='itime'){xd.tbuf=(xd.tbuf||'').slice(0,-1);xd.err='';xd.ask=false} break;
@@ -7648,14 +7563,8 @@ app.addEventListener('click',function(e){
     case 'itpm': var xp=ui.sheet&&ui.sheet.type==='itime'?ui.sheet:null,pmv=earlyPm(xp?scTkFmt(xp.tbuf||''):s.info.time);
       if(pmv){dispatch('INFO_SET',{field:'time',value:pmv});ui.toast={t:'時間改成 '+pmv,until:Date.now()+2500}} if(xp)ui.sheet=null; break;
     case 'itnone': dispatch('INFO_SET',{field:'time',value:''}); ui.sheet=null; break;
-    case 'licgo': var lgi=document.getElementById('lic-in'),lgv=lgi?lgi.value:'',lgm=document.getElementById('licmsg');
-      if(!lgv.trim()){if(lgm)lgm.textContent='請先貼上授權碼';return}
-      if(lgm)lgm.textContent='檢查中…';licVerify(lgv).then(function(p){var mm=current();
-        if(!p){if(lgm)lgm.textContent='這組碼不正確，請確認有沒有貼完整';return}
-        licApply(lgv,p);var st=licStatus();if(!st.ok){if(lgm)lgm.textContent='這組碼（'+p.n+'）'+st.why+'，請跟發碼的人拿新的';return}
-        if(mm){mm.lic={i:p.i,n:p.n};save()}ui.sheet=null;ui.cs=true;ui.toast={t:'已輸入授權碼：'+p.n,until:Date.now()+3500};render()});
-      return;
-    case 'licprac': m.lic={p:1}; save(); ui.sheet=null; ui.cs=true; ui.toast={t:'這場當作練習記錄，記錄表會標「練習」',until:Date.now()+4000}; break;
+    case 'ldgo': var L=loadMatch(m,s,k),gp=L.pick;if(!gp||t.players.length){ui.sheet={type:'import',team:k};break}
+      ui.pending=null;ui.impAll=false;ui.sheet={type:'imppick',team:k,pick:JSON.parse(JSON.stringify(gp)),sel:{},extra:[]};break;
     case 'ipkmode': if(ui.sheet&&ui.sheet.type==='imppick')ui.sheet.mode=b.getAttribute('data-v')==='lib'?'lib':'reg'; break;
     case 'ipktog': var it=ui.sheet,ino=Number(b.getAttribute('data-no'));if(it&&it.type==='imppick'){it.lib=it.lib||{};
       if(it.mode==='lib'){if(it.lib[ino])delete it.lib[ino];else if(Object.keys(it.lib).length<MAX_LIBEROS){delete it.sel[ino];it.lib[ino]=1}else ui.toast={t:'自由球員最多 '+MAX_LIBEROS+' 位',until:Date.now()+3000}}
@@ -7689,15 +7598,14 @@ app.addEventListener('click',function(e){
     case 'startneed': var ns0=firstNeed(s); if(!ns0){ui.cs=true;break} goPage('roster'); ui.sheet={type:'need',team:ns0.team,then:'start'}; break;
     case 'needset': var nth=ui.sheet&&ui.sheet.then; dispatch('CAPTAIN_SET',{team:k,no:no}); var nss=reduce(m.events),nn=firstNeed(nss);
       if(nn){ui.sheet={type:'need',team:nn.team,then:nth};break}
-      ui.sheet=null; if(nth==='toss')goPage('toss'); else if(nth==='start'){goPage('lineup');if(nss.sets[1].locked.t1&&nss.sets[1].locked.t2&&!nss.sets[1].started){if(licNeed(m,nss))ui.sheet={type:'lic'};else ui.cs=true}} break;
+      ui.sheet=null; if(nth==='toss')goPage('toss'); else if(nth==='start'){goPage('lineup');if(nss.sets[1].locked.t1&&nss.sets[1].locked.t2&&!nss.sets[1].started)ui.cs=true} break;
     case 'lu-lock': dispatch('LINEUP_LOCKED',{set:n,team:k}); var ls=reduce(m.events); if(!ls.sets[n].locked[other(k)])ui.luTeam=other(k); ui.sel=null; autoSelect(ls); break;
     case 'lu-unlock': dispatch('LINEUP_UNLOCKED',{set:n,team:k}); ui.sel=null; autoSelect(reduce(m.events)); break;
-    case 'start': if(n===2){dispatch('SET_STARTED',{set:n}); ui.sel=null; ui.page='play'}else if(licNeed(m,s))ui.sheet={type:'lic'};else ui.cs=true; break;
+    case 'start': if(n===2){dispatch('SET_STARTED',{set:n}); ui.sel=null; ui.page='play'}else ui.cs=true; break;
     case 'rmscore': var rc=s.sets[s.setNo],rA=s.sets[1].left||'t1',rk=k||rA,rr=String(s.info.remarks||'').replace(/\s+$/,''); dispatch('INFO_SET',{field:'remarks',value:(rr?rr+'\n':'')+'第 '+s.setNo+' 局 '+(rk===rA?'A 隊':'B 隊')+' '+rc.score[rk]+':'+rc.score[other(rk)]+'，'}); ui.focusRemarks=true; break;
     case 'cs-no': ui.cs=false; ui.csErr=false; ui.csTime=null; ui.csWhy=null; break;
     case 'cswhy': var tw=document.getElementById('cs-time'); if(tw)ui.csTime=tw.value; ui.csWhy=b.getAttribute('data-v'); break;
     case 'cs-yes':
-      if(n===1&&licNeed(m,s)){ui.cs=false;ui.sheet={type:'lic'};break} if(n===1)licMark(m);
       var ti=document.getElementById('cs-time');
       if(ti){if(!ti.value){ui.csErr=true;break}dispatch('INFO_SET',{field:'actual',value:ti.value});if(s.info.time)dispatch('INFO_SET',{field:'lateWhy',value:ui.csWhy||s.info.lateWhy||LATE_WHY[0]})}
       ui.cs=false; ui.csErr=false; ui.csTime=null; ui.csWhy=null; dispatch('SET_STARTED',{set:n}); ui.sel=null; ui.page='play'; break;
@@ -7870,6 +7778,8 @@ app.addEventListener('click',function(e){
     case 'undo': ui.rtab=null; var last=lastUndoable(m); if(last){var ug=last.data&&last.data.grp;ui.toast={t:'已復原：'+(ug?'重新指定自由球員':undoText(s,last)),until:Date.now()+3500}; dispatch('UNDO',{target:last.id}); while(ug){var u2=lastUndoable(m);if(u2&&u2.data&&u2.data.grp===ug)dispatch('UNDO',{target:u2.id});else break} if(last.type==='TIMEOUT')ui.timer=null; if(last.type==='SET_STARTED'){ui.page='lineup';ui.sel=null;ui.luTeam=null}
       var uaf=reduce(m.events),uan=uaf.setNo;if(!uaf.sets[uan].ended&&!setWinner(uaf)&&uaf.info['en'+uan])dispatch('INFO_SET',{field:'en'+uan,value:''})} break;
     case 'swap8': dispatch('SIDES_SWAPPED',{set:n}); break;
+    case 'propok': var pq=propNow(s);if(pq&&pq.id===b.getAttribute('data-v')){propMark(pq.id);if(pq.k==='in')dispatch('LIBERO_IN',{set:n,team:pq.team,lib:pq.lib,idx:pq.idx});else dispatch('LIBERO_OUT',{set:n,team:pq.team});ui.toast={t:'已記入：'+(pq.k==='in'?'自由球員 '+pq.lib+' 號換上 '+pq.no+' 號':pq.no+' 號換回'),until:Date.now()+3000}} break; /* 12/18 觀看端送來的自由球員 */
+    case 'propno': propMark(b.getAttribute('data-v')); break;
     case 'bxgo':
       var bx=ui.sheet,bT2=svTurns(s,bx.set),bv=bT2.map(function(q){return q.v}),bch=[],bbad='';bx.vals={};bx.err=null;
       app.querySelectorAll('.sheet input[data-t]').forEach(function(el){var t2=+el.getAttribute('data-t'),v2=el.value.trim();bx.vals[t2]=v2;if(!/^\d{1,2}$/.test(v2)){bbad=bbad||boxLab(s.sets[bx.set],bT2,t2)+'要填數字。';return}if(+v2!==bT2[t2].v){bv[t2]=+v2;bch.push(t2)}});
@@ -7914,7 +7824,6 @@ app.addEventListener('click',function(e){
   render();
 });
 function commitNumber(k,t){
-  if(licLocked()){var lcm=current(),lcs=lcm&&reduce(lcm.events);if(lcs&&!lcs.sets[1].started){ui.entry[k]='';ui.msg[k]=lcs.info.sample?'範例比賽的球員是固定的':'試用模式不能改名單';return true}}
   var raw=ui.entry[k],sl=ui.slot[k];
   if(raw==='')return true;
   var n=Number(raw),old=sl.no;
@@ -8018,7 +7927,6 @@ document.addEventListener('visibilitychange',function(){if(document.visibilitySt
 })();
 /* 11/29 打開程式時把打完的盃賽比賽背號補進空名冊（照比賽先後） */
 if(sweepBooks())save();
-licInit();
 updStart();
 render();
 })();
