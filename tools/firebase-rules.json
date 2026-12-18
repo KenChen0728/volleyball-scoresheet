@@ -59,6 +59,9 @@
             ".validate": "newData.isBoolean()"
           }
         },
+        "pr": {
+          ".validate": "newData.isString() && newData.val().length <= 200"
+        },
         "$other": {
           ".validate": false
         }

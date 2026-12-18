@@ -539,6 +539,8 @@ button.chip.blank{cursor:pointer}
 .lockline.wprop{display:flex;align-items:center;gap:8px;height:auto;min-height:48px;padding:4px 6px 4px 10px;white-space:normal;line-height:1.25;background:#E8F0F7;color:#12324F;border-radius:10px;font-weight:700}
 .lockline.wprop span{flex:1;min-width:0;text-align:left}.lockline.wprop button{flex:none;min-height:44px;min-width:64px;padding:0 12px}
 .watch .sheet.wmenu button{min-height:52px;font-size:17px}
+.watch .wpend{display:flex;align-items:center;gap:8px;margin:4px 8px;padding:4px 6px 4px 12px;border-radius:10px;background:#E8F0F7;color:#12324F;font-weight:700;font-size:15px}
+.watch .wpend span{flex:1;min-width:0}.watch .wpend button{flex:none;min-height:44px;min-width:64px;padding:0 12px}
 .teampick.picked button{opacity:1;filter:saturate(.2)} /* 12/7 不要淡到看不清楚 */
 .teampick.picked button[aria-pressed="true"]{filter:none}
 .teampick.picked button[aria-pressed="true"]{opacity:1;border-color:var(--ink);box-shadow:0 0 0 2px var(--bg) inset}
@@ -2955,7 +2957,7 @@ resetUi();
 /* 比賽進行中重新開啟時直接回到比賽，其他情況回主畫面 */
 (function(){var m=current();if(!m)return;var s=safeReduce(m);if(!s){db.currentId=null;return}if(s.sets[1].started&&!matchOver(s)){view='setup';ui.page=firstPage(s)}})();
 /* 個人偏好：外觀、是否隱藏安裝提示，不屬於比賽資料 */
-var BUILD='測試版 2026.12.18.2';
+var BUILD='測試版 2026.12.18.3';
 var PREF='volleyball-prefs',prefs={};
 try{prefs=JSON.parse(localStorage.getItem(PREF))||{}}catch(e){}
 function diagText(){
@@ -3616,7 +3618,7 @@ function watchStart(code){
 setInterval(function(){if(view!=='watch'||!wt||wt.state!=='deny'||!fb||Date.now()-(wt.denyAt||0)<8000)return;var code=wt.code;wt.denyAt=Date.now();
   if(wt.off)try{wt.off()}catch(e){}
   wt.off=fb.on('m/'+code,function(v){watchData(code,v)},function(){if(wt&&wt.code===code){wt.state='deny';wt.denyAt=Date.now()}})},2000);
-function watchData(code,v){
+function watchData(code,v){try{wtPrCheck(v)}catch(e){}
   if(!wt||wt.code!==code)return;
   if(!v||typeof v!=='object'){wt.state=wt.s?'gone':'none';wt.s=null;wt.list=null;render();return}
   var list=cloudList(v);
@@ -3720,12 +3722,17 @@ function wtMenuHtml(s){var m=wt&&wt.menu;if(!m||!s)return '';var nm=tName(s,m.te
     (isLib?'':'<button data-act="wmset">'+(cur.indexOf(m.no)>=0?'取消舉球員':'標成舉球員')+'（只在這支手機）</button>')+'<button class="ghost" data-act="wmenux">取消</button></div>'}
 function wtLibSend(m,kind,no){var s=wt&&wt.s;if(!s||!fb||!sy.conn||!wt.code){wt.note='沒有連線，送不出去';wt.noteUntil=Date.now()+4000;return}
   var c=s.sets[s.setNo],p={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),k:kind==='out'?'out':'in',team:m.team,set:s.setNo,rally:c.rally,no:kind==='out'?m.o.out:m.no,lib:kind==='out'?m.no:no};
-  fb.update('m/'+wt.code+'/w/'+fb.uid,{p:JSON.stringify(p)}).then(function(){wt.note='已送到記錄台：'+(p.k==='in'?'自由球員 '+p.lib+' 號換上 '+p.no+' 號':'換回 '+p.no+' 號')+'，等記錄台按「記入」';wt.noteUntil=Date.now()+6000;render()},
+  var ptx=p.k==='in'?'自由球員 '+p.lib+' 號換上 '+p.no+' 號':'換回 '+p.no+' 號';
+  fb.update('m/'+wt.code+'/w/'+fb.uid,{p:JSON.stringify(p)}).then(function(){wt.pend={id:p.id,txt:tName(s,p.team)+' '+ptx,at:Date.now()};wt.note='';render()},
     function(){wt.note='送不出去（記錄台的版本可能還不支援），請口頭告訴記錄台';wt.noteUntil=Date.now()+6000;render()});
   wt.note='送出中…';wt.noteUntil=Date.now()+4000}
 /* 記錄台：還沒處理、而且現在還成立的提案（一次一筆，最舊的先） */
 var PSEEN_KEY=KEY+'-pseen';
 function propSeen(){try{var a=JSON.parse(localStorage.getItem(PSEEN_KEY));return Array.isArray(a)?a:[]}catch(e){return []}}
+/* 12/18 回覆提案 */
+function propReply(id,r){if(fb&&share&&share.made&&!share.lost)fb.update('m/'+share.code,{pr:JSON.stringify({id:String(id).slice(0,20),r:r==='ok'?'ok':'no'})}).catch(function(){})}
+function wtPrCheck(v){if(!wt||!wt.pend)return;if(Date.now()-wt.pend.at>180000){wt.pend=null;return}var pr=null;try{pr=v&&v.pr?JSON.parse(v.pr):null}catch(e){}
+  if(pr&&pr.id===wt.pend.id){wt.note=(pr.r==='ok'?'記錄台已記入：':'記錄台沒記入：')+wt.pend.txt;wt.noteUntil=Date.now()+6000;wt.pend=null}}
 function propMark(id){var a=propSeen().filter(function(x){return x!==id});a.push(id);try{localStorage.setItem(PSEEN_KEY,JSON.stringify(a.slice(-60)))}catch(e){}}
 function propNow(s){if(!share||!share.made||share.lost||share.take||!sy.vw)return null;var m=current();if(!m||share.mid!==m.id)return null;
   var c=s.sets[s.setNo],seen=propSeen(),best=null;if(!c||!c.started||c.ended||c.live||setWinner(s)||matchOver(s))return null;
@@ -3771,6 +3778,7 @@ function watchHtml(){
   var mine=share&&share.lost&&share.code===wt.code;
   var trow=s&&wt.state==='ok'&&(mine||!wtAlive())&&sy.conn&&fb&&!wt.take?'<div class="wtake"><span>'+(mine?'本場原由本機記錄':'記錄台離線。確認無法使用後，可由本機接手。')+'</span><button data-act="'+(mine?'wback':'wtake')+'">'+(mine?'收回記錄':'接手記錄')+'</button></div>':'';
   var note=wt&&wt.note&&Date.now()<wt.noteUntil?'<p class="wnote" role="status">'+esc(wt.note)+'</p>':'';
+  if(wt&&wt.pend)note+='<div class="wpend" role="status"><span>已送出：'+esc(wt.pend.txt)+'，等記錄台確認</span><button data-act="wpcancel">取消</button></div>';
   var tk=wt&&wt.take?'<div class="scrim" data-act="'+(wt.take.busy?'':'wtakeno')+'"></div><div class="sheet" role="dialog" aria-modal="true"><h2>由本機接手記錄？</h2>'+(wt.take.busy?'<p class="syncst wait" role="status">接手中…</p>':
     '<p class="subhint">請於死球時與記錄員確認記錄台已無法使用。</p><ul class="takelist"><li>本機僅有背號，可記錄得分、發球、暫停、替補、自由球員與場上隊長。</li><li>代碼不變，其他觀看裝置將顯示本機的紀錄。</li><li>原記錄台恢復連線時，可收回記錄並合併這段紀錄。</li></ul>'+
     (share&&share.code!==wt.code&&!share.take?'<p class="note">本機原有的分享（代碼 '+esc(share.code)+'）將停止。</p>':'')+(wt.take.err?'<p class="warning" role="alert">'+esc(wt.take.err)+'</p>':'')+
@@ -3808,6 +3816,7 @@ function syncAct(act,b){
     case 'wstay': if(wt)wt.ask=false; return true;
     case 'wremok': if(wt)wt.remind=null; return true;
     case 'wpcell': if(wt&&wt.s){var wc=wt.s.sets[wt.s.setNo],wk=b.getAttribute('data-team'),wpo=Number(b.getAttribute('data-pos')),wno=courtPlayer(wc,wk,wpo);if(wno!=null){var wo=wtLibOpts(wt.s,wk,wpo);if(wo)wt.menu={team:wk,pos:wpo,no:wno,o:wo};else wtSetToggle(wk,wno)}} return true; // 12/7；12/18 自由球員選單
+    case 'wpcancel': if(wt&&wt.pend){wt.pend=null;if(fb&&wt.code)fb.update('m/'+wt.code+'/w/'+fb.uid,{p:null}).catch(function(){});wt.note='已取消，記錄台不會收到';wt.noteUntil=Date.now()+4000} return true;
     case 'wmenux': if(wt)wt.menu=null; return true;
     case 'wmset': if(wt&&wt.menu){var wm=wt.menu;wt.menu=null;wtSetToggle(wm.team,wm.no)} return true;
     case 'wlibp': if(wt&&wt.menu){var wm2=wt.menu;wt.menu=null;wtLibSend(wm2,b.getAttribute('data-v'),Number(b.getAttribute('data-no')))} return true;
@@ -7778,8 +7787,8 @@ app.addEventListener('click',function(e){
     case 'undo': ui.rtab=null; var last=lastUndoable(m); if(last){var ug=last.data&&last.data.grp;ui.toast={t:'已復原：'+(ug?'重新指定自由球員':undoText(s,last)),until:Date.now()+3500}; dispatch('UNDO',{target:last.id}); while(ug){var u2=lastUndoable(m);if(u2&&u2.data&&u2.data.grp===ug)dispatch('UNDO',{target:u2.id});else break} if(last.type==='TIMEOUT')ui.timer=null; if(last.type==='SET_STARTED'){ui.page='lineup';ui.sel=null;ui.luTeam=null}
       var uaf=reduce(m.events),uan=uaf.setNo;if(!uaf.sets[uan].ended&&!setWinner(uaf)&&uaf.info['en'+uan])dispatch('INFO_SET',{field:'en'+uan,value:''})} break;
     case 'swap8': dispatch('SIDES_SWAPPED',{set:n}); break;
-    case 'propok': var pq=propNow(s);if(pq&&pq.id===b.getAttribute('data-v')){propMark(pq.id);if(pq.k==='in')dispatch('LIBERO_IN',{set:n,team:pq.team,lib:pq.lib,idx:pq.idx});else dispatch('LIBERO_OUT',{set:n,team:pq.team});ui.toast={t:'已記入：'+(pq.k==='in'?'自由球員 '+pq.lib+' 號換上 '+pq.no+' 號':pq.no+' 號換回'),until:Date.now()+3000}} break; /* 12/18 觀看端送來的自由球員 */
-    case 'propno': propMark(b.getAttribute('data-v')); break;
+    case 'propok': var pq=propNow(s);if(pq&&pq.id===b.getAttribute('data-v')){propMark(pq.id);propReply(pq.id,'ok');if(pq.k==='in')dispatch('LIBERO_IN',{set:n,team:pq.team,lib:pq.lib,idx:pq.idx});else dispatch('LIBERO_OUT',{set:n,team:pq.team});ui.toast={t:'已記入：'+(pq.k==='in'?'自由球員 '+pq.lib+' 號換上 '+pq.no+' 號':pq.no+' 號換回'),until:Date.now()+3000}} break; /* 12/18 觀看端送來的自由球員 */
+    case 'propno': propMark(b.getAttribute('data-v'));propReply(b.getAttribute('data-v'),'no'); break;
     case 'bxgo':
       var bx=ui.sheet,bT2=svTurns(s,bx.set),bv=bT2.map(function(q){return q.v}),bch=[],bbad='';bx.vals={};bx.err=null;
       app.querySelectorAll('.sheet input[data-t]').forEach(function(el){var t2=+el.getAttribute('data-t'),v2=el.value.trim();bx.vals[t2]=v2;if(!/^\d{1,2}$/.test(v2)){bbad=bbad||boxLab(s.sets[bx.set],bT2,t2)+'要填數字。';return}if(+v2!==bT2[t2].v){bv[t2]=+v2;bch.push(t2)}});
