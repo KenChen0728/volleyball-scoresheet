@@ -537,6 +537,9 @@ button.chip.blank{cursor:pointer}
 .cf small .csno{font-size:1.35em;font-family:var(--num)}
 /* 12/18 觀看端送來的自由球員 */
 .lockline.wprop{display:flex;align-items:center;gap:8px;height:auto;min-height:48px;padding:4px 6px 4px 10px;white-space:normal;line-height:1.25;background:#E8F0F7;color:#12324F;border-radius:10px;font-weight:700}
+.lockline.wapp{background:#FFF1A8;color:#3A2C00;animation:wappline .9s step-end infinite}
+@keyframes wappline{0%{box-shadow:0 0 0 4px #E0A800}50%{box-shadow:0 0 0 1px #C99700}}
+@media (prefers-reduced-motion:reduce){.lockline.wapp{animation:none;box-shadow:0 0 0 3px #E0A800}}
 .lockline.wprop span{flex:1;min-width:0;text-align:left}.lockline.wprop button{flex:none;min-height:44px;min-width:64px;padding:0 12px}
 .sheet.wmenu button{min-height:52px;font-size:17px}
 .watch .wpend{display:flex;align-items:center;gap:8px;margin:4px 8px;padding:4px 6px 4px 12px;border-radius:10px;background:#E8F0F7;color:#12324F;font-weight:700;font-size:15px}
@@ -2965,7 +2968,7 @@ resetUi();
 /* 比賽進行中重新開啟時直接回到比賽，其他情況回主畫面 */
 (function(){var m=current();if(!m)return;var s=safeReduce(m);if(!s){db.currentId=null;return}if(s.sets[1].started&&!matchOver(s)){view='setup';ui.page=firstPage(s)}})();
 /* 個人偏好：外觀、是否隱藏安裝提示，不屬於比賽資料 */
-var BUILD='測試版 2026.12.18.8';
+var BUILD='測試版 2026.12.18.11';
 var PREF='volleyball-prefs',prefs={};
 try{prefs=JSON.parse(localStorage.getItem(PREF))||{}}catch(e){}
 function diagText(){
@@ -3744,7 +3747,7 @@ function wtMenuHtml(s){var m=wt&&wt.menu;if(!m||!s)return '';var nm=tName(s,m.te
 function wtLibSend(m,kind,no){var s=wt&&wt.s;if(!s||!fb||!sy.conn||!wt.code){wt.note='沒有連線，送不出去';wt.noteUntil=Date.now()+4000;return}
   var c=s.sets[s.setNo],p={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),k:kind==='out'?'out':'in',team:m.team,set:s.setNo,rally:c.rally,no:kind==='out'?m.o.out:m.no,lib:kind==='out'?m.no:no};
   var ptx=p.k==='in'?'自由球員 '+p.lib+' 號換上 '+p.no+' 號':'換回 '+p.no+' 號';
-  fb.update('m/'+wt.code+'/w/'+fb.uid,{p:JSON.stringify(p)}).then(function(){wt.pend={id:p.id,txt:tName(s,p.team)+' '+ptx,at:Date.now()};wt.note='';render()},
+  fb.update('m/'+wt.code+'/w/'+fb.uid,{p:JSON.stringify(p)}).then(function(){wt.pend={id:p.id,txt:tName(s,p.team)+' '+ptx,at:Date.now()};wt.lov={id:p.id,k:p.k,team:p.team,set:p.set,no:p.no,lib:p.lib};wt.note='';render()},
     function(){wt.note='送不出去（記錄台的版本可能還不支援），請口頭告訴記錄台';wt.noteUntil=Date.now()+6000;render()});
   wt.note='送出中…';wt.noteUntil=Date.now()+4000}
 /* 記錄台：還沒處理、而且現在還成立的提案（一次一筆，最舊的先） */
@@ -3752,8 +3755,15 @@ var PSEEN_KEY=KEY+'-pseen';
 function propSeen(){try{var a=JSON.parse(localStorage.getItem(PSEEN_KEY));return Array.isArray(a)?a:[]}catch(e){return []}}
 /* 12/18 回覆提案 */
 function propReply(id,r){if(fb&&share&&share.made&&!share.lost)fb.update('m/'+share.code,{pr:JSON.stringify({id:String(id).slice(0,20),r:r==='ok'?'ok':'no'})}).catch(function(){})}
-function wtPrCheck(v){if(!wt||!wt.pend)return;if(Date.now()-wt.pend.at>180000){wt.pend=null;return}var pr=null;try{pr=v&&v.pr?JSON.parse(v.pr):null}catch(e){}
-  if(pr&&pr.id===wt.pend.id){wt.note=(pr.r==='ok'?'記錄台已記入：':'記錄台沒記入：')+wt.pend.txt;wt.noteUntil=Date.now()+6000;wt.pend=null}}
+function wtPrCheck(v){if(wt&&!wt.pend&&wt.done){var pr0=null;try{pr0=v&&v.pr?JSON.parse(v.pr):null}catch(e){}
+    if(pr0&&pr0.id===wt.done.id&&pr0.r!=='ok'){wt.note='記錄台按了不記，已換回：'+wt.done.txt;wt.noteUntil=Date.now()+6000;wt.done=null;wt.lov=null}}
+  if(!wt||!wt.pend)return;if(Date.now()-wt.pend.at>180000){wt.pend=null;return}var pr=null;try{pr=v&&v.pr?JSON.parse(v.pr):null}catch(e){}
+  if(pr&&pr.id===wt.pend.id&&wt.lov&&wt.lov.id===pr.id&&pr.r!=='ok')wt.lov=null; /* 12/18 不記：換回來 */
+  if(pr&&pr.id===wt.pend.id){wt.note=(pr.r==='ok'?'記錄台已記入：':'記錄台沒記入：')+wt.pend.txt;wt.noteUntil=Date.now()+6000;wt.done=pr.r==='ok'?{id:wt.pend.id,txt:wt.pend.txt}:null;wt.pend=null}}
+var propAutoId=null;
+function wappNow(s){var w=ui.wapp;if(!w)return null;var m=current();if(!m||w.set!==s.setNo){ui.wapp=null;return null}
+  if(w.k==='set'){if(Date.now()-w.at>60000){ui.wapp=null;return null}return w}
+  var le=lastUndoable(m);if(!le||le.id!==w.ev){ui.wapp=null;return null}return w}
 function propMark(id){var a=propSeen().filter(function(x){return x!==id});a.push(id);try{localStorage.setItem(PSEEN_KEY,JSON.stringify(a.slice(-60)))}catch(e){}}
 function propNow(s){if(!share||!share.made||share.lost||share.take||!sy.vw)return null;var m=current();if(!m||share.mid!==m.id)return null;
   var c=s.sets[s.setNo],seen=propSeen(),best=null;if(!c||!c.started||c.ended||c.live||setWinner(s)||matchOver(s))return null;
@@ -3772,7 +3782,17 @@ function wtStrip(s,k,mir){var h=libStrip(s,k,mir,true),ls=wt&&wt.lsel;
   if(ls&&ls.team===k)h=h.replace('class="lc '+k+'" data-act="wlcell" data-team="'+k+'" data-no="'+ls.no+'"','class="lc '+k+' sel" data-act="wlcell" data-team="'+k+'" data-no="'+ls.no+'"');
   return h}
 /* 先點了自由球員格：借記錄台的 ui.lib 畫出閃的格子（其他格不能點），畫完還原 */
-function watchBoard(s){var u0=ui.lib;ui.lib=wt&&wt.lsel||null;try{return watchBoard0(s)}finally{ui.lib=u0}}
+/* 12/18 觀看端先換：wt.lov＝送出還沒回覆的自由球員上下，畫面先照換（只在這支手機） */
+function wtLibOverlay(s){var o=wt&&wt.lov;if(!o)return s;var c=s.sets[s.setNo];
+  if(!c||o.set!==s.setNo||!c.started||c.ended){wt.lov=null;return s}
+  var cur=c.cur[o.team].slice(),k=o.team,lo=null;
+  if(o.k==='in'){var ix=cur.indexOf(o.no);if(c.libOut[k]||ix<0||cur.indexOf(o.lib)>=0){wt.lov=null;return s} // 記錄台已經換了或狀況變了
+    var pos=-1;for(var p=0;p<6;p++)if(courtIdx(c,k,p)===ix)pos=p;if([0,4,5].indexOf(pos)<0){wt.lov=null;return s}
+    cur[ix]=o.lib;lo={no:o.no,idx:ix}}
+  else{var li=cur.indexOf(o.lib);if(!c.libOut[k]||li<0){wt.lov=null;return s}cur[li]=c.libOut[k].no;lo=null}
+  var c2=Object.assign({},c,{cur:Object.assign({},c.cur),libOut:Object.assign({},c.libOut)});c2.cur[k]=cur;c2.libOut[k]=lo;
+  var sets=Object.assign({},s.sets);sets[s.setNo]=c2;return Object.assign({},s,{sets:sets})}
+function watchBoard(s){s=wtLibOverlay(s);var u0=ui.lib;ui.lib=wt&&wt.lsel||null;try{return watchBoard0(s)}finally{ui.lib=u0}}
 function watchBoard0(s){s=wtSetters(s);
   var n=s.setNo,c=s.sets[n],over=matchOver(s),win=!over&&setWinner(s),sw=setsWon(s),r1=wtR1();
   var base=c.left||s.sets[1].left||'t1',L=r1?other(base):base,R=other(L);
@@ -3858,7 +3878,7 @@ function syncAct(act,b){
       if(bc&&bc.libOut[bk]){var bp=-1;for(var bi=0;bi<6;bi++)if(courtPlayer(bc,bk,bi)===bno)bp=bi;var bw=bp>=0?wtLibWhy(wt.s,bk,bp):'找不到場上的自由球員';
         if(bw){wt.note=bw;wt.noteUntil=Date.now()+4000}else wtLibSend({team:bk,pos:bp,no:bno,o:{ins:[],out:bc.libOut[bk].no}},'out',bno)}} return true;
     case 'wnoop': return true; // 12/7；12/18 自由球員選單
-    case 'wpcancel': if(wt&&wt.pend){wt.pend=null;if(fb&&wt.code)fb.update('m/'+wt.code+'/w/'+fb.uid,{p:null}).catch(function(){});wt.note='已取消，記錄台不會收到';wt.noteUntil=Date.now()+4000} return true;
+    case 'wpcancel': if(wt&&wt.pend){wt.pend=null;wt.lov=null;if(fb&&wt.code)fb.update('m/'+wt.code+'/w/'+fb.uid,{p:null}).catch(function(){});wt.note='已取消，記錄台不會收到';wt.noteUntil=Date.now()+4000} return true;
     case 'wmenux': if(wt)wt.menu=null; return true;
     case 'wmset': if(wt&&wt.menu){var wm=wt.menu;wt.menu=null;wtSetToggle(wm.team,wm.no)} return true;
     case 'wlibp': if(wt&&wt.menu){var wm2=wt.menu;wt.menu=null;wtLibSend(wm2,b.getAttribute('data-v'),Number(b.getAttribute('data-no')))} return true;
@@ -6530,7 +6550,11 @@ function playHtml(s){
   var lock='<div class="muted lockline'+(ui.toast&&Date.now()<ui.toast.until?' toast':lfr||(capMiss&&!c.live)?' toast lfr':' hint')+'">'+esc(lockT)+'</div>';
   if(ui.lib)lock='<div class="subhint libhint '+ui.lib.team+'">點後排要換下的球員</div>';
   var pp=!ui.lib&&!ui.sub&&!lfr?propNow(s):null; /* 12/18 觀看端送來的自由球員：提示列換成提案＋記入／不記 */
-  if(pp)lock='<div class="lockline wprop '+pp.team+'" role="alert"><span><b>'+esc(pp.who)+'</b>：'+esc(tName(s,pp.team))+' '+(pp.k==='set'?(pp.on?'標 '+pp.no+' 號為舉球員':'取消 '+pp.no+' 號舉球員'):pp.k==='in'?'自由球員 '+pp.lib+' 號換上 '+pp.no+' 號':'自由球員 '+pp.lib+' 號換回 '+pp.no+' 號')+'</span><button class="go" data-act="propok" data-v="'+esc(pp.id)+'">記入</button><button data-act="propno" data-v="'+esc(pp.id)+'">不記</button></div>';
+  /* 12/18 直接記入 */
+  if(pp&&propAutoId!==pp.id){propAutoId=pp.id;var ppid=pp.id;setTimeout(function(){var hb=document.createElement('button');hb.setAttribute('data-act','propok');hb.setAttribute('data-v',ppid);hb.style.display='none';app.appendChild(hb);hb.click();hb.remove();render()},0)}
+  var wa=!ui.lib&&!ui.sub?wappNow(s):null;
+  if(wa)lock='<div class="lockline wprop wapp '+wa.team+'" role="alert"><span><b>'+esc(wa.who)+'</b> 已換：'+esc(tName(s,wa.team))+' '+esc(wa.txt)+'</span><button class="go" data-act="wappok">知道了</button><button data-act="wappno">不記</button></div>';
+  else if(pp)lock='<div class="lockline wprop '+pp.team+'" role="alert"><span><b>'+esc(pp.who)+'</b>：'+esc(tName(s,pp.team))+' '+(pp.k==='set'?(pp.on?'標 '+pp.no+' 號為舉球員':'取消 '+pp.no+' 號舉球員'):pp.k==='in'?'自由球員 '+pp.lib+' 號換上 '+pp.no+' 號':'自由球員 '+pp.lib+' 號換回 '+pp.no+' 號')+'</span><button class="go" data-act="propok" data-v="'+esc(pp.id)+'">記入</button><button data-act="propno" data-v="'+esc(pp.id)+'">不記</button></div>';
   if(false)[L,R].forEach(function(k){if(actingCap(c,s.teams[k],k)===null)warn+='<button class="warnbtn" data-act="gcappick" data-team="'+k+'">'+esc(tName(s,k))+' 請指定場上隊長</button>'});
   if(warn)warn='<div class="warnrow">'+warn+'</div>';
   var foot='<div class="foot">'+main+'</div>';
@@ -7829,7 +7853,12 @@ app.addEventListener('click',function(e){
     case 'undo': ui.rtab=null; var last=lastUndoable(m); if(last){var ug=last.data&&last.data.grp;ui.toast={t:'已復原：'+(ug?'重新指定自由球員':undoText(s,last)),until:Date.now()+3500}; dispatch('UNDO',{target:last.id}); while(ug){var u2=lastUndoable(m);if(u2&&u2.data&&u2.data.grp===ug)dispatch('UNDO',{target:u2.id});else break} if(last.type==='TIMEOUT')ui.timer=null; if(last.type==='SET_STARTED'){ui.page='lineup';ui.sel=null;ui.luTeam=null}
       var uaf=reduce(m.events),uan=uaf.setNo;if(!uaf.sets[uan].ended&&!setWinner(uaf)&&uaf.info['en'+uan])dispatch('INFO_SET',{field:'en'+uan,value:''})} break;
     case 'swap8': dispatch('SIDES_SWAPPED',{set:n}); break;
-    case 'propok': var pq=propNow(s);if(pq&&pq.id===b.getAttribute('data-v')){propMark(pq.id);propReply(pq.id,'ok');if(pq.k==='set'){dispatch('SETTER_SET',{set:n,team:pq.team,no:pq.no,on:!!pq.on});ui.toast={t:'已記入：'+tName(s,pq.team)+' '+pq.no+' 號舉球員'+(pq.on?'':'取消'),until:Date.now()+3000};break}if(pq.k==='in')dispatch('LIBERO_IN',{set:n,team:pq.team,lib:pq.lib,idx:pq.idx});else dispatch('LIBERO_OUT',{set:n,team:pq.team});ui.toast={t:'已記入：'+(pq.k==='in'?'自由球員 '+pq.lib+' 號換上 '+pq.no+' 號':pq.no+' 號換回'),until:Date.now()+3000}} break; /* 12/18 觀看端送來的自由球員 */
+    case 'propok': var pq=propNow(s);if(pq&&pq.id===b.getAttribute('data-v')){propMark(pq.id);propReply(pq.id,'ok');setTimeout(function(){var mm=current(),le=mm&&mm.events[mm.events.length-1];
+      ui.wapp={id:pq.id,who:pq.who,team:pq.team,k:pq.k,no:pq.no,on:!!pq.on,set:n,ev:le&&le.id,at:Date.now(),txt:pq.k==='set'?(pq.on?pq.no+' 號為舉球員':'取消 '+pq.no+' 號舉球員'):pq.k==='in'?'自由球員 '+pq.lib+' 號換上 '+pq.no+' 號':'自由球員 '+pq.lib+' 號換回 '+pq.no+' 號'};ui.toast=null;render()},0);if(pq.k==='set'){dispatch('SETTER_SET',{set:n,team:pq.team,no:pq.no,on:!!pq.on});ui.toast={t:'已記入：'+tName(s,pq.team)+' '+pq.no+' 號舉球員'+(pq.on?'':'取消'),until:Date.now()+3000};break}if(pq.k==='in')dispatch('LIBERO_IN',{set:n,team:pq.team,lib:pq.lib,idx:pq.idx});else dispatch('LIBERO_OUT',{set:n,team:pq.team});ui.toast={t:'已記入：'+(pq.k==='in'?'自由球員 '+pq.lib+' 號換上 '+pq.no+' 號':pq.no+' 號換回'),until:Date.now()+3000}} break; /* 12/18 觀看端送來的自由球員 */
+    case 'wappok': ui.wapp=null; break;
+    case 'wappno': var wq=wappNow(s);ui.wapp=null;if(wq){propReply(wq.id,'no');
+      if(wq.k==='set')dispatch('SETTER_SET',{set:wq.set,team:wq.team,no:wq.no,on:!wq.on});else dispatch('UNDO',{target:wq.ev});
+      ui.toast={t:'已換回：'+tName(s,wq.team)+' '+wq.txt,until:Date.now()+3500}} break;
     case 'propno': propMark(b.getAttribute('data-v'));propReply(b.getAttribute('data-v'),'no'); break;
     case 'bxgo':
       var bx=ui.sheet,bT2=svTurns(s,bx.set),bv=bT2.map(function(q){return q.v}),bch=[],bbad='';bx.vals={};bx.err=null;
