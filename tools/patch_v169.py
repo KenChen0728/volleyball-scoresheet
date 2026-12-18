@@ -26,7 +26,7 @@ one("""  var note=wt&&wt.note&&Date.now()<wt.noteUntil?'<p class="wnote" role="s
   if(wt&&wt.pend)note+='<div class="wpend" role="status"><span>已送出：'+esc(wt.pend.txt)+'，等記錄台確認</span><button data-act="wpcancel">取消</button></div>';""")
 one("""    case 'wmenux':""","""    case 'wpcancel': if(wt&&wt.pend){wt.pend=null;if(fb&&wt.code)fb.update('m/'+wt.code+'/w/'+fb.uid,{p:null}).catch(function(){});wt.note='已取消，記錄台不會收到';wt.noteUntil=Date.now()+4000} return true;
     case 'wmenux':""")
-one(""".watch .sheet.wmenu button{min-height:52px;font-size:17px}""",""".watch .sheet.wmenu button{min-height:52px;font-size:17px}
+one(""".sheet.wmenu button{min-height:52px;font-size:17px}""",""".sheet.wmenu button{min-height:52px;font-size:17px}
 .watch .wpend{display:flex;align-items:center;gap:8px;margin:4px 8px;padding:4px 6px 4px 12px;border-radius:10px;background:#E8F0F7;color:#12324F;font-weight:700;font-size:15px}
 .watch .wpend span{flex:1;min-width:0}.watch .wpend button{flex:none;min-height:44px;min-width:64px;padding:0 12px}""")
 open(SRC,'w',encoding='utf8').write(s);print('v169 ok')

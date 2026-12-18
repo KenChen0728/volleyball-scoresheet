@@ -73,5 +73,5 @@ one(""".cf small .csno{font-size:1.35em;font-family:var(--num)}""",""".cf small 
 /* 12/18 觀看端送來的自由球員 */
 .lockline.wprop{display:flex;align-items:center;gap:8px;height:auto;min-height:48px;padding:4px 6px 4px 10px;white-space:normal;line-height:1.25;background:#E8F0F7;color:#12324F;border-radius:10px;font-weight:700}
 .lockline.wprop span{flex:1;min-width:0;text-align:left}.lockline.wprop button{flex:none;min-height:44px;min-width:64px;padding:0 12px}
-.watch .sheet.wmenu button{min-height:52px;font-size:17px}""")
+.sheet.wmenu button{min-height:52px;font-size:17px}""")
 open(SRC,'w',encoding='utf8').write(s);print('v168 ok')
