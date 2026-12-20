@@ -1,0 +1,2 @@
+  prod:{cfg:{apiKey:'AIzaSyD8bEaESPE2Ecu4jpyEtGFiim5Vgl1ksf4',authDomain:'volleyball-scoresheet-71eb3.firebaseapp.com',databaseURL:'https://volleyball-scoresheet-71eb3-default-rtdb.asia-southeast1.firebasedatabase.app',projectId:'volleyball-scoresheet-71eb3',storageBucket:'volleyball-scoresheet-71eb3.firebasestorage.app',messagingSenderId:'806475506419',appId:'1:806475506419:web:fc57fabb0661a9bf4a0d86'},
+    pub:{"kty":"EC","crv":"P-256","x":"HUuQlxPdwa7uSMreOcJX32XLKOfRohLH5bAqh5_2zXA","y":"l6GVFaPxbeMF6KS4YWX6EbUZcjeI1zSI1Yc7MXwsDn8"}},
