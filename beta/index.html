@@ -3957,6 +3957,8 @@ html.v2band .statusband,html.v2band .footband{display:none!important}
 html.v2band #app{position:fixed!important;top:var(--bt);bottom:calc(var(--bb) - var(--vgap,0px))!important;left:var(--bl);right:var(--br);height:auto!important;max-width:none;margin:0;transform:translateZ(0);overflow:hidden!important;z-index:1}
 /* 12/22 Ken 截圖：直拿「橫向全螢幕」記錄表原本照整個螢幕的高寬轉 90°，收進安全帶後上下被切掉 → 改照安全帶裡的大小轉（cqh／cqw＝全螢幕框的高、寬） */
 html.v2band #app .fsv{container-type:size}
+/* 12/22 新檢查抓到：「有新版本」提示列放在 App 外面、照狀態列算位置，收進安全帶後跑到紅線上面（瀏海那一段）→ 改照安全帶上緣 */
+html.v2band .updbar{top:calc(var(--bt,0px) + 8px)!important}
 /* 12/22 新檢查抓到：手機橫放、平板的資料夾「積分」頁，組別按鈕列被壓扁成 8px（內容區是直向 flex、高度不夠就把子項壓扁）→ 子項不壓扁，內容多就捲動 */
 html.v2band #app>:is(.v2h,.v2r,.v2f)>:is(.v2-body,.v2r-body,.v2f-body)>*{flex-shrink:0}
 @media (orientation:portrait){html.v2band #app .fsin{width:100cqh!important;height:100cqw!important}}
@@ -5470,7 +5472,7 @@ resetUi();
 /* 比賽進行中重新開啟時直接回到比賽，其他情況回主畫面 */
 (function(){var m=current();if(!m)return;var s=safeReduce(m);if(!s){db.currentId=null;return}if(s.sets[1].started&&!matchOver(s)){view='setup';ui.page=firstPage(s)}})();
 /* 個人偏好：外觀、是否隱藏安裝提示，不屬於比賽資料 */
-var BUILD='測試版 2026.12.21.16';
+var BUILD='測試版 2026.12.21.17';
 var PREF='volleyball-prefs',prefs={};
 try{prefs=JSON.parse(localStorage.getItem(PREF))||{}}catch(e){}
 function diagText(){
