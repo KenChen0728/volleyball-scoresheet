@@ -4180,6 +4180,13 @@ html.v2band #app .bar:has(+.shell main.vbm-match){background:transparent}
  html.v2band #app main.page.vbm-match .strips .strip.nocap .ls{min-height:48px}
  #app main.vbm-match .strips .strip.nocap .lc:not(.outp)>b,html.v2band #app main.page.vbm-match .strips .strip.nocap .lc:not(.outp)>b{font-size:30px}
 }
+/* 12/21 Ken：大螢幕（電腦、平板橫放）字跟著畫面變大。暫停、替補改一行「暫停 1/2」，字才放得大；場上背號放大 */
+@media (orientation:landscape) and (min-width:900px) and (min-height:600px){
+ #app main.page.vbm-match .tg button{flex-direction:row;align-items:baseline;justify-content:center;gap:.35em;min-height:clamp(54px,7vh,76px);padding:4px 8px}
+ #app main.page.vbm-match .tg button .vbm-countlabel{font-size:clamp(18px,2.9vh,30px);font-weight:800}
+ #app main.page.vbm-match .tg button .vbm-count{font-size:clamp(24px,3.9vh,40px)}
+ #app main.page.vbm-match .pcourt .pc b{font-size:clamp(46px,8.6vh,92px)}
+}
 </style>
 <!-- v2:match:end -->
 <!-- v2:icons:start -->
@@ -5161,7 +5168,7 @@ resetUi();
 /* 比賽進行中重新開啟時直接回到比賽，其他情況回主畫面 */
 (function(){var m=current();if(!m)return;var s=safeReduce(m);if(!s){db.currentId=null;return}if(s.sets[1].started&&!matchOver(s)){view='setup';ui.page=firstPage(s)}})();
 /* 個人偏好：外觀、是否隱藏安裝提示，不屬於比賽資料 */
-var BUILD='測試版 2026.12.21.4';
+var BUILD='測試版 2026.12.21.6';
 var PREF='volleyball-prefs',prefs={};
 try{prefs=JSON.parse(localStorage.getItem(PREF))||{}}catch(e){}
 function diagText(){
