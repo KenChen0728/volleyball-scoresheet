@@ -3481,8 +3481,8 @@ function mascot(root){var m=root.querySelector('.v2-mascot');if(!m)return;var bd
    if(t>=END[n]){cur=null;if(xs){P.x=x0+dx;m.classList.remove('xnet')}if(!keep){rx=0;img.style.transform='';img.style.transformOrigin='';img.src=MASCOT.idle;m.classList.remove('fly');setPos();shade(-P.y);busy=0}if(done)done();return}
    me.raf=requestAnimationFrame(step)}
   me.raf=requestAnimationFrame(step)}
- var nextPerf=performance.now()+(MS.greeted?12000+Math.random()*13000:1200),lastAct=performance.now();
- function later(){nextPerf=performance.now()+12000+Math.random()*13000}
+ var nextPerf=performance.now()+(MS.greeted?6000+Math.random()*6000:1200),lastAct=performance.now();
+ function later(){nextPerf=performance.now()+6000+Math.random()*6000} /* 12/22 Ken：表演間隔再短一點（原 12～25 秒 → 6～12 秒） */
  function perform(){var q=g(),l=lim(),pick;
   if(MS.happy){MS.happy=0;pick='K'}else if(!MS.greeted){pick='I'}
   else{var c=['L','L','I'];if(on&&l.maxX-P.x>=1.1*q.D&&P.y===0)c.push('M','M');if(q.on&&!q.hint&&q.far>2*q.D&&(Math.abs(P.x)<.3*q.D||Math.abs(P.x-q.far)<.3*q.D))c.push('hop','hop','roll','roll'); /* 12/22 Ken：球場兩邊跳來跳去、從網子底下滾到對面（站在兩個站位上才播） */c=c.filter(function(x){return x!==last});pick=c[Math.floor(Math.random()*c.length)]}
@@ -5465,7 +5465,7 @@ resetUi();
 /* 比賽進行中重新開啟時直接回到比賽，其他情況回主畫面 */
 (function(){var m=current();if(!m)return;var s=safeReduce(m);if(!s){db.currentId=null;return}if(s.sets[1].started&&!matchOver(s)){view='setup';ui.page=firstPage(s)}})();
 /* 個人偏好：外觀、是否隱藏安裝提示，不屬於比賽資料 */
-var BUILD='測試版 2026.12.21.14';
+var BUILD='測試版 2026.12.21.15';
 var PREF='volleyball-prefs',prefs={};
 try{prefs=JSON.parse(localStorage.getItem(PREF))||{}}catch(e){}
 function diagText(){
