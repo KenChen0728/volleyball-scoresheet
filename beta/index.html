@@ -5157,7 +5157,7 @@ resetUi();
 /* 比賽進行中重新開啟時直接回到比賽，其他情況回主畫面 */
 (function(){var m=current();if(!m)return;var s=safeReduce(m);if(!s){db.currentId=null;return}if(s.sets[1].started&&!matchOver(s)){view='setup';ui.page=firstPage(s)}})();
 /* 個人偏好：外觀、是否隱藏安裝提示，不屬於比賽資料 */
-var BUILD='測試版 2026.12.21.2';
+var BUILD='測試版 2026.12.21.3';
 var PREF='volleyball-prefs',prefs={};
 try{prefs=JSON.parse(localStorage.getItem(PREF))||{}}catch(e){}
 function diagText(){
@@ -8801,7 +8801,11 @@ function bo5Todo(w,h){var f=Math.max(9,Math.min(w,h)/14);return '<svg xmlns="htt
 var UVL_NEW=false,UVL_T=null,uvlErr='',uvlWarn=[];
 function uvlNewOk(){return VB_V2&&typeof UVLPaper!=='undefined'&&!!UVLPaper.build}
 function uvlOverHtml(s){if(!UVL_NEW)return '';if(!uvlGptSvg(s))return '<p class="warn uvlover" role="status">新版草稿無法產生，匯出將使用目前版。請核對紙本內容。</p>';var w=uvlWarn;if(!w.length)return '';var details=w.slice(0,4).join('、')+(w.length>4?' 等 '+w.length+' 項':'');return '<p class="warn uvlover" role="status">新版紙本有 '+w.length+' 項內容可能未完整呈現。請以 App 比賽紀錄核對，必要時於紙本記事欄補記。<br>'+esc(details)+'</p>'} // 同時檢查投影及實際 renderer 警告；每次依當前比賽重新計算
-function uvlGptSvg(s){uvlWarn=[];uvlErr='';try{if(!UVL_T)UVL_T=UVLPaper.build();var u=uvlValues(s),r=UVLPaper.render(UVL_T,u.values,u.marks);uvlWarn=u.warnings.concat(r&&r.warnings||[]);return r&&/^<svg/.test(r.svg)?r.svg:null}catch(e){uvlErr=String(e&&e.message||e);return null}}
+function uvlGptSvg(s){uvlWarn=[];uvlErr='';try{if(!UVL_T)UVL_T=UVLPaper.build();var u=uvlValues(s),r=UVLPaper.render(UVL_T,u.values,u.marks);uvlWarn=u.warnings.concat(r&&r.warnings||[]);return r&&/^<svg/.test(r.svg)?uvlPage(r.svg):null}catch(e){uvlErr=String(e&&e.message||e);return null}}
+/* 12/21 Ken：記錄表上下左右要留白。照紙本 A 系列橫式比例（1:1.414）四周加白邊，左右 40、上下約 23；下方白邊放版權小字（和協會表一樣） */
+function uvlPage(svg){var W=1400,H=1000,px=40,PW=W+2*px,PH=Math.round(PW/Math.SQRT2*10)/10,py=(PH-H)/2;
+  var st='<text x="'+(W)+'" y="'+(H+py*0.62)+'" font-size="10" fill="#888" text-anchor="end" font-family="Arial, Noto Sans TC, sans-serif">排球電子記錄表 © 2026 Ken Chen　'+esc(new Date().toLocaleString('zh-TW',{hour12:false}))+'</text>';
+  return svg.replace(/^<svg([^>]*?)viewBox="0 0 1400 1000" width="1400" height="1000"([^>]*)>/,function(m,a1,a2){return '<svg'+a1+'viewBox="'+(-px)+' '+(-py)+' '+PW+' '+PH+'" width="'+PW+'" height="'+PH+'"'+a2+'><rect x="'+(-px)+'" y="'+(-py)+'" width="'+PW+'" height="'+PH+'" fill="#fff"/>'}).replace(/<\/svg>\s*$/,st+'</svg>')}
 function uvlValues(s){
   var v={},mk={},I=s.info,T1=sheetTeams(s,1),A=T1.A,B=other(A),mo=matchOver(s),warn=[]; // mk：記號（✓、局末圈、剩下分數 X、最後一分粗線、換場前直線），欄位 id 等 ChatGPT 定，先用結構給
   function put(id,x){if(x!=null&&x!=='')v[id]=x}
