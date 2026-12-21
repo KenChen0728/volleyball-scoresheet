@@ -32,4 +32,6 @@ fb=re.search(r"var FB_CFG=(\{[^}]*\})",o).group(1)
 for k in ('apiKey','projectId','databaseURL','appId','authDomain'):
     a=re.search(k+r":'([^']+)'",s); b=re.search(k+r":'([^']+)'",fb)
     assert a and b and a.group(1)==b.group(1),('正式設定對不上',k)
+s2=open(os.path.join(R,'beta','index.html'),encoding='utf8').read()
+if 'icons/icon2-512.png' in s2:open(os.path.join(R,'beta','index.html'),'w',encoding='utf8').write(s2.replace('volleyball-scoresheet/icons/icon2-512.png','volleyball-scoresheet/icons/v2-test/icon-512.png')) # 12/21 Ken：測試版用深色圖示
 print('beta ok 測試版',ver,len(s)//1024,'KB')
