@@ -4915,7 +4915,7 @@ function licPrac(m){return !!(m&&m.lic&&m.lic.p)}
 function licMark(m){if(!licOn()||!m||m.lic)return;var st=licStatus();if(st.ok){m.lic={i:licInfo.i,n:licInfo.n};save()}}
 function licApply(code,p){if(impUnsure)return;lic.code=String(code).replace(/\s+/g,'');licInfo=p;licSave();licSync()}
 /* 連網：讀總開關（簽章對才算，比快取舊的不要）；有碼就回報這台在用，順便拿伺服器時間 */
-function licSync(){if(impUnsure||typeof fetch!=='function'||navigator.onLine===false)return;var db0=licDB();if(!db0)return;
+function licSync(){if(!licOn()||impUnsure||typeof fetch!=='function'||navigator.onLine===false)return;var db0=licDB();if(!db0)return;
   fetch(db0+'/lic/cfg.json',{cache:'no-store'}).then(function(r){if(impUnsure)return null;return r.ok?r.json():null}).then(function(c){if(impUnsure||!c||!c.d||!c.s)return null;return licCheck(c.d,c.s)}).then(function(o){
     if(impUnsure||!o||typeof o.at!=='number')return; /* 12/12 A2-3：停止後回來的結果一律不用 */
     if(lic.cfg&&(lic.cfg.at||0)>o.at)return; // 比手上舊的總開關設定不用（不能讓舊的覆蓋新的撤銷或開關）
@@ -4928,11 +4928,11 @@ function licSync(){if(impUnsure||typeof fetch!=='function'||navigator.onLine===f
 function licInit(){
   var q=null;try{q=new URLSearchParams(location.search).get('lic')}catch(e){}
   if(q){try{var u=new URL(location.href);u.searchParams.delete('lic');u.searchParams.delete('openExternalBrowser');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash)}catch(e){}
-    licVerify(q).then(function(p){if(impUnsure)return;if(p){licApply(q,p);if(!isStandalone())licLink=q;else homeNote={t:'已輸入授權碼：'+p.n+'，可以用到 '+licDate(p.e),until:Date.now()+6000}}else homeNote={t:'連結裡的授權碼不正確，請跟發碼的人再拿一次',until:Date.now()+6000};render()})}
+    licVerify(q).then(function(p){if(impUnsure||!licOn())return;if(p){licApply(q,p);if(!isStandalone())licLink=q;else homeNote={t:'已輸入授權碼：'+p.n+'，可以用到 '+licDate(p.e),until:Date.now()+6000}}else homeNote={t:'連結裡的授權碼不正確，請跟發碼的人再拿一次',until:Date.now()+6000};render()})}
   if(lic.code){var lc0=lic.code;licVerify(lc0).then(function(p){if(impUnsure||lic.code!==lc0)return;licInfo=p;if(p)licSync();if(view==='home')render()})}
   licSync();window.addEventListener('online',licSync);
 }
-function licHomeHtml(){var st=licStatus();
+function licHomeHtml(){if(!licOn())return '';/* 12/21 Ken：授權拿掉了，首頁不再顯示「授權：…」 */var st=licStatus();
   if(licLink&&licInfo)return '<div class="liclink" role="status"><b>這個網頁已輸入授權碼：'+esc(licInfo.n)+'</b><p>平常用<b>主畫面的 App</b> 的，App 和這個網頁是分開的：按下面複製碼，再打開 App 的「關於 → 授權碼」貼上。</p><div class="row"><button class="primary" data-act="liccopy">複製授權碼</button><button data-act="liclinkok">知道了</button></div><p id="liccmsg" class="muted" role="status"></p></div>';
   if(licInfo&&(st.ok||!licOn()))return '<button class="lichome'+(st.ok?'':' bad')+'" data-act="about">授權：'+esc(licInfo.n)+'・'+(st.ok?(licInfo.e?'可以用到 '+licDate(licInfo.e):'不限期'):st.why)+'</button>';
   if(licInfo)return '<button class="lichome trial" data-act="licopen">試用模式・授權碼（'+esc(licInfo.n)+'）'+st.why+'</button>';
@@ -5157,7 +5157,7 @@ resetUi();
 /* 比賽進行中重新開啟時直接回到比賽，其他情況回主畫面 */
 (function(){var m=current();if(!m)return;var s=safeReduce(m);if(!s){db.currentId=null;return}if(s.sets[1].started&&!matchOver(s)){view='setup';ui.page=firstPage(s)}})();
 /* 個人偏好：外觀、是否隱藏安裝提示，不屬於比賽資料 */
-var BUILD='測試版 2026.12.21.1';
+var BUILD='測試版 2026.12.21.2';
 var PREF='volleyball-prefs',prefs={};
 try{prefs=JSON.parse(localStorage.getItem(PREF))||{}}catch(e){}
 function diagText(){
