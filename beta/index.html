@@ -3169,6 +3169,10 @@ g.VBUIManagement=Object.freeze({project,scopes,renderManagement,renderFolder,ren
  .v2-body.two .v2-right{padding:0 4px 16px 20px}
  .v2-body.two .v2-list{margin:0}
  .v2-row{grid-template-columns:100px 1fr 60px 1fr 90px}
+ /* 12/21 Ken：電腦沒有賽程時不要拉滿整個寬度，照設計稿 N01 v23 置中單欄（約 520） */
+ .v2-body:not(.two){max-width:520px}
+ .v2h:has(.v2-body:not(.two)) .v2-head{max-width:520px;padding-left:16px}
+ .v2h:has(.v2-body:not(.two)) .v2-finner{max-width:488px}
 }
 /* 矮（手機橫放）：左右兩欄 */
 @media(max-height:479px) and (min-width:560px){
@@ -5157,7 +5161,7 @@ resetUi();
 /* 比賽進行中重新開啟時直接回到比賽，其他情況回主畫面 */
 (function(){var m=current();if(!m)return;var s=safeReduce(m);if(!s){db.currentId=null;return}if(s.sets[1].started&&!matchOver(s)){view='setup';ui.page=firstPage(s)}})();
 /* 個人偏好：外觀、是否隱藏安裝提示，不屬於比賽資料 */
-var BUILD='測試版 2026.12.21.3';
+var BUILD='測試版 2026.12.21.4';
 var PREF='volleyball-prefs',prefs={};
 try{prefs=JSON.parse(localStorage.getItem(PREF))||{}}catch(e){}
 function diagText(){
