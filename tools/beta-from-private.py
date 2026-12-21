@@ -24,6 +24,10 @@ ver=m.group(1)
 open(os.path.join(R,'beta','index.html'),'w',encoding='utf8').write(s)
 sys.path.insert(0,os.path.join(R,'tools'));import vernum
 open(os.path.join(R,'beta','version.json'),'w',encoding='utf8').write(vernum.version_json(ver))
+# 12/22 拆出去的圖（小球、使用說明截圖）一起複製
+for f in ('mascot-img.js','help-img.js'):
+    src=os.path.join(P,'app',f)
+    if os.path.exists(src):shutil.copy(src,os.path.join(R,'beta',f))
 d=os.path.join(R,'icons','v2-test');os.makedirs(d,exist_ok=True)
 for f in os.listdir(os.path.join(P,'icons','v2-test')):shutil.copy(os.path.join(P,'icons','v2-test',f),os.path.join(d,f))
 # 正式設定要跟正式版一樣
