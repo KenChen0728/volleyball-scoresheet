@@ -44,7 +44,8 @@ mf={"name":"排球電子記錄表（測試版）","short_name":"記錄表測試"
  "description":"排球電子記錄表的測試版，新功能先在這裡試","orientation":"any"}
 open(os.path.join(R,'beta','manifest.webmanifest'),'w',encoding='utf8').write(json.dumps(mf,ensure_ascii=False,indent=2))
 s3=open(os.path.join(R,'beta','index.html'),encoding='utf8').read()
+s3=s3.replace('<meta name="apple-mobile-web-app-title" content="排球記錄表">','<meta name="apple-mobile-web-app-title" content="記錄表測試">') # iPhone 主畫面名稱和正式版分開
 if 'rel="manifest"' not in s3:
     i=s3.index('<link rel="apple-touch-icon"');s3=s3[:i]+'<link rel="manifest" href="manifest.webmanifest">\n'+s3[i:]
-    open(os.path.join(R,'beta','index.html'),'w',encoding='utf8').write(s3)
+open(os.path.join(R,'beta','index.html'),'w',encoding='utf8').write(s3)
 print('beta ok 測試版',ver,len(s)//1024,'KB')
