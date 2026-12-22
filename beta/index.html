@@ -3114,8 +3114,6 @@ g.VBUIManagement=Object.freeze({project,scopes,renderManagement,renderFolder,ren
 /* 12/21 吉祥物小球（ChatGPT 角色，畫布 512、球徑 286、地面 y=399）：只在首頁空白時出現 */
 .v2-mascot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;margin:auto;pointer-events:none}
 .v2-mascot[hidden]{display:none}
-.v2-mhint{display:none;margin:0;font-size:clamp(16px,1.06vw,24px);font-weight:600;color:var(--muted);text-align:center}
-.v2-mascot.hint .v2-mhint{display:block}
 .v2-mball{width:calc(var(--d,140px)*512/286);height:calc(var(--d,140px)*512/286*.82);display:flex;align-items:flex-start;justify-content:center;pointer-events:none;transform-origin:50% 78%}
 .v2-mball img{display:block;width:100%;aspect-ratio:1;flex:none;margin-top:calc(var(--d,140px)*512/286*-.06);pointer-events:none;-webkit-user-select:none;user-select:none;animation:v2breath 4.2s ease-in-out infinite;transform-origin:50% 78%}
 /* 點擊範圍只有球本身（透明區不能點） */
@@ -3126,12 +3124,10 @@ g.VBUIManagement=Object.freeze({project,scopes,renderManagement,renderFolder,ren
 /* 12/22 Ken：一開始球在原地左右轉、抖 → 不在地上滾的動作不再補轉角度；換格時舊格淡出 0.11 秒（ChatGPT 各格球皮不完全一樣，硬切會跳） */
 .v2-mball img.v2-mghost{position:absolute;left:0;top:0;width:100%;margin-top:calc(var(--d,140px)*512/286*-.06);opacity:0;animation:none;z-index:1}
 .v2-mascot.fly .v2-mball img{animation:none}
-.v2-mascot{position:relative}.v2-mhint{position:relative;z-index:1}
+.v2-mascot{position:relative}
 /* 12/21 首頁空白區「山邊球場」（ChatGPT v1）：小球縮小站在球場上，背景遠山、球網；關掉小球只留場景。位置由 mascot() 算好放進變數 */
 .v2-mascot.scn{display:block;margin:0;position:relative;align-self:stretch;flex:none}
 .v2-body.desk>.v2-mascot.scn{min-height:0}
-.v2-mascot.scn .v2-mhint{position:absolute;left:0;right:0;top:var(--hy,40px);transform:translateY(-50%);z-index:2;font-size:var(--hf,16px);font-weight:400;line-height:36px;color:#50666D}
-.v2h[data-theme=dark] .v2-mascot.scn .v2-mhint{color:#CAD6DD}
 .v2-scene{position:absolute;left:var(--sl,0);top:var(--st,0);width:var(--sw,100%);height:var(--sh,auto);max-width:none;pointer-events:none;display:block;-webkit-user-select:none;user-select:none}
 .v2-scene.dk,.v2h[data-theme=dark] .v2-scene.lt{display:none}.v2h[data-theme=dark] .v2-scene.dk{display:block}
 .v2-mascot.scn .v2-mball{position:absolute;left:var(--bx,0);top:var(--by,0);z-index:1}
@@ -3385,7 +3381,7 @@ function renderHome(vm,o){
   '<div class="v2-brand">'+(o.ball||'')+'<h1>排球電子記錄表</h1></div>'+
   '<button type="button" class="v2-gear" data-act="settings" aria-label="設定與說明">'+ico('gear')+'</button></header>'+
   '<div class="v2-slot" data-vbui-slot="alerts"></div>'+
-  '<main class="v2-body'+(two?' two':'')+'"><section class="v2-left">'+left+'</section>'+(two?'<section class="v2-right">'+right+'</section>':'')+'<aside class="v2-mascot" aria-hidden="true" hidden><p class="v2-mhint">點左邊的「開始新比賽」，試著記一場球。</p><div class="v2-mball"><img alt="" draggable="false" decoding="async"><span class="v2-mz" aria-hidden="true"><i>z</i><i>z</i><i>z</i></span></div><div class="v2-front" aria-hidden="true"><img class="lt" alt="" draggable="false"><img class="dk" alt="" draggable="false"></div><img class="v2-scene lt" alt="" aria-hidden="true" draggable="false"><img class="v2-scene dk" alt="" aria-hidden="true" draggable="false"><div class="v2-msh"><i></i><i></i></div></aside></main>'+
+  '<main class="v2-body'+(two?' two':'')+'"><section class="v2-left">'+left+'</section>'+(two?'<section class="v2-right">'+right+'</section>':'')+'<aside class="v2-mascot" aria-hidden="true" hidden><div class="v2-mball"><img alt="" draggable="false" decoding="async"><span class="v2-mz" aria-hidden="true"><i>z</i><i>z</i><i>z</i></span></div><div class="v2-front" aria-hidden="true"><img class="lt" alt="" draggable="false"><img class="dk" alt="" draggable="false"></div><img class="v2-scene lt" alt="" aria-hidden="true" draggable="false"><img class="v2-scene dk" alt="" aria-hidden="true" draggable="false"><div class="v2-msh"><i></i><i></i></div></aside></main>'+
   '<footer class="v2-foot"><svg class="v2-fmotif" viewBox="0 0 390 56" preserveAspectRatio="none" aria-hidden="true"><path d="M16 8 C135 55 255 47 374 21" stroke="var(--fmline)" stroke-width="1.25" fill="none"/><path d="M16 22 C135 44 255 49 374 6 C255 46 135 42 16 22Z" fill="var(--fmgold)"/></svg><svg class="v2-fwave" viewBox="0 0 390 70" preserveAspectRatio="none" aria-hidden="true"><path d="M-4 20 Q174 84 394 25" fill="none" stroke="var(--fgold)" stroke-width="1.2" vector-effect="non-scaling-stroke"/><path d="M-4 28 Q185 91 394 34" fill="none" stroke="var(--fblue)" stroke-width="1.2" vector-effect="non-scaling-stroke"/></svg>'+
   '<div class="v2-finner"><span>'+(o.privateLabel?'<b class="v2-private private-label">私人測試版<span class="private-version">'+E(o.privateLabel)+'</span></b>':o.envLabel?'<b class="v2-private private-label">'+E(o.envLabel)+'</b>':'')+'版本 '+E(o.version)+'</span><button type="button" data-act="helpopen">使用教學</button><button type="button" data-act="about">關於</button></div></footer></div>';
 }
@@ -3420,9 +3416,7 @@ function mascot(root){var m=root.querySelector('.v2-mascot');if(!m)return;var bd
  else show=innerWidth<600&&innerHeight>=600&&!bd.classList.contains('two'); /* 手機直放：沒有賽程時，按鈕或記錄中卡下面空白夠高（≥300）就放球場（12/22 Ken：記錄中下面也要） */
  if(!off)peekPlan(rm);
  if(!show){m.hidden=true;return}
- var hint=!!root.querySelector('.v2-left .v2-start')&&!root.querySelector('.v2-pend')&&!root.querySelector('.v2-left .v2-card');
- m.hidden=false;m.classList.add('scn');m.classList.toggle('off',off);m.classList.toggle('hint',hint);
- var hp=m.querySelector('.v2-mhint');if(hp)hp.textContent=on?'點左邊的「開始新比賽」，試著記一場球。':'點上面的「開始新比賽」，試著記一場球。';
+ m.hidden=false;m.classList.add('scn');m.classList.toggle('off',off); /* 12/22 Ken：「試著記一場球」那句拿掉，空白區只留球場和小球 */
  /* 空白區撐到頁尾上緣 */
  m.style.height='';var A=m.getBoundingClientRect(),B=bd.getBoundingClientRect(),pb=parseFloat(getComputedStyle(bd).paddingBottom)||0,R=A.width,T=Math.floor(B.bottom-pb-A.top);
  if(!on&&T<300){m.hidden=true;return}
@@ -3430,10 +3424,10 @@ function mascot(root){var m=root.querySelector('.v2-mascot');if(!m)return;var bd
  var vw=document.documentElement.clientWidth,Aw,Bh,G,L,D,cx;
  if(on){Aw=Math.round(Math.min(.98*R,1.73*T));Bh=Aw/2;G=.69*T;L=(R-Aw)/2;D=Math.min(Math.max(104,Math.min(136,Math.round(.2*T))),R/3.6,.26*T);cx=L+.353*Aw} /* 12/22 Ken：球小一點（ChatGPT 原訂 0.228T、116～152） */
  else{Aw=Math.min(vw,1.12*T,480);Bh=.64*Aw;G=.61*T;L=(vw-Aw)/2-A.left;D=Math.min(Math.round(.22*Aw),96,R/3.6,.2*T);cx=Math.max(D/2+4,Math.min(R-D/2-4,L+.313*Aw))}
- D=Math.round(D);var W=D*512/286,hy=(on?.116:.173)*T,top=(on?.22:.28)*T;if(hint)top=Math.max(top,hy+18+16);
- m._g={D:D,W:W,cx:cx,G:G,R:R,T:T,top:top,on:on,hint:hint,far:on?.504*Aw:0,hop:.245*Aw}; /* far：對面半場站的位置（相對起點，ChatGPT 第四批 504/1000）；hop：跳過網子的最高離地 */
+ D=Math.round(D);var W=D*512/286,top=(on?.22:.28)*T;
+ m._g={D:D,W:W,cx:cx,G:G,R:R,T:T,top:top,on:on,far:on?.504*Aw:0,hop:.245*Aw}; /* far：對面半場站的位置（相對起點，ChatGPT 第四批 504/1000）；hop：跳過網子的最高離地 */
  var st=m.style;st.setProperty('--d',D+'px');st.setProperty('--sl',L+'px');st.setProperty('--st',(G-.72*Bh)+'px');st.setProperty('--sw',Aw+'px');st.setProperty('--sh',Bh+'px');
- st.setProperty('--bx',(cx-W/2)+'px');st.setProperty('--by',(G-.7193*W)+'px');st.setProperty('--hy',hy+'px');st.setProperty('--hf',(on&&innerWidth>=1600?20:16)+'px');
+ st.setProperty('--bx',(cx-W/2)+'px');st.setProperty('--by',(G-.7193*W)+'px');
  var sc=m.querySelectorAll('.v2-scene');st.setProperty('--nm','url("'+NETMASK+'")');var fr=m.querySelectorAll('.v2-front img');if(fr.length===2&&on){if(fr[0].getAttribute('src')!==SCN.cl)fr[0].src=SCN.cl;if(fr[1].getAttribute('src')!==SCN.cd)fr[1].src=SCN.cd}
  if(sc.length===2){var lt=on?SCN.cl:SCN.ml,dk=on?SCN.cd:SCN.md;if(sc[0].getAttribute('src')!==lt)sc[0].src=lt;if(sc[1].getAttribute('src')!==dk)sc[1].src=dk}
  if(off)return;
@@ -3500,7 +3494,7 @@ function mascot(root){var m=root.querySelector('.v2-mascot');if(!m)return;var bd
   me.raf=requestAnimationFrame(step)}
  /* 12/22 Ken：滾出畫面 → 在上面的卡片後面隨機探頭 1～3 次（每次換地方）→ 手機從最下面一排卡片的下緣掉回球場、電腦從左欄隨機一張卡片右緣跳回球場（ChatGPT 第五批格子；位置、次數由程式隨機） */
  var AW=null,lastAway=-1e9;
- function awayOk(){var q=g();return q.on!==undefined&&!q.hint&&Math.abs(P.x)<.3*q.D&&P.y===0&&performance.now()-lastAway>30000&&!document.querySelector('.scrim,.sheet,.v2-peek')}
+ function awayOk(){var q=g();return q.on!==undefined&&Math.abs(P.x)<.3*q.D&&P.y===0&&performance.now()-lastAway>30000&&!document.querySelector('.scrim,.sheet,.v2-peek')}
  function awayEnd(){if(!AW)return;var a=AW;AW=null;a.tk.forEach(clearTimeout);if(a.raf)cancelAnimationFrame(a.raf);if(a.off)a.off();if(a.w)a.w.remove();removeEventListener('scroll',a.ab,true);removeEventListener('resize',a.ab);
   ball.style.visibility='';sh.style.visibility='';stopAct();P.x=0;P.y=0;rx=0;img.style.transform='';img.style.transformOrigin='';img.src=MASCOT.idle;setPos();shade(0);busy=0;later()}
  function awayGo(){lastAway=performance.now();AW={tk:[],raf:0};AW.ab=function(){awayEnd()};addEventListener('scroll',AW.ab,true);addEventListener('resize',AW.ab);
@@ -3541,7 +3535,7 @@ function mascot(root){var m=root.querySelector('.v2-mascot');if(!m)return;var bd
  function later(){nextPerf=performance.now()+6000+Math.random()*6000} /* 12/22 Ken：表演間隔再短一點（原 12～25 秒 → 6～12 秒） */
  function perform(){var q=g(),l=lim(),pick;
   if(MS.happy){MS.happy=0;pick='K'}else if(!MS.greeted){pick='I'}
-  else{var c=['L','L','I'];if(on&&l.maxX-P.x>=1.1*q.D&&P.y===0)c.push('M','M');if(q.on&&!q.hint&&q.far>2*q.D&&(Math.abs(P.x)<.3*q.D||Math.abs(P.x-q.far)<.3*q.D))c.push('hop','hop','roll','roll');if(awayOk())c.push('away'); /* 12/22 Ken：球場兩邊跳來跳去、從網子底下滾到對面（站在兩個站位上才播） */c=c.filter(function(x){return x!==last});pick=c[Math.floor(Math.random()*c.length)]}
+  else{var c=['L','L','I'];if(on&&l.maxX-P.x>=1.1*q.D&&P.y===0)c.push('M','M');if(q.on&&q.far>2*q.D&&(Math.abs(P.x)<.3*q.D||Math.abs(P.x-q.far)<.3*q.D))c.push('hop','hop','roll','roll');if(awayOk())c.push('away'); /* 12/22 Ken：球場兩邊跳來跳去、從網子底下滾到對面（站在兩個站位上才播） */c=c.filter(function(x){return x!==last});pick=c[Math.floor(Math.random()*c.length)]}
   MS.greeted=1;last=pick;if(pick==='away')awayGo();else act(xname(pick),later)}
  function xname(p){if(p!=='hop'&&p!=='roll')return p;var q=g(),r=P.x<q.far/2;return (p==='hop'?'X':'Y')+(r?'':'L')}
  var dozing=0;
@@ -5749,7 +5743,7 @@ resetUi();
 /* 比賽進行中重新開啟時直接回到比賽，其他情況回主畫面 */
 (function(){var m=current();if(!m)return;var s=safeReduce(m);if(!s){db.currentId=null;return}if(s.sets[1].started&&!matchOver(s)){view='setup';ui.page=firstPage(s)}})();
 /* 個人偏好：外觀、是否隱藏安裝提示，不屬於比賽資料 */
-var BUILD='測試版 2026.12.22.7';
+var BUILD='測試版 2026.12.22.8';
 var PREF='volleyball-prefs',prefs={};
 try{prefs=JSON.parse(localStorage.getItem(PREF))||{}}catch(e){}
 function diagText(){
