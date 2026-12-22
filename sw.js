@@ -3,7 +3,7 @@
 var CACHE='scoresheet-4d4774a8-ic1222';
 var PREFIX='scoresheet-';
 var WAIT=1537;
-var FILES=['./','index.html','manifest.webmanifest','icons/v2-prod/icon-32.png','icons/v2-prod/icon-180.png','icons/v2-prod/icon-192.png','icons/v2-prod/icon-512.png'];
+var FILES=['./','index.html','manifest.webmanifest','icons/v2-prod/icon-32.png?v=1222','icons/v2-prod/icon-180.png?v=1222','icons/v2-prod/icon-192.png?v=1222','icons/v2-prod/icon-512.png'];
 self.addEventListener('install',function(e){e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(FILES.map(function(f){return new Request(f,{cache:'reload'})}))}).then(function(){return self.skipWaiting()}))});
 // 同一個網域可能有別的程式：只清自己舊版的快取
 self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(k){return Promise.all(k.filter(function(x){return x.indexOf(PREFIX)===0&&x!==CACHE}).map(function(x){return caches.delete(x)}))}).then(function(){return self.clients.claim()}))});
