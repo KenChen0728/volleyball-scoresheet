@@ -4344,6 +4344,45 @@ html.v2band #app main.page .v2i-next{position:sticky;bottom:0;z-index:3;backgrou
  #app main.page>.v2info{zoom:1.07}
 }
 @media (min-width:1700px) and (min-height:900px){#app main.page>.v2info{zoom:1.3}}
+/* 12/22 ChatGPT 驗收：手機橫放賽前頁太矮（頂列＋步驟列吃掉近一半）→ 步驟列改成左邊直的一欄，內容多出 44 高 */
+@media (orientation:landscape) and (max-height:520px){
+ #app .shell:not(.nonav){flex-direction:row-reverse}
+ #app .shell:not(.nonav)>.nav{grid-auto-flow:row;grid-auto-columns:auto;grid-auto-rows:minmax(44px,1fr);width:124px;flex:none;align-self:stretch;border-bottom:0;border-right:1px solid var(--line);align-content:stretch;overflow-y:auto}
+ #app .shell:not(.nonav)>.nav button{justify-content:flex-start;padding:0 8px;gap:6px;min-height:44px;flex-direction:row}
+ #app .shell:not(.nonav)>.nav button span{font-size:13px;line-height:16px;text-align:left}
+ #app .shell:not(.nonav)>.page{flex:1 1 auto;min-width:0}
+ /* 先發：左欄隊伍切換、要填的位置和背號、還缺幾位；右欄陣容單（不用捲）。對戰列在頂列標題已有，橫放先收起 */
+ #app main.page.vbp-lineup{display:grid;grid-template-columns:minmax(0,46fr) minmax(0,54fr);grid-template-rows:repeat(6,max-content) minmax(0,1fr);column-gap:12px;row-gap:0;align-content:start}
+ #app main.page.vbp-lineup>*{grid-column:1;margin-top:0;margin-bottom:8px;max-width:none;width:auto} /* 空的列不留間距（間距改用 margin），右欄跨列才不會被撐高 */
+ #app main.page.vbp-lineup>.v2-prehead{display:none}
+ #app main.page.vbp-lineup>.luwrap{display:contents}
+ #app main.page.vbp-lineup .lumain{grid-column:2;grid-row:1/-1;min-width:0;align-self:start}
+ #app main.page.vbp-lineup .luside{margin-bottom:8px}
+ #app main.page.vbp-lineup .luside{grid-column:1;min-width:0}
+ #app main.page.vbp-lineup>.foot{position:static;box-shadow:none;padding:0;background:none}
+ html.v2band #app .shell:not(.nonav)>main.page{padding-bottom:8px!important}
+ /* 名單：左欄隊伍切換、載入／輸入、人數和職員、下一步；右欄名單表自己捲（一打開就看得到表頭和好幾列）。鍵盤開著時照原本（表在左、鍵盤在右） */
+ #app:not(:has(.kp)) main.page.vbp-roster{display:grid;grid-template-columns:minmax(0,40fr) minmax(0,60fr);grid-template-rows:repeat(6,max-content) minmax(0,1fr);column-gap:12px;row-gap:0;overflow:hidden}
+ #app:not(:has(.kp)) main.page.vbp-roster>*{grid-column:1;margin-top:0;margin-bottom:8px;max-width:none;width:auto;min-width:0}
+ #app:not(:has(.kp)) main.page.vbp-roster>.v2-prehead{display:none}
+ #app:not(:has(.kp)) main.page.vbp-roster>.stephint{display:none}
+ #app:not(:has(.kp)) main.page.vbp-roster>.sheetgrid{grid-column:2;grid-row:1/-1;min-height:0;overflow-y:auto;align-self:stretch;margin-bottom:0}
+ #app:not(:has(.kp)) main.page.vbp-roster>.rnext{position:static;grid-row:7;align-self:end;margin-bottom:0}
+ #app:not(:has(.kp)) main.page.vbp-roster>.vbp-roster-tabs{grid-template-columns:1fr 1fr auto;display:grid;gap:4px}
+ #app:not(:has(.kp)) main.page.vbp-roster>.vbp-roster-tabs>button{font-size:13px;padding:2px 4px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #app:not(:has(.kp)) main.page.vbp-roster:has(>.v2roempty)>.tools{display:none}
+ #app:not(:has(.kp)) main.page.vbp-roster .v2roempty{padding:10px}
+ #app:not(:has(.kp)) main.page.vbp-roster .v2roempty b{font-size:16px;line-height:22px}#app:not(:has(.kp)) main.page.vbp-roster .v2roempty span{font-size:13px;line-height:18px}
+ #app:not(:has(.kp)) main.page.vbp-roster .v2roempty .row>button{flex:1 1 90px;min-height:44px}
+}
+/* 12/22 小手機橫放（高 400 以下，例如 812×375）再壓一點：名單空白卡的說明字收起、陣容格矮一點、挑邊球衣列矮一點 */
+@media (orientation:landscape) and (max-height:400px){
+ #app:not(:has(.kp)) main.page.vbp-roster .v2roempty>span{display:none}
+ #app:not(:has(.kp)) main.page.vbp-roster>.vbp-roster-tabs>button{min-height:44px;line-height:1.15}
+ #app main.page.vbp-lineup .lugrid .cell{aspect-ratio:auto;height:68px;min-height:0}
+ #app main.page.vbp-toss .tosscolors button{min-height:52px;height:auto;padding-top:2px;padding-bottom:2px}
+ #app main.page.vbp-toss .toss .side{min-height:84px}
+}
 </style>
 <!-- v2:setup:end -->
 <!-- v2:match:start -->
@@ -4697,6 +4736,38 @@ html.v2band #app main.page.vbm-match .zone>.lockline.hint,html.v2band #app main.
  #app main.page:has(>.v2win)>.v2delzone{grid-row:6;align-self:end}
 }
 @media (min-width:1700px) and (min-height:900px){#app main.page:has(>.v2win)>.v2win{font-size:28px;padding:18px 20px}#app main.page:has(>.v2win)>.foot .v2bkwarn{font-size:18px;padding:12px 16px}#app main.page:has(>.v2win)>.foot .v2bkwarn>button{min-height:56px;font-size:20px}#app main.page:has(>.v2win)>.foot .savebtns>button{min-height:56px;font-size:22px}#app main.page:has(>.v2win)>.v2bandnote{font-size:18px}#app main.page:has(>.v2win)>.v2delzone .minibtn{min-height:48px;font-size:18px}}
+/* 12/22 ChatGPT 驗收：手機橫放看記錄表，下面的全螢幕／看整張／存檔浮在表上、表要捲 → 這三個鍵和分頁併成同一列放上面，剩下的高度都給記錄表 */
+@media (orientation:landscape) and (max-height:520px){
+ #app main.page:has(>.v2rtabs):not(:has(>.v2win)){display:grid;grid-template-columns:minmax(0,54fr) minmax(0,46fr);grid-template-rows:auto minmax(0,1fr);column-gap:8px;row-gap:6px;align-content:start}
+ #app main.page:has(>.v2rtabs):not(:has(>.v2win))>*{margin:0;min-width:0}
+ #app main.page:has(>.v2rtabs):not(:has(>.v2win))>.v2rtabs{grid-column:1;grid-row:1;padding:2px}
+ #app main.page:has(>.v2rtabs):not(:has(>.v2win))>.v2rtabs>button{min-height:44px;padding:0 4px}
+ #app main.page:has(>.v2rtabs):not(:has(>.v2win))>.sheetfoot{grid-column:2;grid-row:1;position:static;box-shadow:none;padding:0;background:none;width:auto;max-width:none;align-self:center}
+ #app main.page:has(>.v2rtabs):not(:has(>.v2win))>.sheetfoot .row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%}
+ #app main.page:has(>.v2rtabs):not(:has(>.v2win))>.sheetfoot .row>button{min-height:44px;padding:0 4px;font-size:14px;white-space:nowrap}
+ #app main.page:has(>.v2rtabs):not(:has(>.v2win))>:is(.ctv,.ppr){grid-column:1/-1;grid-row:2;min-height:0;overflow:auto;overscroll-behavior:contain}
+ #app main.page:has(>.v2rtabs):not(:has(>.v2win))>.ctnote{display:none}
+}
+/* 全螢幕、看整張只是看表：浮動提示不要蓋在表上 */
+#app:has(.fsv,.whv) .ftoast{display:none!important}
+/* 手機橫放：浮動提示放在頂列中間（暫時蓋住局數旁的資訊），不蓋分頁、按鈕和記錄表 */
+@media (orientation:landscape) and (max-height:520px){#app .ftoast{top:6px!important;left:auto!important;right:96px!important;transform:none!important;max-width:min(46vw,420px)!important;padding:6px 12px!important;font-size:13px!important;line-height:1.3!important;min-height:36px;display:flex;align-items:center}}
+/* 12/22 ChatGPT 驗收：手機橫放結果頁一打開只看到表頭 → 左 32% 勝隊、備份、看整張／存檔、刪除；右 68% 分頁和結果表（縮放到放得下） */
+@media (orientation:landscape) and (max-height:520px){
+ #app main.page:has(>.v2win){display:grid;grid-template-columns:minmax(0,32fr) minmax(0,68fr);grid-template-rows:auto auto auto auto minmax(0,1fr);column-gap:10px;row-gap:8px;align-content:start}
+ #app main.page:has(>.v2win)>*{grid-column:1;margin:0;min-width:0}
+ #app main.page:has(>.v2win)>.v2rtabs{grid-column:2;grid-row:1;padding:2px}
+ #app main.page:has(>.v2win)>.v2rtabs>button{min-height:44px;padding:0 4px}
+ #app main.page:has(>.v2win)>.ctv{grid-column:2;grid-row:2/-1;justify-self:stretch;align-self:stretch;min-height:0;overflow:auto;overscroll-behavior:contain}
+ #app main.page:has(>.v2win)>.v2win{grid-row:1;align-self:center}
+ #app:has(main.page>.v2win) main.page{overflow:hidden}
+ #app main.page:has(>.v2win)>.foot.sheetfoot{grid-row:2;position:static;width:auto;max-width:none;box-shadow:none;background:none;padding:0;display:grid;gap:8px}
+ #app main.page:has(>.v2win)>.foot .v2bkwarn{margin:0;flex-wrap:wrap;gap:6px}
+ #app main.page:has(>.v2win)>.foot .savebtns{display:grid;grid-template-columns:1fr 1fr;gap:6px}#app main.page:has(>.v2win)>.foot .savebtns>button{min-height:44px;padding:0 4px;white-space:nowrap}
+ #app main.page:has(>.v2win)>#rvmsg{grid-row:3}
+ #app main.page:has(>.v2win)>.v2bandnote{display:none}
+ #app main.page:has(>.v2win)>.v2delzone{grid-row:5;align-self:end;margin-top:0;padding-top:8px}
+}
 </style>
 <!-- v2:match:end -->
 <!-- v2:icons:start -->
@@ -5678,7 +5749,7 @@ resetUi();
 /* 比賽進行中重新開啟時直接回到比賽，其他情況回主畫面 */
 (function(){var m=current();if(!m)return;var s=safeReduce(m);if(!s){db.currentId=null;return}if(s.sets[1].started&&!matchOver(s)){view='setup';ui.page=firstPage(s)}})();
 /* 個人偏好：外觀、是否隱藏安裝提示，不屬於比賽資料 */
-var BUILD='測試版 2026.12.22.4';
+var BUILD='測試版 2026.12.22.5';
 var PREF='volleyball-prefs',prefs={};
 try{prefs=JSON.parse(localStorage.getItem(PREF))||{}}catch(e){}
 function diagText(){
@@ -7271,7 +7342,7 @@ function fitPaper(){
   el.style.zoom='';if(!isWide())return;
   var pg=el.parentNode,ft=pg.querySelector('.sheetfoot'),r=el.getBoundingClientRect(),pr=pg.getBoundingClientRect();
   /* 12/22 ChatGPT 驗收：電腦結果頁改左右兩欄（左 2/3 結果表、右邊勝隊／備份／按鈕）→ 寬度用左欄、高度到頁底 */
-  var gs=getComputedStyle(pg),grid=gs.display==='grid'&&pg.querySelector(':scope>.v2win'),aw=grid?parseFloat(gs.gridTemplateColumns)-8:pr.width-24;
+  var gs=getComputedStyle(pg),grid=gs.display==='grid'&&pg.querySelector(':scope>.v2win'),tr=gs.gridTemplateColumns.split(' ').map(parseFloat),col=(parseInt(getComputedStyle(el).gridColumnStart,10)||1)-1,aw=grid?(tr[col]||tr[0])-8:pr.width-24; /* 電腦：結果表在左欄；手機橫放：在右欄 */
   var bottom=grid?pr.bottom-parseFloat(gs.paddingBottom||0)-8:ft?ft.getBoundingClientRect().top-12:pr.bottom-12,f=Math.min(aw/r.width,(bottom-r.top)/r.height,2.2);
   if(f>1.05)el.style.zoom=f.toFixed(3);
 }
