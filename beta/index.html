@@ -3164,13 +3164,13 @@ g.VBUIManagement=Object.freeze({project,scopes,renderManagement,renderFolder,ren
  .v2h .v2-body.desk>.v2-right,.v2h .v2-body.desk>.v2-rdesk,.v2h .v2-body.desk>.v2-mascot{grid-column:2;grid-row:1;padding:0!important}
  .v2h .v2-body.desk>.v2-rdesk{display:flex;flex-direction:column;gap:1.8vh}
  .v2h .v2-body.desk>.v2-mascot{margin:0;width:100%;align-self:stretch;min-height:60vh}.v2h .v2-body.desk>.v2-mascot.scn{min-height:0}
- .v2h .v2-start{min-height:clamp(58px,8.5vh,132px);font-size:clamp(20px,1.6vw,36px)!important;border-radius:clamp(14px,1.1vw,24px)}
+ .v2h .v2-start{min-height:clamp(56px,7vh,108px);font-size:clamp(20px,1.4vw,32px)!important;border-radius:clamp(14px,1.1vw,24px)}
  .v2h .v2-tiles{grid-template-columns:1fr;gap:1.8vh}
- .v2h .v2-tile{min-height:clamp(73px,11vh,150px);justify-content:center;gap:1vw;padding:10px 16px;border-radius:clamp(14px,1.1vw,24px)}
- .v2h .v2-tile svg.i{width:clamp(37px,2.8vw,64px);height:clamp(37px,2.8vw,64px)}
+ .v2h .v2-tile{min-height:clamp(64px,8.5vh,120px);justify-content:center;gap:1vw;padding:10px 16px;border-radius:clamp(14px,1.1vw,24px)}
+ .v2h .v2-tile svg.i{width:clamp(32px,2.3vw,54px);height:clamp(32px,2.3vw,54px)}
  .v2h .v2-tile span{text-align:center}
- .v2h .v2-tile strong{font-size:clamp(20px,1.8vw,40px)}
- .v2h .v2-tile small{font-size:clamp(14px,1.06vw,24px)}
+ .v2h .v2-tile strong{font-size:clamp(19px,1.45vw,34px)} /* 12/22 Ken：電腦首頁按鈕有點大 → 高、字都縮一級 */
+ .v2h .v2-tile small{font-size:clamp(13px,.9vw,20px)}
  .v2h .v2-card{padding:clamp(12px,1.4vh,24px) clamp(14px,1.2vw,28px);gap:1vh;border-radius:clamp(16px,1.3vw,28px)}
  .v2h .v2-chead{font-size:clamp(14px,1vw,22px)}
  .v2h .v2-score .tm{font-size:clamp(18px,1.4vw,32px)}
@@ -3240,7 +3240,7 @@ g.VBUIManagement=Object.freeze({project,scopes,renderManagement,renderFolder,ren
 /* 寬：左操作、右賽程 */
 @media(min-width:840px) and (min-height:480px){
  .v2-head,.v2-body{max-width:1280px;margin-left:auto;margin-right:auto;width:100%}
- .v2-head{padding-left:42px;justify-content:flex-start;gap:30px}
+ .v2-head{padding-left:42px;padding-right:16px;justify-content:space-between;gap:30px} /* 12/22 Ken：齒輪靠標題列右側 */
  .v2-private{right:auto;left:400px}
  .v2-body.two{display:grid;grid-template-columns:360px 1fr;gap:0;padding:8px 16px 0}
  .v2-body.two .v2-left{padding:0 16px 16px 0;border-right:1px solid var(--line)}
@@ -4401,6 +4401,9 @@ html.v2band #app main.page .v2i-next{position:sticky;bottom:0;z-index:3;backgrou
 #app :is(main.page.vbm-match,.wplay) .lc:not(.empty),#app :is(main.page.vbm-match,.wplay) .capbox{background:var(--panel);color:var(--ink);border:0;border-radius:10px;box-shadow:0 1px 0 #00000014}
 /* 12/22 Ken：自由球員在下面等的時候就要穿自由球員的衣服（和換上場後同色）；「換下」格是一般球員，照舊 */
 #app :is(main.page.vbm-match,.wplay) .lc[style*="--j"]:not(.empty):not(.outp){background:var(--j);color:var(--jt)}
+/* 12/22 Ken：被自由球員換下的人（換下格）穿原本球衣顏色，和球場號碼格同色 */
+#app :is(main.page.vbm-match,.wplay) .lc.outp.t1{background:var(--t1-mid,var(--t1-soft));color:var(--t1-num,var(--t1))}
+#app :is(main.page.vbm-match,.wplay) .lc.outp.t2{background:var(--t2-mid,var(--t2-soft));color:var(--t2-num,var(--t2))}
 #app :is(main.page.vbm-match,.wplay) .lc.empty{background:transparent;border:1.5px dashed var(--line2);border-radius:10px}
 #app :is(main.page.vbm-match,.wplay) .lc b,#app :is(main.page.vbm-match,.wplay) .capbox b{font-family:Arial,sans-serif;font-weight:800}
 /* 暫停、替補、下方工具列：白底 */
@@ -5746,7 +5749,7 @@ resetUi();
 /* 比賽進行中重新開啟時直接回到比賽，其他情況回主畫面 */
 (function(){var m=current();if(!m)return;var s=safeReduce(m);if(!s){db.currentId=null;return}if(s.sets[1].started&&!matchOver(s)){view='setup';ui.page=firstPage(s)}})();
 /* 個人偏好：外觀、是否隱藏安裝提示，不屬於比賽資料 */
-var BUILD='測試版 2026.12.22.10';
+var BUILD='測試版 2026.12.22.11';
 var PREF='volleyball-prefs',prefs={};
 try{prefs=JSON.parse(localStorage.getItem(PREF))||{}}catch(e){}
 function diagText(){
