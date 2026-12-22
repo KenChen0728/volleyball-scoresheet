@@ -4391,14 +4391,16 @@ html.v2band #app main.page .v2i-next{position:sticky;bottom:0;z-index:3;backgrou
 :root[data-theme=dark] #app main.page.vbm-match .ss b,:root[data-theme=dark] #app .wplay .ss b,:root[data-theme=dark] #app .wplay b.wscore{box-shadow:0 2px 0 #c6ced2,0 4px 0 #82929c,0 7px 13px #0d141d54}
 /* 球員格：淡色底＋隊色背號（N05a），自由球員在場用自由球員球衣色 */
 #app :is(main.page.vbm-match,.wplay) .pc{border-radius:12px;border:0;box-shadow:0 1px 0 #00000012}
-#app :is(main.page.vbm-match,.wplay) .pc.t1:not(.isl){background:var(--t1-soft);color:var(--t1)}
-#app :is(main.page.vbm-match,.wplay) .pc.t2:not(.isl){background:var(--t2-soft);color:var(--t2)}
+#app :is(main.page.vbm-match,.wplay) .pc.t1:not(.isl){background:var(--t1-mid,var(--t1-soft));color:var(--t1-num,var(--t1))}
+#app :is(main.page.vbm-match,.wplay) .pc.t2:not(.isl){background:var(--t2-mid,var(--t2-soft));color:var(--t2-num,var(--t2))}
 #app :is(main.page.vbm-match,.wplay) .pc .pos{color:inherit;opacity:.72;font-weight:700}
 #app :is(main.page.vbm-match,.wplay) .pc b{font-family:Arial,sans-serif;font-weight:800}
 #app :is(main.page.vbm-match,.wplay) .pc.srv{outline:3px solid #d8a93b;outline-offset:-3px}
 #app :is(main.page.vbm-match,.wplay) .net{background:none;border-left:2px dashed var(--line2);margin:0 4px}
 /* 自由球員、隊長小格：白底大字 */
 #app :is(main.page.vbm-match,.wplay) .lc:not(.empty),#app :is(main.page.vbm-match,.wplay) .capbox{background:var(--panel);color:var(--ink);border:0;border-radius:10px;box-shadow:0 1px 0 #00000014}
+/* 12/22 Ken：自由球員在下面等的時候就要穿自由球員的衣服（和換上場後同色）；「換下」格是一般球員，照舊 */
+#app :is(main.page.vbm-match,.wplay) .lc[style*="--j"]:not(.empty):not(.outp){background:var(--j);color:var(--jt)}
 #app :is(main.page.vbm-match,.wplay) .lc.empty{background:transparent;border:1.5px dashed var(--line2);border-radius:10px}
 #app :is(main.page.vbm-match,.wplay) .lc b,#app :is(main.page.vbm-match,.wplay) .capbox b{font-family:Arial,sans-serif;font-weight:800}
 /* 暫停、替補、下方工具列：白底 */
@@ -4419,8 +4421,8 @@ html.v2band #app main.page .v2i-next{position:sticky;bottom:0;z-index:3;backgrou
 #app .watch .wsc>b{justify-self:center;position:relative;min-width:1.2em;padding:0 .12em;margin-top:0;line-height:.92;background:#fff;color:#19313c;border-radius:.09em;box-shadow:0 2px 0 #ccd4d6,0 4px 0 #aebbbf,0 6px 10px #24383e19;font-family:Arial,sans-serif;letter-spacing:-.04em}
 #app .watch .wsc>b:before,#app .watch .wsc>b:after{content:"";position:absolute;top:-.15em;width:.08em;height:.26em;border-radius:1em;background:linear-gradient(90deg,#76838b,#f6f9f9 44%,#91a1ab);box-shadow:0 0 0 1px #51636b}
 #app .watch .wsc>b:before{left:24%}#app .watch .wsc>b:after{right:24%}
-#app .watch .pc.t1:not(.isl){background:var(--t1-soft);color:var(--t1)}
-#app .watch .pc.t2:not(.isl){background:var(--t2-soft);color:var(--t2)}
+#app .watch .pc.t1:not(.isl){background:var(--t1-mid,var(--t1-soft));color:var(--t1-num,var(--t1))}
+#app .watch .pc.t2:not(.isl){background:var(--t2-mid,var(--t2-soft));color:var(--t2-num,var(--t2))}
 #app .watch .pc{border-radius:12px;border:0}
 /* 第 9 批：設定與說明（N15） */
 #app .sheet.v2settings{display:flex;flex-direction:column;gap:12px}
@@ -5744,7 +5746,7 @@ resetUi();
 /* 比賽進行中重新開啟時直接回到比賽，其他情況回主畫面 */
 (function(){var m=current();if(!m)return;var s=safeReduce(m);if(!s){db.currentId=null;return}if(s.sets[1].started&&!matchOver(s)){view='setup';ui.page=firstPage(s)}})();
 /* 個人偏好：外觀、是否隱藏安裝提示，不屬於比賽資料 */
-var BUILD='測試版 2026.12.22.9';
+var BUILD='測試版 2026.12.22.10';
 var PREF='volleyball-prefs',prefs={};
 try{prefs=JSON.parse(localStorage.getItem(PREF))||{}}catch(e){}
 function diagText(){
@@ -5900,8 +5902,16 @@ function applyColors(s){
     var j=jersey((s&&s.teams[k].color)||JERSEY_DEFAULT[k]),p=dark?j.d:j.l;
     st.setProperty('--'+k,p[0]); st.setProperty('--'+k+'-soft',p[1]); st.setProperty('--'+k+'-on',dark?'#101414':'#FFFFFF');
     st.setProperty('--'+k+'-j',j.j); st.setProperty('--'+k+'-jt',jerseyText(j.j));
+    /* 12/22 Ken：球場號碼格太淡、和選的球衣色差太多 → 底色取「球衣色」和原本淡色的中間；號碼同色系調深（深色模式調亮）到對比 4.5 以上 */
+    var mid=jMix(j.j,p[1],.5);st.setProperty('--'+k+'-mid',mid);st.setProperty('--'+k+'-num',jReadable(p[0],mid,dark));
   });
 }
+function jRgb(h){var n=parseInt(h.slice(1),16);return [n>>16,(n>>8)&255,n&255]}
+function jHex(c){return '#'+c.map(function(v){return ('0'+Math.round(Math.max(0,Math.min(255,v))).toString(16)).slice(-2)}).join('').toUpperCase()}
+function jMix(a,b,t){var A=jRgb(a),B=jRgb(b);return jHex(A.map(function(v,i){return v*t+B[i]*(1-t)}))}
+function jLum(h){return jRgb(h).reduce(function(a,v,i){v/=255;v=v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4);return a+v*[.2126,.7152,.0722][i]},0)}
+function jCon(a,b){var A=jLum(a),B=jLum(b);return (Math.max(A,B)+.05)/(Math.min(A,B)+.05)}
+function jReadable(fg,bg,light){var to=light?'#FFFFFF':'#000000',c=fg;for(var i=1;i<=20&&jCon(c,bg)<4.5;i++)c=jMix(to,fg,i/20);return c}
 if(window.matchMedia){try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(){syncBar();render()})}catch(e){}}
 var ROMAN=['I','II','III','IV','V','VI'];
 var STAFF=[['execCoach','執行教練'],['coach','教練'],['leader','領隊'],['manager','管理']]; // 11/7 使用者：照協會記錄表
@@ -8437,7 +8447,7 @@ function v2HomeHtml(vm,g,safe,al,tl){
     h+='<div class="scrim" data-act="hallx"></div><div class="sheet vbui-hall" role="dialog" aria-modal="true" aria-label="全部賽程"><h2>全部賽程（'+sa.all.length+' 場）</h2><div class="rlist">'+sa.all.map(function(r){return '<button class="hrow card scrow" data-act="hscopen" data-cup="'+esc(r.cup)+'" data-id="'+esc(r.id)+'"'+(safe&&r.status!=='關聯異常'&&r.status!=='資料異常'?'':' disabled')+'><span class="muted">'+esc((r.date||'日期未定')+'・'+(r.time||'時間未定')+'・'+r.cupName+'・'+r.courtName+'・'+r.status)+'</span><span class="hnames">'+esc(r.a)+' VS '+esc(r.b)+'</span></button>'}).join('')+'</div><button class="ghost" data-act="hallx">關閉</button></div>'}
   if(ui.connPick)h+='<div class="scrim" data-act="connx"></div><div class="sheet v2-conn" role="dialog" aria-modal="true" aria-label="連線"><div class="v2-connhead"><h2>連線</h2><button class="v2-x" data-act="connx" aria-label="關閉">✕</button></div>'+
     '<button class="v2-role" data-act="shareopen"><strong>分享這場比賽</strong><span>我是記錄台</span><b aria-hidden="true">›</b></button>'+
-    '<button class="v2-role alt" data-act="watchopen"><strong>觀看比賽</strong><span>我是裁判</span><b aria-hidden="true">›</b></button>'+
+    '<button class="v2-role alt" data-act="watchopen"><strong>觀看比賽</strong><span>裁判、教練、觀眾都可以</span><b aria-hidden="true">›</b></button>'+
     '<p class="muted">分享和觀看都需要網路。球員姓名不會上傳。</p></div>';
   return h}
 /* 12/22 ChatGPT 驗收：手機橫放比賽中，提示列浮在球場上會蓋到球員 → 搬到頂列（暫時取代開始／經過）；球在進行中的說明字不放 */
