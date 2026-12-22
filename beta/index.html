@@ -3123,6 +3123,8 @@ g.VBUIManagement=Object.freeze({project,scopes,renderManagement,renderFolder,ren
 .v2-mball:before{content:"";position:absolute;left:50%;top:calc(var(--d,140px)*512/286*.16);width:var(--d,140px);height:var(--d,140px);transform:translateX(-50%);border-radius:50%;pointer-events:auto;cursor:pointer;z-index:1}
 @keyframes v2breath{0%,100%{transform:scale(1,1)}50%{transform:scale(.99,1.015)}}
 .v2-mascot.still .v2-mball img{animation:none}
+/* 12/22 Ken：一開始球在原地左右轉、抖 → 不在地上滾的動作不再補轉角度；換格時舊格淡出 0.11 秒（ChatGPT 各格球皮不完全一樣，硬切會跳） */
+.v2-mball img.v2-mghost{position:absolute;left:0;top:0;width:100%;margin-top:calc(var(--d,140px)*512/286*-.06);opacity:0;animation:none;z-index:1}
 .v2-mascot.fly .v2-mball img{animation:none}
 .v2-mascot{position:relative}.v2-mhint{position:relative;z-index:1}
 /* 12/21 首頁空白區「山邊球場」（ChatGPT v1）：小球縮小站在球場上，背景遠山、球網；關掉小球只留場景。位置由 mascot() 算好放進變數 */
@@ -3442,6 +3444,7 @@ function mascot(root){var m=root.querySelector('.v2-mascot');if(!m)return;var bd
  if(was===null||dn<+was){try{localStorage.setItem(KEY,String(dn))}catch(e){}}else if(dn>+was){try{localStorage.setItem(KEY,String(dn))}catch(e){}MS.happy=1}
  if(m._fit)m._fit();
  if(m._on)return;m._on=1;m.classList.toggle('still',rm);
+ var gh=m.querySelector('.v2-mball img.v2-mghost');if(!gh){gh=document.createElement('img');gh.className='v2-mghost';gh.alt='';m.querySelector('.v2-mball').appendChild(gh)}
  var ball=m.querySelector('.v2-mball'),sh=m.querySelector('.v2-msh'),busy=0,tk=[],P={x:0,y:0},rx=0,drag=null,raf=0,fly=null,cur=null,sleeping=0,waking=0,zt=0,last='';
  function g(){return m._g}
  function alive(){return m.isConnected&&!m.hidden}
@@ -3475,18 +3478,21 @@ function mascot(root){var m=root.querySelector('.v2-mascot');if(!m)return;var bd
   YL:[[0,0,'idle',0,0],[450,217,'Y1L',-12,0],[683,233,'Y2L',-90,0],[833,150,'Y3L',-180,0],[967,133,'Y4L',-270,0],[1100,133,'Y5L',-360,0],[1233,133,'Y6L',-450,0],[1367,133,'Y7L',-540,0],[1533,167,'Y8L',-630,0],[1850,317,'Y9L',-720,0],[2317,133,'Y10L',-709,0],[2467,150,'Y11L',-727,0],[2617,150,'Y12L',-718,0],[2950,233,'idle',-720,0]]};
  var END={I:2700,K:2300,L:2100,M:3100,J:4140,W:1766,W0:1767,X:2600,XL:2600,Y:3200,YL:3200,R:1000,S:1900},HP={K:[640,1000,1267,47],L:[745,1017,1290,74]};
  /* 扁的格子補轉角度要小，扁平的那一邊才會一直沿著地面 */
+ /* 12/22 Ken：歪頭、開心、小跳、打瞌睡這些球沒有真的滾，補轉角度會讓整顆球（連臉）來回轉 → 不補，換格改淡出 */
+ var NOROT={I:1,K:1,L:1,J:1,W:1,W0:1};
+ function ghost(src,tf){try{gh.style.transition='none';gh.src=src;gh.style.transform=tf||'';gh.style.opacity='1';void gh.offsetWidth;gh.style.transition='opacity .11s linear';gh.style.opacity='0'}catch(e){}}
  var FLAT={Y1:1,Y5:1,Y6:1,Y8:1,Y1L:1,Y5L:1,Y6L:1,Y8L:1,S4:1};
  function ease(x){return x<=0?0:x>=1?1:x*x*(3-2*x)}
  function val(tl,t,c){for(var i=1;i<tl.length;i++){var a=tl[i][0],s0=a-tl[i][1];if(t<a){return t<=s0?tl[i-1][c]:tl[i-1][c]+(tl[i][c]-tl[i-1][c])*ease((t-s0)/Math.max(1,a-s0))}}return tl[tl.length-1][c]}
  function hgt(n,tl,t){var p=HP[n];if(!p)return val(tl,t,4);if(t<=p[0]||t>=p[2])return 0;var u=(t-p[1])/(t<p[1]?p[1]-p[0]:p[2]-p[1]);return p[3]*(1-u*u)}
- function stopAct(){m.classList.remove('xnet');if(cur){cancelAnimationFrame(cur.raf);cur=null;rx=0;img.style.transform='';img.style.transformOrigin='';m.classList.remove('fly');setPos();shade(-P.y)}}
+ function stopAct(){m.classList.remove('xnet');gh.style.transition='none';gh.style.opacity='0';if(cur){cancelAnimationFrame(cur.raf);cur=null;rx=0;img.style.transform='';img.style.transformOrigin='';m.classList.remove('fly');setPos();shade(-P.y)}}
  function act(n,done,keep){stopAct();clear();busy=1;m.classList.add('fly');img.style.transformOrigin='50% 50%';var tl=TL[n],t0=performance.now(),me={raf:0},q0=g(),x0=P.x,xs=/^[XY]/.test(n),dx=xs?(n.length>1?-x0:q0.far-x0):0,kx=0;cur=me;if(xs||n==='S'){P.y=0;m.classList.add('xnet')}
   if(n==='R'||n==='S'){var A0=m.getBoundingClientRect(),c0=A0.left+q0.cx+x0,ed=n==='R'?-(c0+q0.D/2+12):(innerWidth-c0+q0.D/2+12);kx=ed/((n==='R'?-240:776)*Math.PI/180*q0.D/2)} /* 滾到完全出畫面 */
   function step(now){if(cur!==me)return;if(!alive()){stopAct();busy=0;return}var t=now-t0,k=0;for(var i=1;i<tl.length;i++)if(t>=tl[i][0]-tl[i][1]/2)k=i;
    var f=tl[k],q=g(),s=q.W/512,an=val(tl,t,3),hp=hgt(n,tl,t)*s,ex=an-f[3],u;
    if(n==='R'||n==='S'){rx=kx*an*Math.PI/180*q.D/2;setPos()}else if(n[0]==='X'){u=Math.max(0,Math.min(1,(t-767)/733));hp=4*q.hop*u*(1-u);rx=dx*u;setPos()}else if(n[0]==='Y'){rx=dx*Math.min(1,Math.abs(an)/720);setPos()}
-   if(FLAT[f[2]])ex=Math.max(-12,Math.min(12,ex));var dy=hp-f[4]*s,h=hp/s;
-   if(img.getAttribute('src')!==MASCOT[f[2]])img.src=MASCOT[f[2]];
+   if(FLAT[f[2]])ex=Math.max(-12,Math.min(12,ex));if(NOROT[n])ex=0;var dy=hp-f[4]*s,h=hp/s;
+   if(img.getAttribute('src')!==MASCOT[f[2]]){if(NOROT[n])ghost(img.getAttribute('src'),img.style.transform);img.src=MASCOT[f[2]]}
    img.style.transform=(Math.abs(dy)>.2?'translateY('+(-dy).toFixed(1)+'px) ':'')+(Math.abs(ex)>.2?'rotate('+ex.toFixed(1)+'deg)':'');
    if(n==='M'){rx=g().D/2*an*Math.PI/180;setPos()}shade(h*s);
    if(t>=END[n]){cur=null;if(xs){P.x=x0+dx;m.classList.remove('xnet')}if(!keep){rx=0;img.style.transform='';img.style.transformOrigin='';img.src=MASCOT.idle;m.classList.remove('fly');setPos();shade(-P.y);busy=0}if(done)done();return}
@@ -5570,7 +5576,7 @@ resetUi();
 /* 比賽進行中重新開啟時直接回到比賽，其他情況回主畫面 */
 (function(){var m=current();if(!m)return;var s=safeReduce(m);if(!s){db.currentId=null;return}if(s.sets[1].started&&!matchOver(s)){view='setup';ui.page=firstPage(s)}})();
 /* 個人偏好：外觀、是否隱藏安裝提示，不屬於比賽資料 */
-var BUILD='測試版 2026.12.22.1';
+var BUILD='測試版 2026.12.22.2';
 var PREF='volleyball-prefs',prefs={};
 try{prefs=JSON.parse(localStorage.getItem(PREF))||{}}catch(e){}
 function diagText(){
