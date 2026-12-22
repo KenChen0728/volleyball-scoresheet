@@ -3422,7 +3422,7 @@ function mascot(root){var m=root.querySelector('.v2-mascot');if(!m)return;var bd
  if(!show){m.hidden=true;return}
  var hint=!!root.querySelector('.v2-left .v2-start')&&!root.querySelector('.v2-pend')&&!root.querySelector('.v2-left .v2-card');
  m.hidden=false;m.classList.add('scn');m.classList.toggle('off',off);m.classList.toggle('hint',hint);
- var hp=m.querySelector('.v2-mhint');if(hp)hp.textContent=on?'點左邊的「開始新比賽」，試著記一場球。':'點上邊的「開始新比賽」，試著記一場球。';
+ var hp=m.querySelector('.v2-mhint');if(hp)hp.textContent=on?'點左邊的「開始新比賽」，試著記一場球。':'點上面的「開始新比賽」，試著記一場球。';
  /* 空白區撐到頁尾上緣 */
  m.style.height='';var A=m.getBoundingClientRect(),B=bd.getBoundingClientRect(),pb=parseFloat(getComputedStyle(bd).paddingBottom)||0,R=A.width,T=Math.floor(B.bottom-pb-A.top);
  if(!on&&T<300){m.hidden=true;return}
@@ -5749,7 +5749,7 @@ resetUi();
 /* 比賽進行中重新開啟時直接回到比賽，其他情況回主畫面 */
 (function(){var m=current();if(!m)return;var s=safeReduce(m);if(!s){db.currentId=null;return}if(s.sets[1].started&&!matchOver(s)){view='setup';ui.page=firstPage(s)}})();
 /* 個人偏好：外觀、是否隱藏安裝提示，不屬於比賽資料 */
-var BUILD='測試版 2026.12.22.6';
+var BUILD='測試版 2026.12.22.7';
 var PREF='volleyball-prefs',prefs={};
 try{prefs=JSON.parse(localStorage.getItem(PREF))||{}}catch(e){}
 function diagText(){
@@ -7802,7 +7802,7 @@ function impStepHtml(p,st){
     (fill||restored.length?'<p class="mg-notice">空白可能是你先前刻意清除的資料。</p>':'')+
     '<section class="b8section"><h3>1. 先存下手機原紀錄</h3><p class="b8muted">萬一選錯，可以用這個檔案匯回來。</p>'+impBtn('impbk',bk.sent?'再存一次':'存下手機原紀錄',bk.sent?'':'main')+
     (bk.msg?'<p class="'+(bk.sent?'b8muted':'b8error')+'" role="status">'+esc(bk.msg)+'</p>':'')+'</section>'+
-    '<label class="b8check"><input type="checkbox" data-act="impbkok"'+(bk.ok?' checked':'')+(bk.sent?'':' disabled')+'>2. 我已保存原紀錄的備份檔</label>';
+    '<label class="b8check"><input type="checkbox" data-act="impbkok"'+(bk.ok?' checked':'')+(bk.sent?'':' disabled')+'>2. 我已存好原紀錄的備份檔</label>';
   return impScreen(title,body,impBtn('impstepback','返回比較','',null,false,true)+impBtn('impconf',st.v==='replace'?'確認改用備份檔':st.v==='replacefill'?'確認改用並補齊':'確認補齊',st.v==='replace'?'b8danger':'main',null,!(bk.sent&&bk.ok)),o);
 }
 function impTrashHtml(p,t){
@@ -11109,7 +11109,7 @@ app.addEventListener('click',function(e){
     case 'impstepback': if(ui.importPlan){ui.importPlan.step=null;ui.importPlan.opt=null} break;
     case 'impbk': var iqb=ui.importPlan,iqs=iqb&&iqb.step,iqi=iqs&&iqb.ask.filter(function(q){return q.id===iqs.id})[0];if(!iqi)break;
       var iqk=iqb.bk[iqs.id]={sent:false,ok:false,msg:'正在存…'},iqm=safeReduce(iqi.local); // 再按一次會換新的物件，前一次較晚回來的結果不算
-      saveFile((iqm?fname(iqm,'json'):'排球記錄表_'+iqi.id+'.json').replace(/\.json$/,'_換掉前.json'),JSON.stringify({app:'volleyball-scoresheet',version:1,match:iqi.local}),'application/json',function(ok){if(ui.importPlan!==iqb||iqb.bk[iqs.id]!==iqk)return;iqk.sent=!!ok;iqk.msg=ok?'已送出備份，請確認檔案已保存。':'未完成備份，尚未變更紀錄。';render()});
+      saveFile((iqm?fname(iqm,'json'):'排球記錄表_'+iqi.id+'.json').replace(/\.json$/,'_換掉前.json'),JSON.stringify({app:'volleyball-scoresheet',version:1,match:iqi.local}),'application/json',function(ok){if(ui.importPlan!==iqb||iqb.bk[iqs.id]!==iqk)return;iqk.sent=!!ok;iqk.msg=ok?'已送出備份，請確認檔案已存好。':'未完成備份，尚未變更紀錄。';render()});
       break;
     case 'impbkok': var iqo=ui.importPlan&&ui.importPlan.step&&ui.importPlan.bk[ui.importPlan.step.id];if(iqo&&iqo.sent)iqo.ok=!iqo.ok; break;
     case 'impconf': var iqc=ui.importPlan,iqt=iqc&&iqc.step,iqq=iqt&&iqc.bk[iqt.id];if(!iqq||!iqq.sent||!iqq.ok)break;
