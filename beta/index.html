@@ -3794,6 +3794,14 @@ g.VBUI2Home=Object.freeze({renderHome:renderHome,fit:fit,card:card,peekCands:pee
 .v2r-sec{gap:8px}
 /* 12/19 Ken 實機：選擇模式時下面的比賽被底部操作列擋住、滑不到 → 內容底部留出操作列高度 */
 .v2r:has(.v2r-selbar) .v2r-body{padding-bottom:calc(150px + var(--in-bottom))}
+/* 12/22 ChatGPT 驗收：電腦版（寬 1200、高 720 以上）內容寬 94vw、左 30%；字照電腦尺寸表整體放大（1366 約 1.07 倍、1920 約 1.3 倍） */
+@media (min-width:1200px) and (min-height:720px){
+ .v2r-head,.v2r-body{max-width:min(94vw,2240px)}
+ .v2r-body{grid-template-columns:30% minmax(0,1fr);gap:14px clamp(14px,1vw,19px)}
+ .v2r-head h1{font-size:clamp(30px,2.1vw,40px)}
+ .v2r-body>.v2r-left,.v2r-body>.v2r-right{zoom:1.07}
+}
+@media (min-width:1700px) and (min-height:900px){.v2r-body>.v2r-left,.v2r-body>.v2r-right{zoom:1.3}.v2r-head button{font-size:18px;min-height:52px}}
 </style>
 <script id="v2-hist-js">/* 12/18 階段三第 2 批：賽事與紀錄（N13 v7）。只產生畫面字串，資料由主程式整理好 */
 (function(g){'use strict';
@@ -3892,6 +3900,7 @@ g.VBUI2History=Object.freeze({render:render,filesSheet:filesSheet,filterSheet:fi
 .v2f .v2f-links button{min-height:44px;display:flex;align-items:center;gap:6px;font-weight:700;color:var(--ink)}
 .v2f svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .v2f-body{max-width:820px;margin:0 auto;padding:10px 16px 40px;display:flex;flex-direction:column;gap:12px}
+.v2f-cols,.v2f-main,.v2f-top{display:contents}.v2f-side{display:none}
 /* 原本的內容換新配色 */
 .v2f-body section{display:flex;flex-direction:column;gap:8px}
 .v2f-body h2{margin:0;font-size:17px;font-weight:800}
@@ -3954,16 +3963,37 @@ g.VBUI2History=Object.freeze({render:render,filesSheet:filesSheet,filterSheet:fi
 }
 /* 12/19 ChatGPT 總檢查 53～56：平板資料夾內容限寬 920 置中，場次的隊名不會拉太開 */
 @media (min-width:760px){html.v2band #app .v2f-body{max-width:920px;margin-left:auto;margin-right:auto}}
+/* 12/22 ChatGPT 驗收：電腦版（寬 1200、高 720 以上）左 26% 資料夾清單、右邊內容；字照電腦尺寸表（1366：頁標 30／區標 22／內文 16，1920：40／28／20） */
+@media (min-width:1200px) and (min-height:720px){
+ .v2f.hasside .v2f-head,.v2f.hasside .v2f-cols{max-width:min(94vw,2240px)}
+ .v2f.hasside .v2f-cols{display:grid;grid-template-columns:26% minmax(0,1fr);gap:0 clamp(14px,1vw,19px);margin:0 auto;padding:0 16px;align-items:start;box-sizing:border-box;width:100%}
+ .v2f.hasside .v2f-main{display:block;min-width:0}
+ .v2f.hasside .v2f-top{display:block}
+ .v2f.hasside .v2f-side{display:flex;flex-direction:column;gap:8px;position:sticky;top:8px;padding:12px 0}
+ .v2f.hasside .v2f-side h2{margin:0 0 4px;font-size:clamp(22px,1.5vw,28px);font-weight:800}
+ .v2f.hasside .v2f-sidef{display:grid;gap:2px;width:100%;min-height:clamp(52px,3.8vw,64px);padding:8px 14px;border-radius:12px;background:var(--paper);color:var(--ink);text-align:left;border:2px solid transparent;box-shadow:var(--sh)}
+ .v2f.hasside .v2f-sidef strong{font-size:clamp(17px,1.15vw,22px);font-weight:800}
+ .v2f.hasside .v2f-sidef small{font-size:clamp(14px,.95vw,18px);color:var(--muted);font-weight:600}
+ .v2f.hasside .v2f-sidef[aria-current=true]{border-color:var(--sel);background:color-mix(in srgb,var(--sel) 10%,var(--paper))}
+ .v2f.hasside .v2f-slot{max-width:none!important;padding:0!important}
+ .v2f.hasside .v2f-body{max-width:none!important;padding:12px 0 40px;zoom:1.07}
+ .v2f.hasside .v2f-head h1{font-size:clamp(30px,2.1vw,40px)}
+ .v2f.hasside .v2f-tabs button{font-size:clamp(18px,1.15vw,22px);min-height:clamp(48px,3.5vw,56px)}
+ .v2f.hasside .v2f-links button,.v2f.hasside .v2f-head button{font-size:clamp(16px,1.05vw,20px);min-height:clamp(44px,3.2vw,52px)}
+}
+@media (min-width:1700px) and (min-height:900px){.v2f.hasside .v2f-body{zoom:1.3}} /* 內容整體放大（照 1920 尺寸表：內文 20、區標 28） */
 </style>
 <script id="v2-folder-js">/* 12/18 階段三第 3 批：資料夾外框 */
 (function(g){'use strict';
 var E=function(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
 var I={book:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11M9 8h6"/>',file:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>'};
 function frame(o){
- return '<div class="v2f" data-theme="'+(o.theme==='dark'?'dark':'light')+'"><header class="v2f-head"><button type="button" class="v2f-back" data-act="'+(o.fromHome?'home':'history')+'">‹ '+(o.fromHome?'首頁':'賽事與紀錄')+'</button><h1>'+E(o.name)+'</h1><button type="button" class="v2f-set" data-act="cupmore">資料夾設定</button></header>'+
-  '<nav class="v2f-tabs" role="tablist">'+o.tabs.map(function(t){return '<button type="button" role="tab" data-act="cuptab" data-v="'+t[0]+'" aria-selected="'+(o.tab===t[0])+'">'+t[1]+'<small>'+t[2]+'</small></button>'}).join('')+'</nav>'+
-  '<div class="v2f-links"><button type="button" data-act="v2cuprec">'+'<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+I.book+'</svg>比賽紀錄</button><button type="button" data-act="cupsave"><svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+((window.VBI&&window.VBI.file)||I.file)+'</svg>檔案</button></div>'+
-  '<div class="v2f-slot" style="max-width:820px;margin:0 auto;padding:0 16px">'+(o.alerts||'')+'</div><main class="v2f-body">'+o.body+'</main></div>';
+ /* 12/22 ChatGPT 驗收：電腦版左 26% 放資料夾清單（目前這個反白），右邊分頁、比賽紀錄、檔案和內容；手機、平板照舊（清單不顯示） */
+ var top='<div class="v2f-top"><nav class="v2f-tabs" role="tablist">'+o.tabs.map(function(t){return '<button type="button" role="tab" data-act="cuptab" data-v="'+t[0]+'" aria-selected="'+(o.tab===t[0])+'">'+t[1]+'<small>'+t[2]+'</small></button>'}).join('')+'</nav>'+
+  '<div class="v2f-links"><button type="button" data-act="v2cuprec">'+'<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+I.book+'</svg>比賽紀錄</button><button type="button" data-act="cupsave"><svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+((window.VBI&&window.VBI.file)||I.file)+'</svg>檔案</button></div></div>';
+ return '<div class="v2f'+(o.side?' hasside':'')+'" data-theme="'+(o.theme==='dark'?'dark':'light')+'"><header class="v2f-head"><button type="button" class="v2f-back" data-act="'+(o.fromHome?'home':'history')+'">‹ '+(o.fromHome?'首頁':'賽事與紀錄')+'</button><h1>'+E(o.name)+'</h1><button type="button" class="v2f-set" data-act="cupmore">資料夾設定</button></header>'+
+  '<div class="v2f-cols">'+(o.side?'<aside class="v2f-side" aria-label="盃賽資料夾"><h2>盃賽資料夾</h2>'+o.side+'</aside>':'')+'<div class="v2f-main">'+top+
+  '<div class="v2f-slot" style="max-width:820px;margin:0 auto;padding:0 16px">'+(o.alerts||'')+'</div><main class="v2f-body">'+o.body+'</main></div></div></div>';
 }
 g.VBUI2Folder=Object.freeze({frame:frame});
 })(globalThis);
@@ -4032,6 +4062,15 @@ html.v2band #app>:is(.v2h,.v2r,.v2f)>:is(.v2-body,.v2r-body,.v2f-body)>*{flex-sh
 html.v2band #app>:is(.v2h,.v2r,.v2f){height:100%;min-height:0!important;display:flex;flex-direction:column;overflow:hidden}
 html.v2band #app>:is(.v2h,.v2r,.v2f)>*{flex:none;width:100%;box-sizing:border-box} /* 12/19：頁首、分頁列有 margin:auto，放進直向 flex 會縮成一小團 → 撐滿寬度（最大寬度照舊） */
 html.v2band #app>:is(.v2h,.v2r,.v2f)>:is(.v2-body,.v2r-body,.v2f-body){flex:1 1 auto;min-height:0;width:100%;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+/* 12/22 資料夾頁多包了一層（電腦版左欄清單）：手機、平板那幾層是 display:contents，規則照原本套到分頁列和內容 */
+html.v2band #app>.v2f :is(.v2f-tabs,.v2f-links,.v2f-slot){flex:none;width:100%;box-sizing:border-box}
+html.v2band #app>.v2f .v2f-body{flex:1 1 auto;min-height:0;width:100%;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+html.v2band #app>.v2f .v2f-body>*{flex-shrink:0}
+@media (min-width:1200px) and (min-height:720px){
+ html.v2band #app>.v2f.hasside>.v2f-cols{flex:1 1 auto;min-height:0;grid-template-rows:minmax(0,1fr);overflow:hidden;align-items:stretch}
+ html.v2band #app>.v2f.hasside .v2f-main{display:flex;flex-direction:column;min-height:0;overflow:hidden}
+ html.v2band #app>.v2f.hasside .v2f-side{position:static;overflow-y:auto;min-height:0;max-height:100%}
+}
 html.v2band #app>.v2h>.v2-foot{margin-top:0}
 /* 有遮罩時，紅線外也一起變暗；手機的底部彈窗，卡面顏色延伸到螢幕底 */
 html.v2band:has(#app .scrim){background:color-mix(in srgb,var(--v2bandbg,#eaece8) 62%,#1b2a30)!important}
@@ -4291,6 +4330,20 @@ html.v2band #app main.page .v2i-next{position:sticky;bottom:0;z-index:3;backgrou
 #app .sheet .cstime .cslabel{margin:0;font-weight:700}
 #app .sheet .cstime .cssw>button{min-height:48px;font-size:17px;font-weight:700}
 #app .sheet .cstime .muted{margin:0}
+/* 12/22 ChatGPT 驗收：電腦版名單兩隊左右並排（各一欄），空白卡也並排，名單表用滿寬 */
+@media (min-width:1200px) and (min-height:720px){
+ #app main.page.vbp-roster.vbp-r-both{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-auto-rows:max-content;column-gap:19px;row-gap:12px;align-content:start}
+ #app main.page.vbp-roster.vbp-r-both>*{grid-column:1/-1;max-width:none;width:auto;margin-top:0;margin-bottom:0}
+ #app main.page.vbp-roster.vbp-r-both>.v2roempty.t1{grid-column:1}
+ #app main.page.vbp-roster.vbp-r-both>.v2roempty.t2{grid-column:2}
+ #app main.page.vbp-roster.vbp-r-both>.stephint{text-align:left}
+}
+/* 12/22 ChatGPT 驗收：電腦版賽前比賽資訊左 55% 基本資料與時間場地、右 45% 比賽種類與每局分數；內容整體放大（1366 約 1.07、1920 約 1.3 倍） */
+@media (min-width:1200px) and (min-height:720px){
+ #app .v2i-cols{grid-template-columns:minmax(0,55fr) minmax(0,45fr);gap:clamp(14px,1vw,19px)}
+ #app main.page>.v2info{zoom:1.07}
+}
+@media (min-width:1700px) and (min-height:900px){#app main.page>.v2info{zoom:1.3}}
 </style>
 <!-- v2:setup:end -->
 <!-- v2:match:start -->
@@ -4629,6 +4682,21 @@ html.v2band #app main.page.vbm-match .zone>.lockline.hint,html.v2band #app main.
  html.v2band #app .wplay .whead{height:34px;min-height:0}
  html.v2band #app .wplay .whead .wbar{min-height:0;height:34px}
 }
+/* 12/22 ChatGPT 驗收：電腦結果頁原本結果表窄、備份提示和底列疊在一起 → 左 2/3 結果表；右欄勝隊、備份提醒＋存備份、看整張／存檔、說明，刪除放在右欄最下面隔開 */
+@media (min-width:1200px) and (min-height:720px){
+ #app main.page:has(>.v2win){display:grid;grid-template-columns:minmax(0,2fr) minmax(320px,1fr);grid-template-rows:auto auto auto auto auto 1fr;column-gap:19px;row-gap:12px;align-content:start}
+ #app main.page:has(>.v2win)>*{grid-column:2;margin:0}
+ #app main.page:has(>.v2win)>.v2rtabs{grid-column:1/-1;grid-row:1}
+ #app main.page:has(>.v2win)>.ctv{grid-column:1;grid-row:2/-1;justify-self:center;align-self:start}
+ #app main.page:has(>.v2win)>.v2win{grid-row:2;font-size:20px;padding:14px 16px}
+ #app main.page:has(>.v2win)>.foot.sheetfoot{grid-row:3;position:static;width:auto;max-width:none;box-shadow:none;background:none;padding:0;display:grid;gap:12px}
+ #app main.page:has(>.v2win)>.foot.sheetfoot>.v2bkwarn{margin:0}
+ #app main.page:has(>.v2win)>.foot .savebtns{display:grid;grid-template-columns:1fr 1fr;gap:12px}#app main.page:has(>.v2win)>.foot .savebtns>button{min-height:48px;font-size:18px}
+ #app main.page:has(>.v2win)>#rvmsg{grid-row:4}
+ #app main.page:has(>.v2win)>.v2bandnote{grid-row:5;position:static;font-size:16px;line-height:1.5}
+ #app main.page:has(>.v2win)>.v2delzone{grid-row:6;align-self:end}
+}
+@media (min-width:1700px) and (min-height:900px){#app main.page:has(>.v2win)>.v2win{font-size:28px;padding:18px 20px}#app main.page:has(>.v2win)>.foot .v2bkwarn{font-size:18px;padding:12px 16px}#app main.page:has(>.v2win)>.foot .v2bkwarn>button{min-height:56px;font-size:20px}#app main.page:has(>.v2win)>.foot .savebtns>button{min-height:56px;font-size:22px}#app main.page:has(>.v2win)>.v2bandnote{font-size:18px}#app main.page:has(>.v2win)>.v2delzone .minibtn{min-height:48px;font-size:18px}}
 </style>
 <!-- v2:match:end -->
 <!-- v2:icons:start -->
@@ -5610,7 +5678,7 @@ resetUi();
 /* 比賽進行中重新開啟時直接回到比賽，其他情況回主畫面 */
 (function(){var m=current();if(!m)return;var s=safeReduce(m);if(!s){db.currentId=null;return}if(s.sets[1].started&&!matchOver(s)){view='setup';ui.page=firstPage(s)}})();
 /* 個人偏好：外觀、是否隱藏安裝提示，不屬於比賽資料 */
-var BUILD='測試版 2026.12.22.3';
+var BUILD='測試版 2026.12.22.4';
 var PREF='volleyball-prefs',prefs={};
 try{prefs=JSON.parse(localStorage.getItem(PREF))||{}}catch(e){}
 function diagText(){
@@ -7202,7 +7270,9 @@ function fitPaper(){
   var el=document.querySelector('.page>.ppr,.page>.ctv-res,.page>.ctv-pen');if(!el)return;
   el.style.zoom='';if(!isWide())return;
   var pg=el.parentNode,ft=pg.querySelector('.sheetfoot'),r=el.getBoundingClientRect(),pr=pg.getBoundingClientRect();
-  var bottom=ft?ft.getBoundingClientRect().top-12:pr.bottom-12,f=Math.min((pr.width-24)/r.width,(bottom-r.top)/r.height,2.2);
+  /* 12/22 ChatGPT 驗收：電腦結果頁改左右兩欄（左 2/3 結果表、右邊勝隊／備份／按鈕）→ 寬度用左欄、高度到頁底 */
+  var gs=getComputedStyle(pg),grid=gs.display==='grid'&&pg.querySelector(':scope>.v2win'),aw=grid?parseFloat(gs.gridTemplateColumns)-8:pr.width-24;
+  var bottom=grid?pr.bottom-parseFloat(gs.paddingBottom||0)-8:ft?ft.getBoundingClientRect().top-12:pr.bottom-12,f=Math.min(aw/r.width,(bottom-r.top)/r.height,2.2);
   if(f>1.05)el.style.zoom=f.toFixed(3);
 }
 var fitT;addEventListener('resize',function(){clearTimeout(fitT);fitT=setTimeout(fitPaper,120)});
@@ -8166,7 +8236,8 @@ function cupHtml0(){
   var scs=schedCourts(c),cseg=scs.length>1?'<div class="cupcourts" role="group" aria-label="場地">'+[''].concat(scs).map(function(q){return '<button data-act="cupcourtf" data-v="'+esc(q)+'" aria-pressed="'+((cupView.court||'')===q)+'">'+(q?'場地：'+esc(q):'全部')+'</button>'}).join('')+'</div>':'';
   var body=tab==='refs'?refSec:tab==='rank'?rankSecHtml(c):tab==='teams'?tseg+teamSec:cseg+schedSec(c)+(oms?'<section><h2>其他比賽</h2><p class="muted">不在賽程裡的比賽。</p><div class="rlist">'+oms+'</div></section>':'');
   var tools='<div class="histtools"><button data-act="cupsave">存成檔案</button><button data-act="cupmore">更多</button></div><p class="muted">存成檔案可以傳給裁判夥伴，對方在「賽事與紀錄」按匯入。</p>'+(liveN?'<p class="warning">這個資料夾有 '+liveN+' 場比賽還在進行。要換手機記錄時，存成檔案傳過去之後，原本這台就不要再記那一場。</p>':'');
-  if(window.VBUI2Folder&&!v2FoldErr){try{return VBUI2Folder.frame({theme:kitTheme(),name:c.name,fromHome:cupView.from==='home',tab:tab,tabs:tabs,alerts:licRoBar(),body:body+tools})}catch(e){v2FoldErr=String(e&&e.message||e)}} /* 12/18 階段三：N14 外框 */
+  var side=db.cups.map(function(f){return '<button type="button" class="v2f-sidef" data-act="cupopen" data-id="'+esc(f.id)+'"'+(f.id===c.id?' aria-current="true"':'')+'><strong>'+esc(f.name)+'</strong><small>'+(f.teams||[]).length+' 隊・'+(f.sched||[]).length+' 場</small></button>'}).join('')+'<button type="button" class="v2f-sidef" data-act="history">‹ 全部比賽紀錄</button>';
+  if(window.VBUI2Folder&&!v2FoldErr){try{return VBUI2Folder.frame({theme:kitTheme(),name:c.name,fromHome:cupView.from==='home',tab:tab,tabs:tabs,alerts:licRoBar(),body:body+tools,side:side})}catch(e){v2FoldErr=String(e&&e.message||e)}} /* 12/18 階段三：N14 外框 */
   if(homeKit&&window.VBUIManagement&&VBUIManagement.renderLegacyFolder&&!mgFoldErr){try{return mgFolderHtml(c,tab,{body:body,tools:tools,rkDone:rkDone,refN:cts.length})}catch(e){mgFoldErr=String(e&&e.message||e)}} /* 12/13 新外框；出錯退回下面的原頁 */
   return '<header class="bar">'+(cupView.from==='home'?'<button class="barback" data-act="home">‹ 首頁</button>':'<button class="barback" data-act="history">‹ 賽事與紀錄</button>')+'<h1>'+esc(c.name)+privTag()+'</h1><button class="helpbtn" data-act="helpopen" aria-label="這一頁怎麼用">?</button></header><main class="page"><div class="narrow">'+tabbar+'<div class="cupgrp">'+body+'</div><div class="cupgrp">'+tools+'</div></div></main>';
 }
@@ -8595,6 +8666,8 @@ function vbpRosterMode(){
   var mode=ui.vbpRosterTeam;
   if(mode==='both')return mode;
   var active=ui.slot.t1?'t1':ui.slot.t2?'t2':null;
+  /* 12/22 ChatGPT 驗收：電腦版名單預設兩隊左右並排（自己切過隊伍或正在輸入背號時照原本） */
+  if(!mode&&!active&&window.matchMedia&&matchMedia('(min-width:1200px) and (min-height:720px)').matches)return 'both';
   if(active)ui.vbpRosterTeam=active;
   return active||(mode==='t2'?'t2':'t1');
 }
