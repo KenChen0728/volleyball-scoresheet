@@ -3160,10 +3160,13 @@ g.VBUIManagement=Object.freeze({project,scopes,renderManagement,renderFolder,ren
  .v2h .v2-gear{min-width:clamp(48px,3.2vw,72px);min-height:clamp(48px,3.2vw,72px)}
  .v2h .v2-gear svg{width:clamp(24px,1.6vw,36px);height:clamp(24px,1.6vw,36px)}
  .v2h .v2-body.desk{display:grid!important;grid-template-columns:33% minmax(0,1fr)!important;gap:0 3vw!important;align-items:start;padding:1.8vh 0 0!important;max-width:min(94vw,2240px)!important}
- .v2h .v2-body.desk>.v2-left{grid-column:1;grid-row:1;padding:0!important;border:0!important;gap:1.8vh}
+ .v2h .v2-body.desk{grid-template-rows:auto minmax(0,1fr)!important}
+ .v2h .v2-body.desk>.v2-left{grid-column:1;grid-row:1/3;padding:0!important;border:0!important;gap:1.8vh}
  .v2h .v2-body.desk>.v2-right,.v2h .v2-body.desk>.v2-rdesk,.v2h .v2-body.desk>.v2-mascot{grid-column:2;grid-row:1;padding:0!important}
  .v2h .v2-body.desk>.v2-rdesk{display:flex;flex-direction:column;gap:1.8vh}
- .v2h .v2-body.desk>.v2-mascot{margin:0;width:100%;align-self:stretch;min-height:60vh}.v2h .v2-body.desk>.v2-mascot.scn{min-height:0}
+ .v2h .v2-body.desk>.v2-mascot{grid-row:1/3;margin:0;width:100%;align-self:stretch;min-height:60vh}
+ /* 12/22 Ken：右欄有練習卡、記錄中卡或賽程時，球場當背景放在下面的空白；被蓋滿就只在卡片探頭 */
+ .v2h .v2-body.desk>.v2-mascot.under{grid-row:2;margin-top:1.8vh}.v2h .v2-body.desk>.v2-mascot.scn{min-height:0}
  .v2h .v2-start{min-height:clamp(56px,7vh,108px);font-size:clamp(20px,1.4vw,32px)!important;border-radius:clamp(14px,1.1vw,24px)}
  .v2h .v2-tiles{grid-template-columns:1fr;gap:1.8vh}
  .v2h .v2-tile{min-height:clamp(64px,8.5vh,120px);justify-content:center;gap:1vw;padding:10px 16px;border-radius:clamp(14px,1.1vw,24px)}
@@ -3296,6 +3299,8 @@ html[data-theme=dark] .sheet.v2-conn{--p:#35434f;--k:#f3f5f7;--m:#ccd5dd;--pr:#b
 .v2h .bkrow{margin-top:12px}
 /* 12/18 Ken 實機：兩張「賽前準備中」卡片黏在一起 → 間距 12 */
 .v2-pend{display:grid;gap:12px}
+.v2ask .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.v2ask .row button{min-height:48px;border-radius:12px;border:1px solid var(--line2,#c9d1cf);background:var(--panel,#f8f8f2);color:var(--ink,#1f2d33);font-size:16px;font-weight:600}.v2ask .row button.danger{background:#B3261E;border-color:#B3261E;color:#fff}.v2ask .row button.go{background:var(--start,#e3b45f);border-color:transparent;color:var(--startink,#2a2a2a)}
+.v2-cacts{display:flex;justify-content:flex-end;gap:8px;margin-top:-4px}.v2-cacts button{min-height:44px;padding:0 14px;border-radius:10px;background:transparent!important;color:var(--muted,#5b6b70)!important;border:1px solid var(--line2,#c9d1cf)!important;font-size:14px;font-weight:600}
 /* 12/19 Ken 語音：卡片也照男女分底色（跟賽程列一樣）；還沒開賽的卡片太大 → 縮成一列：狀態｜A vs B｜繼續準備 */
 .v2-card.f{background:var(--fem)!important}.v2-card.m{background:var(--mal)!important}
 .v2-card.pre{grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px 14px;min-height:56px}
@@ -3356,7 +3361,9 @@ function card(m,enabled){
  return '<button type="button" class="v2-card'+(m.div==='女子組'?' f':m.div==='男子組'?' m':'')+(m.started?'':' pre')+'" data-act="open" data-id="'+E(m.id)+'"'+(enabled?'':' disabled')+' aria-label="'+E((m.started?'記錄中':'賽前準備中')+'，'+m.a+' 對 '+m.b+'，'+(m.started?'繼續記錄':'繼續準備'))+'">'+
   '<span class="v2-chead"><span class="st">'+(m.started?'<i aria-hidden="true"></i>':'')+(m.sample?(m.started?'練習・記錄中':'練習'):m.started?'記錄中':'賽前準備中')+'</span><span>'+(m.started?'局數 '+E(String(m.sets||'').replace(':',' : ')):'尚未開賽')+'</span><span class="meta">'+(m.started?'第 '+E(m.set)+' 局':'')+'</span></span>'+
   '<span class="v2-score"><span class="tm">'+dot(m.colA)+E(m.a)+'</span><b>'+(sc?E(sc[1])+'<i>:</i>'+E(sc[2]):m.started?'—':'<i>vs</i>')+'</b><span class="tm">'+dot(m.colB)+E(m.b)+'</span></span>'+
-  '<span class="v2-go">'+(enabled?(m.started?'繼續記錄':'繼續準備'):'暫不可續記')+'</span></button>';
+  '<span class="v2-go">'+(enabled?(m.started?'繼續記錄':'繼續準備'):'暫不可續記')+'</span></button>'+
+  /* 12/22 Ken：練習卡下面放「重新開始」「刪除」小按鈕；正式比賽不放（刪除在賽事與紀錄的「選擇」） */
+  (m.sample&&enabled?'<div class="v2-cacts"><button type="button" data-act="smpask" data-v="again" data-id="'+E(m.id)+'">重新開始</button><button type="button" data-act="smpask" data-v="del" data-id="'+E(m.id)+'">刪除練習</button></div>':'');
 }
 function renderHome(vm,o){
  var s=g.VBUIKit.selectSchedule(vm.rows,o.scope,o.today,vm.folders);
@@ -3412,14 +3419,14 @@ var MS={act:null,greeted:0};
 (function(){var f=function(e){if(MS.act)MS.act(e)};['pointerdown','pointermove','keydown','wheel','touchstart'].forEach(function(e){document.addEventListener(e,f,{passive:true,capture:true})})})();
 function mascot(root){var m=root.querySelector('.v2-mascot');if(!m)return;var bd=root.querySelector('.v2-body'),on=bd.classList.contains('desk'),show=false,off=root.getAttribute('data-mascot')==='off';
  var rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
- if(on)show=!bd.querySelector('.v2-right,.v2-rdesk');
+ if(on){m.classList.toggle('under',!!bd.querySelector('.v2-right,.v2-rdesk'));show=true}
  else show=innerWidth<600&&innerHeight>=600&&!bd.classList.contains('two'); /* 手機直放：沒有賽程時，按鈕或記錄中卡下面空白夠高（≥300）就放球場（12/22 Ken：記錄中下面也要） */
  if(!off)peekPlan(rm);
  if(!show){m.hidden=true;return}
  m.hidden=false;m.classList.add('scn');m.classList.toggle('off',off); /* 12/22 Ken：「試著記一場球」那句拿掉，空白區只留球場和小球 */
  /* 空白區撐到頁尾上緣 */
  m.style.height='';var A=m.getBoundingClientRect(),B=bd.getBoundingClientRect(),pb=parseFloat(getComputedStyle(bd).paddingBottom)||0,R=A.width,T=Math.floor(B.bottom-pb-A.top);
- if(!on&&T<300){m.hidden=true;return}
+ if(T<(on?240:300)){m.hidden=true;return} /* 空白不夠：不放球場，改在卡片探頭 */
  m.style.height=T+'px';
  var vw=document.documentElement.clientWidth,Aw,Bh,G,L,D,cx;
  if(on){Aw=Math.round(Math.min(.98*R,1.73*T));Bh=Aw/2;G=.69*T;L=(R-Aw)/2;D=Math.min(Math.max(104,Math.min(136,Math.round(.2*T))),R/3.6,.26*T);cx=L+.353*Aw} /* 12/22 Ken：球小一點（ChatGPT 原訂 0.228T、116～152） */
@@ -5749,7 +5756,7 @@ resetUi();
 /* 比賽進行中重新開啟時直接回到比賽，其他情況回主畫面 */
 (function(){var m=current();if(!m)return;var s=safeReduce(m);if(!s){db.currentId=null;return}if(s.sets[1].started&&!matchOver(s)){view='setup';ui.page=firstPage(s)}})();
 /* 個人偏好：外觀、是否隱藏安裝提示，不屬於比賽資料 */
-var BUILD='測試版 2026.12.22.11';
+var BUILD='測試版 2026.12.22.12';
 var PREF='volleyball-prefs',prefs={};
 try{prefs=JSON.parse(localStorage.getItem(PREF))||{}}catch(e){}
 function diagText(){
@@ -8448,6 +8455,7 @@ function v2HomeHtml(vm,g,safe,al,tl){
   h=h.replace('<div class="v2-slot" data-vbui-slot="alerts"></div>','<div class="v2-slot" data-vbui-slot="alerts">'+al+'</div>').replace('<div class="v2-slot" data-vbui-slot="legacy-tools"></div>','<div class="v2-slot" data-vbui-slot="legacy-tools">'+tl+'</div>');
   if(ui.hall){var sa=VBUIKit.selectSchedule(vm.rows,kitScope(),today(),vm.folders);
     h+='<div class="scrim" data-act="hallx"></div><div class="sheet vbui-hall" role="dialog" aria-modal="true" aria-label="全部賽程"><h2>全部賽程（'+sa.all.length+' 場）</h2><div class="rlist">'+sa.all.map(function(r){return '<button class="hrow card scrow" data-act="hscopen" data-cup="'+esc(r.cup)+'" data-id="'+esc(r.id)+'"'+(safe&&r.status!=='關聯異常'&&r.status!=='資料異常'?'':' disabled')+'><span class="muted">'+esc((r.date||'日期未定')+'・'+(r.time||'時間未定')+'・'+r.cupName+'・'+r.courtName+'・'+r.status)+'</span><span class="hnames">'+esc(r.a)+' VS '+esc(r.b)+'</span></button>'}).join('')+'</div><button class="ghost" data-act="hallx">關閉</button></div>'}
+  if(ui.smpAsk){var sa2=ui.smpAsk.v==='again';h+='<div class="scrim" data-act="smpx"></div><div class="sheet v2center v2ask" role="dialog" aria-modal="true" aria-label="'+(sa2?'重新開始練習':'刪除練習')+'"><h2>'+(sa2?'重新開始練習？':'刪除這場練習？')+'</h2><p class="muted">'+(sa2?'這場練習會清掉，換成一場新的練習。':'練習比賽會直接清掉，不會進「最近刪除」。之後可以在「使用教學」再開一場。')+'</p><div class="row"><button data-act="smpx">取消</button><button class="'+(sa2?'go':'danger')+'" data-act="'+(sa2?'smpnew':'del-yes')+'" data-id="'+esc(ui.smpAsk.id)+'">'+(sa2?'重新開始':'刪除')+'</button></div></div>'}
   if(ui.connPick)h+='<div class="scrim" data-act="connx"></div><div class="sheet v2-conn" role="dialog" aria-modal="true" aria-label="連線"><div class="v2-connhead"><h2>連線</h2><button class="v2-x" data-act="connx" aria-label="關閉">✕</button></div>'+
     '<button class="v2-role" data-act="shareopen"><strong>分享這場比賽</strong><span>我是記錄台</span><b aria-hidden="true">›</b></button>'+
     '<button class="v2-role alt" data-act="watchopen"><strong>觀看比賽</strong><span>裁判、教練、觀眾都可以</span><b aria-hidden="true">›</b></button>'+
@@ -11089,6 +11097,8 @@ app.addEventListener('click',function(e){
     case 'v2print': ui.v2sheet=null; ui.bkSel={ids:{}}; ui.selMsg='點要印的比賽打勾，再按下面的「更多」。'; ui.delMatch=null; break;
     case 'connopen': ui.connPick=true; break;
     case 'connx': ui.connPick=false; break;
+    case 'smpask': ui.smpAsk={id:b.getAttribute('data-id'),v:b.getAttribute('data-v')}; break;
+    case 'smpx': ui.smpAsk=null; break;
     case 'hscopen': ui.hall=false; var hc=db.cups.filter(function(q){return q.id===b.getAttribute('data-cup')})[0],hi=hc&&schedById(hc,b.getAttribute('data-id'));if(hi){cupView={id:hc.id,div:hi.division,grp:''};ui.cupSheet={type:'scone',id:hi.id,home:true}} break;
     case 'cupaddm': var am=db.matches.filter(function(x){return x.id===b.getAttribute('data-id')})[0]; if(am){am.cup=cupView.id;addMatchRefs(am,safeReduce(am));save()} break;
     case 'cupsave': var csl={};cupSaveParts(theCup()).forEach(function(q){if(q[3])csl[q[0]]=1});ui.cupSheet={type:'save',sel:csl}; break;
@@ -11183,12 +11193,13 @@ app.addEventListener('click',function(e){
       db.currentId=null; save(); view='home'; ui.delMatch=null; ui.sheet=null; ui.bkSel=null; ui.bkOpt=null; break;
     case 'del-ask': ui.delMatch=b.getAttribute('data-id'); ui.delMode=b.getAttribute('data-v')==='smpdel'?'del':''; break;
     case 'del-no': ui.delMatch=null; break;
-    case 'del-yes': ui.delMode='';
+    case 'del-yes': ui.delMode=''; ui.smpAsk=null;
       var id=b.getAttribute('data-id'),dsm=db.matches.filter(function(x){return x.id===id})[0],dss=dsm&&safeReduce(dsm),dsp=!!(dss&&dss.info.sample);
       trashMatches([id]);
       ui.delMatch=null; ui.sheet=null; if(view==='setup')view=ui.from==='history'?'history':ui.from==='cup'?'cup':'home';
       if(view==='history')ui.selMsg=dsp?'已刪除練習比賽':'已移到這一頁最下面的「最近刪除」，'+TRASH_DAYS+' 天內可以救回'; else homeNote={t:dsp?'已刪除練習比賽':'已移到「最近刪除」，'+TRASH_DAYS+' 天內可以到「賽事與紀錄」最下面救回',until:Date.now()+6000,any:true}; save(); break;
     case 'smpnew':
+      ui.smpAsk=null;
       db.matches=db.matches.filter(function(x){var q=safeReduce(x);return !(q&&q.info.sample&&!matchOver(q))});
       makeSample(); var snw=db.matches[0]; db.currentId=snw.id; save(); resetUi(); ui.page=firstPage(reduce(snw.events)); view='setup'; break;
     case 'trashback': var tbm=db.trash.filter(function(x){return x.id===b.getAttribute('data-id')})[0],tbs=tbm&&safeReduce(tbm);
@@ -11754,7 +11765,7 @@ function escClose(){
   var vq=app.querySelector('.sheet [data-act=vwno],.sheet [data-act=vwback]');if(vq){vq.click();return true} // 觀看裝置清單：先退一層
   if(qs){qsClose();render();return true} // 掃描畫面開著：Esc、Android 返回鍵先關掃描
   if(view==='watch'&&wt){if(wt.take){if(!wt.take.busy)wt.take=null}else wt.ask=!wt.ask;render();return true}
-  var q=['.impx [data-esc]','.sheet [data-act=impcancel]','.help [data-act=helpclose]','.fsv [data-act=fsclose]','.whv [data-act=wholeclose]','[data-act=tono]','[data-act=cs-no]','[data-act=nclose]','[data-act=penno]','[data-act=incno]','[data-act=ffno]','.sheet [data-act=penback]','.sheet [data-act=pmback]','.sheet [data-act=scback]','.sheet [data-act=scfback]','.sheet [data-act=scdelno]','.sheet [data-act=scpback]','.sheet [data-act=scpkdone]','.sheet [data-act=sheetback]','.sheet [data-act=scback]','.sheet [data-act=penclose]','.sheet [data-act=amendback]','.sheet [data-act=fixback]','.sheet [data-act=import-cancel]','.sheet [data-act=aboutclose]','.sheet [data-act=rotback]','.sheet [data-act=bxback]','.sheet [data-act=srback]','.sheet [data-act=srno]','.sheet [data-act=close]','[data-act=subclose]','.lc.sel','[data-act=kpclose]','[data-act=del-no]','[data-act=trashno]','[data-act=bkcancel]','[data-act=tmclose]'];
+  var q=['.sheet [data-act=smpx]','.impx [data-esc]','.sheet [data-act=impcancel]','.help [data-act=helpclose]','.fsv [data-act=fsclose]','.whv [data-act=wholeclose]','[data-act=tono]','[data-act=cs-no]','[data-act=nclose]','[data-act=penno]','[data-act=incno]','[data-act=ffno]','.sheet [data-act=penback]','.sheet [data-act=pmback]','.sheet [data-act=scback]','.sheet [data-act=scfback]','.sheet [data-act=scdelno]','.sheet [data-act=scpback]','.sheet [data-act=scpkdone]','.sheet [data-act=sheetback]','.sheet [data-act=scback]','.sheet [data-act=penclose]','.sheet [data-act=amendback]','.sheet [data-act=fixback]','.sheet [data-act=import-cancel]','.sheet [data-act=aboutclose]','.sheet [data-act=rotback]','.sheet [data-act=bxback]','.sheet [data-act=srback]','.sheet [data-act=srno]','.sheet [data-act=close]','[data-act=subclose]','.lc.sel','[data-act=kpclose]','[data-act=del-no]','[data-act=trashno]','[data-act=bkcancel]','[data-act=tmclose]'];
   for(var i=0;i<q.length;i++){var e=app.querySelector(q[i]);if(e){e.click();return true}}
   return false;
 }
