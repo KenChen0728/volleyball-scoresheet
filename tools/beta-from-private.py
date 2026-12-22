@@ -38,4 +38,13 @@ for k in ('apiKey','projectId','databaseURL','appId','authDomain'):
     assert a and b and a.group(1)==b.group(1),('正式設定對不上',k)
 s2=open(os.path.join(R,'beta','index.html'),encoding='utf8').read()
 if 'icons/icon2-512.png' in s2:open(os.path.join(R,'beta','index.html'),'w',encoding='utf8').write(s2.replace('volleyball-scoresheet/icons/icon2-512.png','volleyball-scoresheet/icons/v2-test/icon-512.png')) # 12/21 Ken：測試版用深色圖示
+# 12/22 21:13 Ken：測試版按「安裝成桌面應用程式」只跳出說明 → 測試版沒有 manifest，Chrome 不讓裝。給測試版自己的 manifest（範圍只有 beta/，和正式版分開裝）
+mf={"name":"排球電子記錄表（測試版）","short_name":"記錄表測試","id":"./","start_url":"./","scope":"./","display":"standalone","background_color":"#12324F","theme_color":"#12324F","lang":"zh-Hant",
+ "icons":[{"src":"../icons/v2-test/icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},{"src":"../icons/v2-test/icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"},{"src":"../icons/v2-test/icon-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}],
+ "description":"排球電子記錄表的測試版，新功能先在這裡試","orientation":"any"}
+open(os.path.join(R,'beta','manifest.webmanifest'),'w',encoding='utf8').write(json.dumps(mf,ensure_ascii=False,indent=2))
+s3=open(os.path.join(R,'beta','index.html'),encoding='utf8').read()
+if 'rel="manifest"' not in s3:
+    i=s3.index('<link rel="apple-touch-icon"');s3=s3[:i]+'<link rel="manifest" href="manifest.webmanifest">\n'+s3[i:]
+    open(os.path.join(R,'beta','index.html'),'w',encoding='utf8').write(s3)
 print('beta ok 測試版',ver,len(s)//1024,'KB')

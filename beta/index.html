@@ -6,6 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="排球記錄表">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="../icons/v2-test/icon-180.png?v=1222">
 <link rel="icon" type="image/png" sizes="32x32" href="../icons/v2-test/icon-32.png?v=1222"><link rel="icon" type="image/png" sizes="192x192" href="../icons/v2-test/icon-192.png?v=1222">
 <meta name="description" content="手機、平板、電腦都能用的排球電子記錄表。按發球、按得分，記錄表自動寫好，可以離線使用。">
@@ -5756,7 +5757,7 @@ resetUi();
 /* 比賽進行中重新開啟時直接回到比賽，其他情況回主畫面 */
 (function(){var m=current();if(!m)return;var s=safeReduce(m);if(!s){db.currentId=null;return}if(s.sets[1].started&&!matchOver(s)){view='setup';ui.page=firstPage(s)}})();
 /* 個人偏好：外觀、是否隱藏安裝提示，不屬於比賽資料 */
-var BUILD='測試版 2026.12.22.13';
+var BUILD='測試版 2026.12.22.14';
 var PREF='volleyball-prefs',prefs={};
 try{prefs=JSON.parse(localStorage.getItem(PREF))||{}}catch(e){}
 function diagText(){
